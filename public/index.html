@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Security -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <!-- SEO -->
+  <title>Santhosh Kumar N · Portfolio</title>
+  <meta name="description" content="Santhosh Kumar N — software engineer. Featured work: CivicFix, a verified civic-reporting platform, and Medical Claim AI, a policy-grounded claims pipeline. Two IEEE publications on IEEE Xplore and certifications from Oracle, SAP, Qualcomm and Cisco." />
+  <meta name="author" content="Santhosh Kumar N" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#f2efea" />
+  <meta property="og:type" content="profile" />
+  <meta property="og:title" content="Santhosh Kumar N · Portfolio" />
+  <meta property="og:description" content="CivicFix and Medical Claim AI — from problem to production. Plus two IEEE publications on IEEE Xplore and verified certifications." />
+  <meta property="og:image" content="assets/portrait.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Santhosh Kumar N · Portfolio" />
+  <meta name="twitter:description" content="CivicFix and Medical Claim AI — from problem to production." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Santhosh Kumar N",
+    "jobTitle": "Software Engineer",
+    "email": "mailto:santhoshkumarn.ai21@gmail.com",
+    "alumniOf": [
+      { "@type": "CollegeOrUniversity", "name": "Nitte Meenakshi Institute of Technology" },
+      { "@type": "CollegeOrUniversity", "name": "Sri Bhagavan Mahaveer Jain College" }
+    ],
+    "knowsAbout": ["Backend development", "REST APIs", "PostgreSQL", "Retrieval-augmented generation", "OCR", "React", "Node.js", "FastAPI"],
+    "hasCredential": [
+      { "@type": "EducationalOccupationalCredential", "name": "Oracle Agentic AI Certified Foundations Associate", "credentialCategory": "certification", "recognizedBy": { "@type": "Organization", "name": "Oracle" }, "dateCreated": "2026-07-29", "expires": "2028-07-29", "url": "https://catalog-education.oracle.com/ords/certview/sharebadge?id=1E171C418397C1A284F3C08368D860A30119C2182A046C0D9ADA84CE7E909682" },
+      { "@type": "EducationalOccupationalCredential", "name": "Cisco Networking Basics", "credentialCategory": "badge", "recognizedBy": { "@type": "Organization", "name": "Cisco" }, "url": "https://www.credly.com/badges/a2420ed4-16a5-4639-9759-48b2f9a8675a" },
+      { "@type": "EducationalOccupationalCredential", "name": "SAP Certified - SAP Generative AI Developer", "credentialCategory": "certification", "recognizedBy": { "@type": "Organization", "name": "SAP" }, "url": "https://www.credly.com/badges/9893da68-5331-400e-aa02-aa98dc1107dc" }
+    ],
+    "sameAs": ["https://github.com/santhosh12133", "https://www.linkedin.com/in/santhosh-kumar-n-4b4b84310"]
+  }
+  </script>
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23a01010'/%3E%3Ctext x='50%25' y='60%25' text-anchor='middle' font-family='Arial' font-weight='900' font-size='26' fill='white'%3ESK%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/portrait.webp" fetchpriority="high" />
+  <link rel="stylesheet" href="style.css?v=1.0.0" />
+</head>
+<body class="is-loading">
+  <a class="skip" href="#about">Skip to content</a>
+
+  <!-- PRELOADER -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <span class="loader-name">Santhosh Kumar N</span>
+      <span class="loader-count"><b id="count">0</b>%</span>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <!-- NAV -->
+  <header class="nav" id="nav">
+    <a href="#top" class="logo" aria-label="Santhosh Kumar N — home">SK<i>.</i></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#about"><sup>01</sup>About</a>
+      <a href="#work"><sup>02</sup>Projects</a>
+      <a href="#experience"><sup>03</sup>Experience</a>
+      <a href="#research"><sup>04</sup>Research</a>
+      <a href="#certifications"><sup>05</sup>Certifications</a>
+    </nav>
+    <div class="nav-right">
+      <button class="kbd-btn" type="button" data-palette aria-label="Open quick navigation (Ctrl+K)"><kbd>Ctrl</kbd><kbd>K</kbd></button>
+      <a href="#contact" class="nav-cta">Let’s talk</a>
+      <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div class="menu" id="menu" aria-hidden="true">
+    <nav aria-label="Mobile">
+      <a href="#about"><sup>01</sup>About</a>
+      <a href="#work"><sup>02</sup>Projects</a>
+      <a href="#experience"><sup>03</sup>Experience</a>
+      <a href="#research"><sup>04</sup>Research</a>
+      <a href="#certifications"><sup>05</sup>Certifications</a>
+      <a href="#contact"><sup>06</sup>Contact</a>
+    </nav>
+    <div class="menu-foot">
+      <a href="mailto:santhoshkumarn.ai21@gmail.com">santhoshkumarn.ai21@gmail.com</a>
+      <div><a href="https://www.linkedin.com/in/santhosh-kumar-n-4b4b84310" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://github.com/santhosh12133" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+    </div>
+  </div>
+
+  <!-- COMMAND PALETTE -->
+  <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Quick navigation" hidden>
+    <div class="palette-box">
+      <div class="palette-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.4 1.4-4.8-4.8A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
+        <input id="palette-input" type="text" placeholder="Jump to a section, project or link…" autocomplete="off" spellcheck="false" aria-controls="palette-list" />
+        <kbd>Esc</kbd>
+      </div>
+      <ul class="palette-list" id="palette-list" role="listbox"></ul>
+      <div class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span></div>
+    </div>
+  </div>
+
+  <!-- DEMO ACCESS: CivicFix -->
+  <dialog class="demo-dlg" id="demo-cf" aria-labelledby="demo-cf-title">
+    <div class="demo-box">
+      <header class="demo-head">
+        <div><span class="demo-k"><i aria-hidden="true"></i>Live demo</span><h2 id="demo-cf-title">CivicFix</h2><p>Try the staff portal in the browser, or install the Android app.</p></div>
+        <button class="demo-x" type="button" aria-label="Close">×</button>
+      </header>
+        <article class="demo-acct">
+          <div class="demo-acct-top"><div><h3>Staff portal (admin)</h3><p>Triage reports, change status and see backlog metrics.</p></div><a class="demo-open" href="https://civicfix.130-210-61-10.sslip.io" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+          <dl>
+            <div><dt>Email</dt><dd><code>santhoshkumar12133@gmail.com</code><button type="button" class="demo-copy" data-copy="santhoshkumar12133@gmail.com" aria-label="Copy staff portal email">Copy</button></dd></div>
+            <div><dt>Password</dt><dd><code>12345678</code><button type="button" class="demo-copy" data-copy="12345678" aria-label="Copy staff portal password">Copy</button></dd></div>
+          </dl>
+        </article>
+        <a class="demo-acct demo-apk" href="downloads/CivicFix-v1.0.0-build42.apk" download>
+          <div class="demo-acct-top"><div><h3>Android app</h3><p>CivicFix v1.0.0 (build 42) · APK · 51 MB. Report an issue with a photo and follow its timeline.</p></div><span class="demo-open">Download ↓</span></div>
+        </a>
+      <p class="demo-tip">Android will ask to allow installs from this source, as it does for any app outside the Play Store.</p>
+    </div>
+  </dialog>
+
+  <!-- DEMO ACCESS: Medical Claim AI -->
+  <dialog class="demo-dlg" id="demo-mc" aria-labelledby="demo-mc-title">
+    <div class="demo-box">
+      <header class="demo-head">
+        <div><span class="demo-k"><i aria-hidden="true"></i>Live demo</span><h2 id="demo-mc-title">Medical Claim AI</h2><p>Sign in with a demo account. These accounts only contain sample data.</p></div>
+        <button class="demo-x" type="button" aria-label="Close">×</button>
+      </header>
+        <article class="demo-acct">
+          <div class="demo-acct-top"><div><h3>Employee</h3><p>Upload a medical bill and follow the claim.</p></div><a class="demo-open" href="https://130-210-5-71.sslip.io/employee/login" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+          <dl>
+            <div><dt>Email</dt><dd><code>employee@demo.local</code><button type="button" class="demo-copy" data-copy="employee@demo.local" aria-label="Copy Employee email">Copy</button></dd></div>
+            <div><dt>Password</dt><dd><code>Employee@123</code><button type="button" class="demo-copy" data-copy="Employee@123" aria-label="Copy Employee password">Copy</button></dd></div>
+          </dl>
+        </article>
+        <article class="demo-acct">
+          <div class="demo-acct-top"><div><h3>Reviewer (admin)</h3><p>Review escalated claims with cited policy evidence.</p></div><a class="demo-open" href="https://130-210-5-71.sslip.io/admin/login" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+          <dl>
+            <div><dt>Email</dt><dd><code>admin@demo.local</code><button type="button" class="demo-copy" data-copy="admin@demo.local" aria-label="Copy Reviewer (admin) email">Copy</button></dd></div>
+            <div><dt>Password</dt><dd><code>Admin@123456</code><button type="button" class="demo-copy" data-copy="Admin@123456" aria-label="Copy Reviewer (admin) password">Copy</button></dd></div>
+          </dl>
+        </article>
+      <p class="demo-tip">Tip: sign in as the employee, submit a bill, then open the reviewer portal to see how it was decided.</p>
+    </div>
+  </dialog>
+
+  <!-- ASK ASSISTANT -->
+  <button class="ask-btn" type="button" aria-controls="ask" aria-expanded="false"><span class="ask-spark" aria-hidden="true">✦</span><span>Ask about Santhosh</span></button>
+  <section class="ask" id="ask" role="dialog" aria-modal="false" aria-labelledby="ask-title" hidden>
+    <header class="ask-head">
+      <div>
+        <h2 id="ask-title">Ask about Santhosh</h2>
+        <p>Answers are retrieved from this portfolio, with a link to the source.</p>
+      </div>
+      <button class="ask-x" type="button" aria-label="Close assistant">×</button>
+    </header>
+    <div class="ask-log" role="log" aria-live="polite"></div>
+    <div class="ask-suggest" aria-label="Suggested questions"></div>
+    <form class="ask-form" autocomplete="off">
+      <input type="text" name="q" maxlength="200" placeholder="e.g. What did he build with RAG?" aria-label="Your question" />
+      <button type="submit" aria-label="Ask">↑</button>
+    </form>
+  </section>
+
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-label="Introduction">
+      <div class="hero-text">
+        <h1 class="name">
+          <span class="line"><span class="red">Santhosh</span></span>
+          <span class="line"><span>Kumar</span></span>
+        </h1>
+        <p class="tagline rise">Turning creative ideas into functional web <strong>experiences</strong>.</p>
+        <ul class="pillars rise" aria-label="Approach">
+          <li>Design</li><li>Develop</li><li>Optimize</li>
+        </ul>
+        <div class="hero-actions rise">
+          <a href="#work" class="btn btn-solid"><span>View my work</span><b aria-hidden="true">→</b></a>
+          <a href="#contact" class="btn btn-line"><span>Get in touch</span></a>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <div class="orbit" aria-hidden="true">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <span class="disc"></span>
+        </div>
+        <img src="assets/portrait.webp" alt="Portrait of Santhosh Kumar N" class="person" width="1357" height="1447" fetchpriority="high" decoding="async" />
+        <div class="note rise" aria-hidden="true">
+          <p>People<br />behind<br />better<br />websites</p>
+          <span></span>
+          <svg class="note-arrow" viewBox="0 0 120 120">
+            <path d="M6 12 C 58 6, 102 34, 108 100" />
+            <path d="M97 89 L108 104 L117 88" />
+          </svg>
+        </div>
+      </div>
+
+      <a href="#about" class="scroll-cue rise" aria-label="Scroll to about"><span>Scroll</span><i></i></a>
+    </section>
+
+    <!-- ============ MARQUEE ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Java</span><i>✦</i><span>Python</span><i>✦</i><span>JavaScript</span><i>✦</i><span>TypeScript</span><i>✦</i><span>SQL</span><i>✦</i><span>Node.js</span><i>✦</i><span>Express</span><i>✦</i><span>FastAPI</span><i>✦</i><span>Flask</span><i>✦</i><span>REST APIs</span><i>✦</i><span>JWT Auth</span><i>✦</i><span>React</span><i>✦</i><span>Next.js</span><i>✦</i><span>React Native</span><i>✦</i><span>Tailwind CSS</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>MySQL</span><i>✦</i><span>MongoDB</span><i>✦</i><span>Supabase</span><i>✦</i><span>Artificial Intelligence</span><i>✦</i><span>Generative AI</span><i>✦</i><span>Agentic AI</span><i>✦</i><span>RAG</span><i>✦</i><span>LLMs</span><i>✦</i><span>Embeddings</span><i>✦</i><span>Vector Search</span><i>✦</i><span>NLP</span><i>✦</i><span>OCR</span><i>✦</i><span>Computer Vision</span><i>✦</i><span>YOLOv8</span><i>✦</i><span>Scikit-learn</span><i>✦</i><span>Docker</span><i>✦</i><span>Oracle Cloud</span><i>✦</i><span>GitHub Actions</span><i>✦</i><span>CI/CD</span><i>✦</i><span>Jenkins</span><i>✦</i><span>Playwright</span><i>✦</i><span>pytest</span><i>✦</i><span>Git</span><i>✦</i>
+        <span>Java</span><i>✦</i><span>Python</span><i>✦</i><span>JavaScript</span><i>✦</i><span>TypeScript</span><i>✦</i><span>SQL</span><i>✦</i><span>Node.js</span><i>✦</i><span>Express</span><i>✦</i><span>FastAPI</span><i>✦</i><span>Flask</span><i>✦</i><span>REST APIs</span><i>✦</i><span>JWT Auth</span><i>✦</i><span>React</span><i>✦</i><span>Next.js</span><i>✦</i><span>React Native</span><i>✦</i><span>Tailwind CSS</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>MySQL</span><i>✦</i><span>MongoDB</span><i>✦</i><span>Supabase</span><i>✦</i><span>Artificial Intelligence</span><i>✦</i><span>Generative AI</span><i>✦</i><span>Agentic AI</span><i>✦</i><span>RAG</span><i>✦</i><span>LLMs</span><i>✦</i><span>Embeddings</span><i>✦</i><span>Vector Search</span><i>✦</i><span>NLP</span><i>✦</i><span>OCR</span><i>✦</i><span>Computer Vision</span><i>✦</i><span>YOLOv8</span><i>✦</i><span>Scikit-learn</span><i>✦</i><span>Docker</span><i>✦</i><span>Oracle Cloud</span><i>✦</i><span>GitHub Actions</span><i>✦</i><span>CI/CD</span><i>✦</i><span>Jenkins</span><i>✦</i><span>Playwright</span><i>✦</i><span>pytest</span><i>✦</i><span>Git</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- ============ 01 ABOUT ============ -->
+    <section id="about" class="section about" aria-labelledby="about-h">
+      <header class="sec-head">
+        <span class="sec-num">01</span>
+        <h2 class="sec-title" id="about-h">About</h2>
+        <span class="sec-line"></span>
+      </header>
+      <p class="statement" id="statement">I’m Santhosh — a software engineer who builds robust backend systems, clean APIs and AI-powered applications. I care about the quiet engineering: code that stays maintainable, data that stays trustworthy, and products people genuinely enjoy using.</p>
+
+      <div class="about-grid">
+        <dl class="stats">
+          <div><dt><span data-count="2">2</span></dt><dd>Featured products</dd></div>
+          <div><dt><span data-count="2">2</span></dt><dd>IEEE publications</dd></div>
+          <div><dt><span data-count="2">2</span></dt><dd>Industry internships</dd></div>
+          <div><dt><span data-count="4">4</span></dt><dd>Certifications</dd></div>
+        </dl>
+
+        <ol class="principles">
+          <li>
+            <span>01</span>
+            <div><h3>Verify, don’t assume</h3><p>CivicFix checks every photo on the server; Medical Claim AI sends anything uncertain to a human.</p></div>
+          </li>
+          <li>
+            <span>02</span>
+            <div><h3>Measure what matters</h3><p>The results I quote come from scripts anyone can re-run — not from screenshots.</p></div>
+          </li>
+          <li>
+            <span>03</span>
+            <div><h3>Secure by default</h3><p>Short-lived tokens, strict validation and rate limits from day one, not as an afterthought.</p></div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="toolkit">
+        <div class="toolkit-head">
+          <div>
+            <h3 class="tk-title">Toolkit</h3>
+            <p class="tk-sub">40 tools across six areas.</p>
+          </div>
+          <label class="tk-search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.4 1.4-4.8-4.8A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"/></svg>
+            <input type="search" id="tk-q" placeholder="Find a tool…" autocomplete="off" spellcheck="false" aria-label="Find a tool" />
+            <span class="tk-hits" aria-live="polite"></span>
+          </label>
+        </div>
+        <div class="tk-grid">
+          <article class="tk-tile tk-lang">
+            <span class="tk-glow" aria-hidden="true"></span>
+            <span class="tk-mark" aria-hidden="true">01</span>
+            <div class="tk-top"><span class="tk-n">01</span><span class="tk-count">05 tools</span></div>
+            <h4>Languages</h4>
+            <p class="tk-desc">What I write in.</p>
+            <ul class="tk-list"><li>Java</li><li>Python</li><li>JavaScript</li><li>TypeScript</li><li>SQL</li></ul>
+          </article>
+          <article class="tk-tile tk-ai">
+            <span class="tk-glow" aria-hidden="true"></span>
+            <span class="tk-mark" aria-hidden="true">02</span>
+            <div class="tk-top"><span class="tk-n">02</span><span class="tk-count">11 tools</span></div>
+            <h4>AI &amp; ML</h4>
+            <p class="tk-desc">Retrieval, language and vision models.</p>
+            <ul class="tk-list"><li>Generative AI</li><li>Agentic AI</li><li>RAG</li><li>LLMs</li><li>Embeddings</li><li>Vector Search</li><li>NLP</li><li>OCR</li><li>Computer Vision</li><li>YOLOv8</li><li>Scikit-learn</li></ul>
+          </article>
+          <article class="tk-tile tk-back">
+            <span class="tk-glow" aria-hidden="true"></span>
+            <span class="tk-mark" aria-hidden="true">03</span>
+            <div class="tk-top"><span class="tk-n">03</span><span class="tk-count">06 tools</span></div>
+            <h4>Backend &amp; APIs</h4>
+            <p class="tk-desc">Services, APIs and authentication.</p>
+            <ul class="tk-list"><li>Node.js</li><li>Express</li><li>FastAPI</li><li>Flask</li><li>REST APIs</li><li>JWT Auth</li></ul>
+          </article>
+          <article class="tk-tile tk-front">
+            <span class="tk-glow" aria-hidden="true"></span>
+            <span class="tk-mark" aria-hidden="true">04</span>
+            <div class="tk-top"><span class="tk-n">04</span><span class="tk-count">06 tools</span></div>
+            <h4>Frontend &amp; Mobile</h4>
+            <p class="tk-desc">Web and mobile interfaces.</p>
+            <ul class="tk-list"><li>React</li><li>Next.js</li><li>React Native</li><li>Tailwind CSS</li><li>Vite</li><li>MUI</li></ul>
+          </article>
+          <article class="tk-tile tk-db">
+            <span class="tk-glow" aria-hidden="true"></span>
+            <span class="tk-mark" aria-hidden="true">05</span>
+            <div class="tk-top"><span class="tk-n">05</span><span class="tk-count">04 tools</span></div>
+            <h4>Databases</h4>
+            <p class="tk-desc">Where the data lives.</p>
+            <ul class="tk-list"><li>PostgreSQL</li><li>MySQL</li><li>MongoDB</li><li>Supabase</li></ul>
+          </article>
+          <article class="tk-tile tk-ops">
+            <span class="tk-glow" aria-hidden="true"></span>
+            <span class="tk-mark" aria-hidden="true">06</span>
+            <div class="tk-top"><span class="tk-n">06</span><span class="tk-count">08 tools</span></div>
+            <h4>Delivery &amp; Testing</h4>
+            <p class="tk-desc">Ship, test and operate.</p>
+            <ul class="tk-list"><li>Docker</li><li>Oracle Cloud</li><li>GitHub Actions</li><li>CI/CD</li><li>Jenkins</li><li>Git</li><li>Playwright</li><li>pytest</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 PROJECTS ============ -->
+    <section id="work" class="section work" aria-labelledby="work-title">
+      <header class="sec-head">
+        <span class="sec-num">02</span>
+        <span class="sec-title">Projects</span>
+        <span class="sec-line"></span>
+        <span class="sec-aside">(02)</span>
+      </header>
+      <h2 class="big-title split" id="work-title">From a real problem <em>to production.</em></h2>
+      <p class="big-sub">Two projects I designed, built and shipped end to end. Pick one, or scroll through both.</p>
+
+      <div class="proj-index">
+        <a class="proj-card" href="#civicfix">
+          <span class="pc-top"><span>01</span><span><i class="pc-live">Live</i>Android · Web · API</span></span>
+          <span class="pc-name">CivicFix</span>
+          <span class="pc-line">Verified civic-issue reporting with a public fix timeline.</span>
+          <span class="pc-stats"><span><b>4</b> evidence checks</span><span><b>3</b> apps tested per PR</span></span>
+          <span class="pc-gh" data-repo="CivicGuardAI" hidden><i class="gh-dot" aria-hidden="true"></i><span class="gh-k">Live on GitHub</span><span class="gh-v"></span></span>
+          <span class="pc-go">Read case study <b aria-hidden="true">↓</b></span>
+        </a>
+        <a class="proj-card proj-card--dark" href="#medical-claim-ai">
+          <span class="pc-top"><span>02</span><span><i class="pc-live">Live</i>AI pipeline · Web</span></span>
+          <span class="pc-name">Medical Claim AI</span>
+          <span class="pc-line">Policy-grounded reimbursement decisions with human review.</span>
+          <span class="pc-stats"><span><b>97.5%</b> field accuracy</span><span><b>32/32</b> policy decisions</span></span>
+          <span class="pc-gh" data-repo="medical-claim-ai" hidden><i class="gh-dot" aria-hidden="true"></i><span class="gh-k">Live on GitHub</span><span class="gh-v"></span></span>
+          <span class="pc-go">Read case study <b aria-hidden="true">↓</b></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== CivicFix ===== -->
+    <article class="case" id="civicfix" aria-label="CivicFix case study">
+      <div class="case-pin">
+        <div class="case-bar">
+          <span class="case-id"><b>01</b> CivicFix</span>
+          <ol class="chapters">
+            <li class="is-on">Overview</li><li>Challenge</li><li>Goal</li><li>Build</li><li>Architecture</li><li>Impact</li>
+          </ol>
+          <span class="case-count"><b class="cc-now">01</b> / 06</span>
+        </div>
+
+        <div class="track">
+          <section class="panel panel--intro">
+            <span class="panel-k">Case study 01</span>
+            <h3 class="case-name">CivicFix</h3>
+            <p class="case-line">Report a civic problem with one photo — and watch it get fixed.</p>
+            <dl class="case-meta">
+              <div><dt>Platform</dt><dd>Android app · Staff web portal · REST API</dd></div>
+              <div><dt>Stack</dt><dd>React Native · React 19 · Node.js · Express · PostgreSQL</dd></div>
+              <div><dt>Deployed</dt><dd>Oracle Cloud · <a class="meta-live" href="https://civicfix.130-210-61-10.sslip.io" target="_blank" rel="noopener noreferrer">Live ↗</a></dd></div>
+            </dl>
+            <div class="case-links">
+              <a class="btn btn-solid btn-sm" href="https://github.com/santhosh12133/CivicGuardAI" target="_blank" rel="noopener noreferrer"><span>Source code</span><b aria-hidden="true">↗</b></a>
+              <button class="btn btn-line btn-sm" type="button" data-demo="demo-cf"><span>Try live demo</span><b aria-hidden="true">→</b></button>
+            </div>
+            <a class="apk" href="downloads/CivicFix-v1.0.0-build42.apk" download type="application/vnd.android.package-archive">
+              <span class="apk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.6 9.48l1.84-3.18a.5.5 0 0 0-.87-.5l-1.86 3.22a11.4 11.4 0 0 0-9.42 0L5.43 5.8a.5.5 0 0 0-.87.5L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></span>
+              <span class="apk-t"><b>Download the Android app</b><small>CivicFix v1.0.0 (build 42) · APK · 51 MB</small></span>
+              <span class="apk-go" aria-hidden="true">↓</span>
+            </a>
+            <p class="apk-sha" title="SHA-256 of the APK file">SHA-256 <code>1842f77f0ce6b725…7886c5ec</code></p>
+            <p class="case-hint" aria-hidden="true">Scroll to explore <i></i></p>
+          </section>
+
+          <section class="panel">
+            <span class="panel-k"><i>01</i> The challenge</span>
+            <p class="panel-big">Civic complaints are hard for a city to <mark>trust</mark>.</p>
+            <p class="panel-text">Potholes, broken streetlights, garbage and blocked drains get reported with photos that are old, taken somewhere else, or reused — and citizens rarely see what happens after they report.</p>
+          </section>
+
+          <section class="panel">
+            <span class="panel-k"><i>02</i> The goal</span>
+            <p class="panel-big">Every report <mark>verifiably real</mark>. Every fix visible.</p>
+            <p class="panel-text">One platform where a citizen can report in seconds, staff triage from a single queue, and each report carries a public timeline from submission to resolution.</p>
+          </section>
+
+          <section class="panel panel--wide">
+            <span class="panel-k"><i>03</i> What I built</span>
+            <ul class="build-list">
+              <li><b>Android app</b> — Expo / React Native: report with photo, category and location; sign in by email, phone OTP or Google; follow each report’s timeline.</li>
+              <li><b>Evidence-checking API</b> — Node.js / Express verifies every photo on the server: capture time ≤ 24 h, GPS ≤ 200 m from the reporter, camera metadata, perceptual-hash duplicates.</li>
+              <li><b>Staff portal</b> — React + MUI queue with filters, status and category changes, resolution photos, and backlog / overdue metrics.</li>
+              <li><b>Secure sessions</b> — 15-minute access tokens, rotating refresh tokens with reuse detection, “sign out everywhere” and account lockout.</li>
+              <li><b>Delivery</b> — deployed on Oracle Cloud; GitHub Actions CI with Playwright and Maestro end-to-end tests on every pull request.</li>
+            </ul>
+          </section>
+
+          <section class="panel panel--dark">
+            <span class="panel-k"><i>04</i> Architecture</span>
+            <svg class="diagram" viewBox="0 0 560 380" role="img" aria-label="CivicFix architecture: the Android app and staff portal call the CivicFix API, which checks photo evidence and stores data in PostgreSQL">
+              <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker></defs>
+              <path class="wire dash" d="M301 96 L 301 145" />
+              <path class="wire" d="M174 105 C 205 105, 200 170, 224 172" marker-end="url(#ah1)" />
+              <path class="wire" d="M174 265 C 205 265, 200 200, 224 198" marker-end="url(#ah1)" />
+              <path class="wire" d="M376 185 L 418 185" marker-end="url(#ah1)" />
+              <path class="wire dash" d="M301 225 L 301 298" marker-end="url(#ah1)" />
+              <g class="node"><rect x="24" y="70" width="150" height="70" rx="12" /><text x="99" y="101">Android app</text><text class="sub" x="99" y="121">Expo · React Native</text></g>
+              <g class="node"><rect x="24" y="230" width="150" height="70" rx="12" /><text x="99" y="261">Staff portal</text><text class="sub" x="99" y="281">React · Vite · MUI</text></g>
+              <g class="node hi"><rect x="226" y="145" width="150" height="80" rx="12" /><text x="301" y="181">CivicFix API</text><text class="sub" x="301" y="201">Node · Express</text></g>
+              <g class="node"><rect x="420" y="145" width="120" height="80" rx="12" /><text x="480" y="181">PostgreSQL</text><text class="sub" x="480" y="201">data + photos</text></g>
+              <g class="node ghost"><rect x="226" y="300" width="150" height="50" rx="12" /><text class="sub" x="301" y="330">Email · SMS · Google</text></g>
+              <g class="node chip"><rect x="226" y="40" width="150" height="56" rx="10" /><text x="301" y="63">Evidence check</text><text class="sub" x="301" y="82">≤ 24 h · ≤ 200 m</text></g>
+            </svg>
+            <p class="panel-cap">Two clients, one API. Every photo is verified before it is stored.</p>
+          </section>
+
+          <section class="panel panel--impact">
+            <span class="panel-k"><i>05</i> Impact</span>
+            <p class="panel-big panel-big--sm">Fake, stale and duplicate photos are rejected <mark>before they reach staff</mark>.</p>
+            <div class="results">
+              <div><b data-num>4</b><span>server-side evidence checks on every photo</span></div>
+              <div><b data-num>3</b><span>apps tested end to end on every PR — API, web, Android</span></div>
+              <div><b data-num>24 h</b><span>maximum photo age, with GPS within 200 m</span></div>
+              <div><b data-num>15 min</b><span>access-token lifetime, with rotating refresh tokens</span></div>
+            </div>
+          </section>
+        </div>
+        <div class="case-progress" aria-hidden="true"><span></span></div>
+      </div>
+    </article>
+
+    <!-- ===== Medical Claim AI ===== -->
+    <article class="case case--dark" id="medical-claim-ai" aria-label="Medical Claim AI case study">
+      <div class="case-pin">
+        <div class="case-bar">
+          <span class="case-id"><b>02</b> Medical Claim AI</span>
+          <ol class="chapters">
+            <li class="is-on">Overview</li><li>Challenge</li><li>Goal</li><li>Build</li><li>Pipeline</li><li>Impact</li>
+          </ol>
+          <span class="case-count"><b class="cc-now">01</b> / 06</span>
+        </div>
+
+        <div class="track">
+          <section class="panel panel--intro">
+            <span class="panel-k">Case study 02</span>
+            <h3 class="case-name">Medical Claim&nbsp;AI</h3>
+            <p class="case-line">Turns medical bills into policy-aware reimbursement decisions — and sends anything uncertain to a human.</p>
+            <dl class="case-meta">
+              <div><dt>Platform</dt><dd>AI document pipeline · Employee &amp; admin web apps</dd></div>
+              <div><dt>Stack</dt><dd>FastAPI · PostgreSQL · Tesseract OCR · Hybrid RAG · React · Docker</dd></div>
+              <div><dt>Deployed</dt><dd>Live · demo accounts available</dd></div>
+            </dl>
+            <div class="case-links">
+              <a class="btn btn-solid btn-sm" href="https://github.com/santhosh12133/medical-claim-ai" target="_blank" rel="noopener noreferrer"><span>Source code</span><b aria-hidden="true">↗</b></a>
+              <button class="btn btn-line btn-line--light btn-sm" type="button" data-demo="demo-mc"><span>Try live demo</span><b aria-hidden="true">→</b></button>
+            </div>
+            <p class="case-hint" aria-hidden="true">Scroll to explore <i></i></p>
+          </section>
+
+          <section class="panel">
+            <span class="panel-k"><i>01</i> The challenge</span>
+            <p class="panel-big">Messy bills. Strict rules. <mark>Real money.</mark></p>
+            <p class="panel-text">Reimbursement mixes scanned documents with policy rules that must be traceable. Plain OCR misses fields, and an opaque “AI approved it” model is unsafe when payouts are involved.</p>
+          </section>
+
+          <section class="panel">
+            <span class="panel-k"><i>02</i> The goal</span>
+            <p class="panel-big">Decisions you can <mark>explain</mark> — or escalate.</p>
+            <p class="panel-text">Turn every bill into a policy-grounded decision with cited evidence, where model uncertainty becomes a human review — never a wrong payout.</p>
+          </section>
+
+          <section class="panel panel--wide">
+            <span class="panel-k"><i>03</i> What I built</span>
+            <ul class="build-list">
+              <li><b>Async claim engine</b> — FastAPI + PostgreSQL with a background worker driven by a planner and tool registry.</li>
+              <li><b>Document intelligence</b> — multi-pass Tesseract OCR (deskew, despeckle) plus rule-based NLP with per-field voting.</li>
+              <li><b>Hybrid RAG</b> over policy PDFs — dense MiniLM + BM25, reciprocal-rank fusion, reranking and date filters.</li>
+              <li><b>Deterministic adjudicator</b> for caps, co-pay, exclusions and deadlines, with an optional PII-redacted LLM cross-check that must cite evidence.</li>
+              <li><b>Safety gate</b> that routes low-confidence or high-value claims to an admin review queue; Dockerised with CI.</li>
+            </ul>
+          </section>
+
+          <section class="panel panel--dark">
+            <span class="panel-k"><i>04</i> Pipeline</span>
+            <svg class="diagram" viewBox="0 0 560 380" role="img" aria-label="Medical Claim AI pipeline: upload, FastAPI, OCR and NLP, hybrid RAG, adjudicator, safety gate, then auto-finalise or human review">
+              <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker></defs>
+              <path class="wire" d="M170 60 L 203 60" marker-end="url(#ah2)" />
+              <path class="wire" d="M355 60 L 388 60" marker-end="url(#ah2)" />
+              <path class="wire" d="M465 90 L 465 148" marker-end="url(#ah2)" />
+              <path class="wire" d="M388 180 L 357 180" marker-end="url(#ah2)" />
+              <path class="wire" d="M203 180 L 172 180" marker-end="url(#ah2)" />
+              <path class="wire" d="M70 210 L 70 268" marker-end="url(#ah2)" />
+              <path class="wire" d="M120 210 C 140 245, 230 240, 262 268" marker-end="url(#ah2)" />
+              <path class="wire dash" d="M465 268 L 465 212" marker-end="url(#ah2)" />
+              <g class="node"><rect x="20" y="30" width="150" height="60" rx="12" /><text x="95" y="57">Upload bill</text><text class="sub" x="95" y="75">React · Vite</text></g>
+              <g class="node"><rect x="205" y="30" width="150" height="60" rx="12" /><text x="280" y="57">FastAPI</text><text class="sub" x="280" y="75">auth · file checks</text></g>
+              <g class="node"><rect x="390" y="30" width="150" height="60" rx="12" /><text x="465" y="57">OCR + NLP</text><text class="sub" x="465" y="75">multi-pass · voting</text></g>
+              <g class="node"><rect x="390" y="150" width="150" height="60" rx="12" /><text x="465" y="177">Hybrid RAG</text><text class="sub" x="465" y="195">MiniLM + BM25</text></g>
+              <g class="node"><rect x="205" y="150" width="150" height="60" rx="12" /><text x="280" y="177">Adjudicator</text><text class="sub" x="280" y="195">caps · co-pay · rules</text></g>
+              <g class="node hi"><rect x="20" y="150" width="150" height="60" rx="12" /><text x="95" y="177">Safety gate</text><text class="sub" x="95" y="195">confidence · amount</text></g>
+              <g class="node"><rect x="20" y="270" width="110" height="60" rx="12" /><text x="75" y="297">Auto-final</text><text class="sub" x="75" y="315">0 wrong</text></g>
+              <g class="node chip"><rect x="205" y="270" width="150" height="60" rx="12" /><text x="280" y="297">Human review</text><text class="sub" x="280" y="315">with cited evidence</text></g>
+              <g class="node ghost"><rect x="390" y="270" width="150" height="60" rx="12" /><text class="sub" x="465" y="297">Policy PDFs</text><text class="sub" x="465" y="315">→ embeddings</text></g>
+            </svg>
+            <p class="panel-cap">Each stage is deterministic and auditable; the LLM is optional and must cite.</p>
+          </section>
+
+          <section class="panel panel--impact">
+            <span class="panel-k"><i>05</i> Impact</span>
+            <p class="panel-big panel-big--sm">Every number below re-runs from a script <mark>in the repository</mark>.</p>
+            <div class="results">
+              <div><b data-num>97.5%</b><span>field accuracy on 120 held-out invoices (from 90.3%)</span></div>
+              <div><b data-num>32/32</b><span>correct policy decisions (original pipeline: 1/32)</span></div>
+              <div><b data-num>0</b><span>wrong decisions among 19 auto-finalised claims</span></div>
+              <div><b data-num>132</b><span>claims per minute at best (range 20–132)</span></div>
+            </div>
+            <p class="panel-note">Measured on synthetic benchmark data.</p>
+          </section>
+        </div>
+        <div class="case-progress" aria-hidden="true"><span></span></div>
+      </div>
+    </article>
+
+    <!-- ============ 03 EXPERIENCE & EDUCATION ============ -->
+    <section id="experience" class="section experience" aria-labelledby="exp-title">
+      <header class="sec-head">
+        <span class="sec-num">03</span>
+        <span class="sec-title">Experience &amp; Education</span>
+        <span class="sec-line"></span>
+      </header>
+      <h2 class="big-title split" id="exp-title">Where I’ve <em>shipped</em> and studied.</h2>
+
+      <div class="exp-grid">
+        <div class="exp-col">
+          <h3 class="col-k">Experience</h3>
+          <ol class="tl" data-rail>
+            <li class="tl-item">
+              <span class="tl-dot" aria-hidden="true"></span>
+              <div class="tl-card">
+                <div class="tl-top"><time datetime="2026-01">Jan — Mar 2026</time><span class="tl-dur">3 mos</span></div>
+                <h4>Software Developer Intern</h4>
+                <p class="company">Truyon Technologies</p>
+                <p class="tl-sum">Backend services, secure REST APIs and relational data design.</p>
+                <button class="tl-more" type="button" aria-expanded="false">Details <i aria-hidden="true">+</i></button>
+                <div class="tl-detail" hidden>
+                  <ul>
+                    <li>Built highly available backend services for data throughput.</li>
+                    <li>Engineered secure REST APIs.</li>
+                    <li>Designed relational database schemas for integrity and query efficiency.</li>
+                  </ul>
+                </div>
+                <p class="chips"><span>Node.js</span><span>Express.js</span><span>SQL</span><span>REST APIs</span><span>Git</span></p>
+              </div>
+            </li>
+            <li class="tl-item">
+              <span class="tl-dot" aria-hidden="true"></span>
+              <div class="tl-card">
+                <div class="tl-top"><time datetime="2024-05">May — Jun 2024</time><span class="tl-dur">2 mos</span></div>
+                <h4>Junior Web Developer Intern</h4>
+                <p class="company">Rats Technologies</p>
+                <p class="tl-sum">Python REST services and SQL performance work.</p>
+                <button class="tl-more" type="button" aria-expanded="false">Details <i aria-hidden="true">+</i></button>
+                <div class="tl-detail" hidden>
+                  <ul>
+                    <li>Developed Python REST services for data pipelines.</li>
+                    <li>Maintained SQL databases and optimised queries.</li>
+                    <li>Used Git and GitHub for version control.</li>
+                  </ul>
+                </div>
+                <p class="chips"><span>Python</span><span>SQL</span><span>Git &amp; GitHub</span></p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="exp-col">
+          <h3 class="col-k">Education</h3>
+          <div class="edu">
+            <article>
+              <div class="edu-top"><time datetime="2024">2024 — 2026</time><span class="edu-tag" aria-hidden="true">MCA</span></div>
+              <h4>Master of Computer Applications</h4>
+              <p>Nitte Meenakshi Institute of Technology, Bengaluru</p>
+              <div class="edu-bar" aria-hidden="true"><span></span></div>
+            </article>
+            <article>
+              <div class="edu-top"><time datetime="2022">2022 — 2024</time><span class="edu-tag" aria-hidden="true">BCA</span></div>
+              <h4>Bachelor of Computer Applications</h4>
+              <p>Sri Bhagavan Mahaveer Jain College, KGF</p>
+              <div class="edu-bar" aria-hidden="true"><span></span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 RESEARCH ============ -->
+    <section id="research" class="section research" aria-labelledby="research-title">
+      <header class="sec-head light">
+        <span class="sec-num">04</span>
+        <span class="sec-title">Research</span>
+        <span class="sec-line"></span>
+        <span class="sec-aside">(02)</span>
+      </header>
+      <div class="research-head">
+        <h2 class="big-title big-title--light split" id="research-title">Published with <em>IEEE.</em></h2>
+        <dl class="research-stats">
+          <div><dt>2</dt><dd>Conference papers</dd></div>
+          <div><dt>2</dt><dd>On IEEE Xplore</dd></div>
+          <div><dt>2026</dt><dd>Published</dd></div>
+        </dl>
+      </div>
+
+      <div class="papers">
+        <article class="paper">
+          <div class="paper-side">
+            <span class="paper-idx">P/01</span>
+            <span class="paper-venue">IEEE ICECCC</span>
+            <span class="paper-year">2026</span>
+            <span class="paper-badge">IEEE Xplore</span>
+          </div>
+          <div class="paper-main">
+            <h3>DT-MR-FALCON: Digital Twin-Assisted Mixed Reality Emergency Corridor Optimization for Intelligent Ambulance Navigation</h3>
+            <p class="paper-authors">P. Sathish, <b>Santhosh Kumar N</b> · <span>2026 International Conference on Electronics, Computing, Communication and Control Technology (ICECCC)</span></p>
+            <p>A digital twin of the road network combined with mixed reality to plan and clear emergency corridors, so ambulances reach patients faster.</p>
+            <ul class="tags"><li>Digital Twin</li><li>Mixed Reality</li><li>Route Optimization</li><li>Ambulance Navigation</li></ul>
+            <div class="paper-actions">
+              <a class="paper-btn paper-btn--link" href="https://ieeexplore.ieee.org/document/11633037" target="_blank" rel="noopener noreferrer">Read on IEEE Xplore ↗</a>
+              <button class="paper-btn" type="button" data-cite="P. Sathish and Santhosh Kumar N, “DT-MR-FALCON: Digital Twin-Assisted Mixed Reality Emergency Corridor Optimization for Intelligent Ambulance Navigation,” in 2026 International Conference on Electronics, Computing, Communication and Control Technology (ICECCC), 2026, doi: 10.1109/ICECCC70334.2026.11633037.">Copy citation</button>
+              <span class="paper-doi">DOI 10.1109/ICECCC70334.2026.11633037</span>
+            </div>
+          </div>
+        </article>
+        <article class="paper">
+          <div class="paper-side">
+            <span class="paper-idx">P/02</span>
+            <span class="paper-venue">IEEE ICISCN</span>
+            <span class="paper-year">2026</span>
+            <span class="paper-badge">IEEE Xplore</span>
+          </div>
+          <div class="paper-main">
+            <h3>Automated Urban Issue Management Using YOLOv8 and Dynamic Team Dispatch Optimization</h3>
+            <p class="paper-authors">Channabasava, P. Sathish, <b>Santhosh Kumar N</b> · <span>2026 2nd International Conference on Intelligent Systems and Computational Networks (ICISCN)</span></p>
+            <p>YOLOv8 detects urban issues from images, and a dispatch optimiser routes the right response team automatically.</p>
+            <div class="paper-metrics">
+              <div><b data-num>92%</b><span>detection accuracy</span></div>
+              <div><b data-num>69%</b><span>faster issue resolution</span></div>
+            </div>
+            <ul class="tags"><li>YOLOv8</li><li>Computer Vision</li><li>Dispatch Optimization</li></ul>
+            <div class="paper-actions">
+              <a class="paper-btn paper-btn--link" href="https://ieeexplore.ieee.org/document/11566342" target="_blank" rel="noopener noreferrer">Read on IEEE Xplore ↗</a>
+              <button class="paper-btn" type="button" data-cite="Channabasava, P. Sathish and Santhosh Kumar N, “Automated Urban Issue Management Using YOLOv8 and Dynamic Team Dispatch Optimization,” in 2026 2nd International Conference on Intelligent Systems and Computational Networks (ICISCN), 2026, doi: 10.1109/ICISCN67954.2026.11566342.">Copy citation</button>
+              <span class="paper-doi">DOI 10.1109/ICISCN67954.2026.11566342</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 05 CERTIFICATIONS ============ -->
+    <section id="certifications" class="section certifications" aria-labelledby="cert-title">
+      <header class="sec-head">
+        <span class="sec-num">05</span>
+        <span class="sec-title">Certifications</span>
+        <span class="sec-line"></span>
+        <span class="sec-aside">(04)</span>
+      </header>
+      <h2 class="big-title split" id="cert-title">Certified in <em>AI &amp; networking.</em></h2>
+      <div class="certs">
+        <article class="cert" data-tilt>
+          <span class="cert-glow" aria-hidden="true"></span>
+          <div class="cert-top"><span class="cert-n">01</span><span class="cert-seal" aria-hidden="true">✓</span></div>
+          <p class="cert-issuer">Oracle</p>
+          <h3>Oracle Certified Foundations Associate</h3>
+          <p class="cert-track">Agentic AI</p>
+          <p class="cert-date"><time datetime="2026-07-29">Issued Jul 2026</time> · Valid until Jul 2028</p>
+          <a class="cert-verify" href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=1E171C418397C1A284F3C08368D860A30119C2182A046C0D9ADA84CE7E909682" target="_blank" rel="noopener noreferrer" aria-label="Verify Oracle Agentic AI certification on Oracle (opens in a new tab)">Verify credential <b aria-hidden="true">↗</b></a>
+          <span class="cert-rings" aria-hidden="true"></span>
+        </article>
+        <article class="cert" data-tilt>
+          <span class="cert-glow" aria-hidden="true"></span>
+          <div class="cert-top"><span class="cert-n">02</span><span class="cert-seal" aria-hidden="true">✓</span></div>
+          <p class="cert-issuer">SAP</p>
+          <h3>SAP Certified</h3>
+          <p class="cert-track">Generative AI Developer</p>
+          <p class="cert-date">Verified badge on Credly</p>
+          <a class="cert-verify" href="https://www.credly.com/badges/9893da68-5331-400e-aa02-aa98dc1107dc" target="_blank" rel="noopener noreferrer" aria-label="Verify SAP Generative AI Developer certification on Credly (opens in a new tab)">Verify credential <b aria-hidden="true">↗</b></a>
+          <span class="cert-rings" aria-hidden="true"></span>
+        </article>
+        <article class="cert" data-tilt>
+          <span class="cert-glow" aria-hidden="true"></span>
+          <div class="cert-top"><span class="cert-n">03</span><span class="cert-seal" aria-hidden="true">✓</span></div>
+          <p class="cert-issuer">Qualcomm</p>
+          <h3>Artificial Intelligence</h3>
+          <p class="cert-track">Certification</p>
+          <span class="cert-rings" aria-hidden="true"></span>
+        </article>
+        <article class="cert" data-tilt>
+          <span class="cert-glow" aria-hidden="true"></span>
+          <div class="cert-top"><span class="cert-n">04</span><span class="cert-seal" aria-hidden="true">✓</span></div>
+          <p class="cert-issuer">Cisco</p>
+          <h3>Networking Basics</h3>
+          <p class="cert-track">Networking Academy</p>
+          <p class="cert-date">Verified badge on Credly</p>
+          <a class="cert-verify" href="https://www.credly.com/badges/a2420ed4-16a5-4639-9759-48b2f9a8675a" target="_blank" rel="noopener noreferrer" aria-label="Verify Cisco Networking Basics badge on Credly (opens in a new tab)">Verify credential <b aria-hidden="true">↗</b></a>
+          <span class="cert-rings" aria-hidden="true"></span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 06 CONTACT ============ -->
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <div class="contact-disc" aria-hidden="true"></div>
+      <header class="sec-head light">
+        <span class="sec-num">06</span>
+        <span class="sec-title">Contact</span>
+        <span class="sec-line"></span>
+      </header>
+      <h2 class="contact-title split" id="contact-title">Let’s build something that <em>works.</em></h2>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <p class="avail-pill"><i></i>Available for new opportunities</p>
+          <p class="contact-lead">Open to software engineering roles, technical conversations and projects with real impact.</p>
+          <div class="mail-row">
+            <a class="mail" href="mailto:santhoshkumarn.ai21@gmail.com">santhoshkumarn.ai21<wbr>@gmail.com</a>
+            <button class="copy" type="button" data-copy="santhoshkumarn.ai21@gmail.com">Copy</button>
+          </div>
+          <div class="socials">
+            <a href="https://www.linkedin.com/in/santhosh-kumar-n-4b4b84310" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg>LinkedIn</a>
+            <a href="https://github.com/santhosh12133" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</a>
+            <a href="https://wa.me/918495900723" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.2-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.3z"/></svg>WhatsApp</a>
+          </div>
+          <button class="vcard" type="button" id="vcard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6V3h2zM4 19h16v2H4z"/></svg>Save contact card (.vcf)</button>
+        </div>
+
+        <form class="form" id="contact-form" novalidate>
+          <fieldset class="topics">
+            <legend>I’m reaching out about</legend>
+            <label><input type="radio" name="topic" value="role" checked /><span>A role</span></label>
+            <label><input type="radio" name="topic" value="project" /><span>A project</span></label>
+            <label><input type="radio" name="topic" value="collaboration" /><span>Collaboration</span></label>
+            <label><input type="radio" name="topic" value="other" /><span>Something else</span></label>
+          </fieldset>
+          <label><span>Your name</span><input name="name" required maxlength="80" autocomplete="name" placeholder="Jane Doe" /></label>
+          <label><span>Your email</span><input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="jane@company.com" /></label>
+          <label class="msg-label"><span>Message <em class="counter" aria-live="polite">0 / 2000</em></span><textarea name="message" rows="3" required minlength="10" maxlength="2000" placeholder="Tell me about the role or project…"></textarea></label>
+          <!-- honeypot: humans never see or fill this -->
+          <label class="hp" aria-hidden="true"><span>Company</span><input name="company" tabindex="-1" autocomplete="off" /></label>
+          <div class="form-row">
+            <button type="submit" class="btn btn-solid btn-light"><span>Send message</span><b aria-hidden="true">→</b></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <a href="#top" class="logo logo--light" aria-label="Back to top">SK<i>.</i></a>
+        <p>Santhosh Kumar N</p>
+      </div>
+      <nav class="foot-col" aria-label="Footer">
+        <h4>Navigate</h4>
+        <a href="#about">About</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#research">Research</a><a href="#certifications">Certifications</a>
+      </nav>
+      <div class="foot-col">
+        <h4>Projects</h4>
+        <a href="#civicfix">CivicFix</a><a href="#medical-claim-ai">Medical Claim AI</a>
+        <a href="https://civicfix.130-210-61-10.sslip.io" target="_blank" rel="noopener noreferrer">CivicFix live ↗</a>
+        <a href="https://130-210-5-71.sslip.io/employee/login" target="_blank" rel="noopener noreferrer">Medical Claim AI live ↗</a>
+        <a href="downloads/CivicFix-v1.0.0-build42.apk" download>Android app (.apk) ↓</a>
+      </div>
+      <div class="foot-col">
+        <h4>Connect</h4>
+        <a href="https://www.linkedin.com/in/santhosh-kumar-n-4b4b84310" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="https://github.com/santhosh12133" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="mailto:santhoshkumarn.ai21@gmail.com">Email ↗</a>
+      </div>
+      <a href="#top" class="to-top" aria-label="Back to top">↑</a>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> Santhosh Kumar N. All rights reserved.</span>
+      <span>Local time <b class="clock">--:--</b> IST<span class="kbd-hint"> · Press <kbd>Ctrl</kbd><kbd>K</kbd> to navigate</span></span>
+    </div>
+  </footer>
+
+  <!-- Motion stack (pinned versions + Subresource Integrity) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" integrity="sha384-HOvlOYPIs/zjoIkWUGXkVmXsjr8GuZLV+Q+rcPwmJOVZVpvTSXQChiN4t9Euv9Vc" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js" integrity="sha384-hk4mr+NXgJSfCJFF+LKzt26e6ZekZmmXAesF9r58nbaoAqB/VAlvY4T8k2plkXf+" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
+  <script src="script.js?v=1.0.0" defer></script>
+</body>
+</html>
