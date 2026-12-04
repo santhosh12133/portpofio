@@ -154,6 +154,7 @@ app.get('/api/github', rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeade
 app.use('/api', (req, res) => res.status(404).json({ error: 'not_found' }));
 
 /* ---------- Static site ---------- */
+app.get('/index.html', (req, res) => res.redirect(308, '/'));
 app.use(express.static(PUBLIC_DIR, {
   etag: true,
   maxAge: isProd ? '7d' : 0,
