@@ -50,28 +50,9 @@
     if (el) { e.preventDefault(); scrollToTarget(el); }
   }));
 
-  /* ---------- Preloader ---------- */
-  const countEl = $('#count');
-  let finished = false;
-  const finish = () => {
-    if (finished) return;
-    finished = true;
-    countEl.textContent = 100;
-    body.classList.add('loaded');
-    setTimeout(() => { body.classList.remove('is-loading'); lenis?.start(); G && ScrollTrigger.refresh(); }, 700);
-    setTimeout(() => body.classList.add('settled'), 2200);
-  };
-  if (reduce) finish();
-  else {
-    const t0 = performance.now(), dur = 900;
-    const tick = (t) => {
-      const p = Math.min(1, (t - t0) / dur);
-      countEl.textContent = Math.round(100 * (1 - Math.pow(1 - p, 3)));
-      p < 1 ? requestAnimationFrame(tick) : setTimeout(finish, 100);
-    };
-    requestAnimationFrame(tick);
-    setTimeout(finish, 2500); // safety net if frames are throttled (background tab)
-  }
+  // Content is visible at first paint; never block interaction on a cosmetic loader.
+  body.classList.add('loaded', 'settled');
+  lenis?.start();
 
   /* ---------- Nav + progress ---------- */
   const bar = $('.progress');
