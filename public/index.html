@@ -111,11 +111,16 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/portrait.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="style.css?v=1.0.0" />
+  <link rel="stylesheet" href="style.css?v=1.0.1" />
+  <script src="entry-counter.js?v=1.0.0" defer></script>
 </head>
 <body class="loaded">
   <a class="skip" href="#about">Skip to content</a>
 
+  <div class="entry-counter" id="entry-counter" aria-hidden="true" hidden>
+    <span class="entry-label">SK.</span>
+    <span class="entry-number"><span id="entry-count">1</span><span class="entry-percent">%</span></span>
+  </div>
   <div class="progress" aria-hidden="true"></div>
 
   <!-- NAV -->
