@@ -111,15 +111,17 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/portrait.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="style.css?v=1.0.1" />
-  <script src="entry-counter.js?v=1.0.0" defer></script>
+  <link rel="stylesheet" href="style.css?v=1.0.2" />
 </head>
-<body class="loaded">
+<body class="is-loading">
   <a class="skip" href="#about">Skip to content</a>
 
-  <div class="entry-counter" id="entry-counter" aria-hidden="true" hidden>
-    <span class="entry-label">SK.</span>
-    <span class="entry-number"><span id="entry-count">1</span><span class="entry-percent">%</span></span>
+  <!-- PRELOADER -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <span class="loader-name">Santhosh Kumar N</span>
+      <span class="loader-count"><b id="count">0</b>%</span>
+    </div>
   </div>
   <div class="progress" aria-hidden="true"></div>
 
@@ -863,6 +865,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js" integrity="sha384-hk4mr+NXgJSfCJFF+LKzt26e6ZekZmmXAesF9r58nbaoAqB/VAlvY4T8k2plkXf+" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="script.js?v=1.0.1" defer></script>
+  <script src="script.js?v=1.0.2" defer></script>
 </body>
 </html>
