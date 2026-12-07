@@ -1,0 +1,21 @@
+# Santhosh Kumar N
+
+> Bengaluru-based software engineer and IEEE research co-author focused on backend systems, REST APIs and applied AI.
+
+This guide points to public portfolio content. Project benchmarks are described with their limitations in the case studies.
+
+## Profile
+- [Portfolio](https://santhoshkumarn.vercel.app/): Professional profile, skills and research.
+- [About and direct answers](https://santhoshkumarn.vercel.app/about.html): Biography, education, projects and research references.
+
+## Engineering projects
+- [CivicFix](https://santhoshkumarn.vercel.app/projects/civicfix.html): Civic reporting and server-side evidence verification.
+- [Medical Claim AI](https://santhoshkumarn.vercel.app/projects/medical-claim-ai.html): OCR, hybrid retrieval, policy rules and human review.
+
+## Research references
+- [DT-MR-FALCON](https://doi.org/10.1109/ICECCC70334.2026.11633037)
+- [Automated Urban Issue Management Using YOLOv8 and Dynamic Team Dispatch Optimization](https://doi.org/10.1109/ICISCN67954.2026.11566342)
+
+## Professional profiles
+- [GitHub](https://github.com/santhosh12133)
+- [LinkedIn](https://www.linkedin.com/in/santhosh-kumar-n-4b4b84310)
