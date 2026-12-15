@@ -650,3 +650,62 @@
 
   $('#year').textContent = new Date().getFullYear();
 })();
+
+
+/* Cinematic ambient motion; shares the existing Lenis/ScrollTrigger clock. */
+(() => {
+  'use strict';
+  if (new URLSearchParams(location.search).has('shot')) return;
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const sections = [...document.querySelectorAll('main > :is(.hero,.about,.work,.experience,.research,.certifications,.contact)')];
+  const cards = [...document.querySelectorAll('.proj-card, .tk-tile')];
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const cleanup = [];
+  let context = null;
+  function stop() {
+    context?.revert();
+    context = null;
+    cleanup.splice(0).forEach(fn => fn());
+    cards.forEach(card => {
+      card.style.removeProperty('--spot-x');
+      card.style.removeProperty('--spot-y');
+    });
+  }
+  function start() {
+    stop();
+    if (media.matches) return;
+    if (window.gsap && window.ScrollTrigger) {
+      context = window.gsap.context(() => {
+        sections.forEach((section, index) => {
+          window.gsap.fromTo(section,
+            {'--ambient-x': index % 2 ? '12%' : '88%', '--ambient-y': '10%'},
+            {'--ambient-x': index % 2 ? '70%' : '24%', '--ambient-y': '90%',
+              ease: 'none', scrollTrigger: {
+                trigger: section, start: 'top bottom', end: 'bottom top',
+                scrub: 0.65
+              }});
+        });
+      });
+    }
+    if (fine.matches) cards.forEach(card => {
+      const move = event => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--spot-x', Math.max(0, Math.min(rect.width, event.clientX - rect.left)) + 'px');
+        card.style.setProperty('--spot-y', Math.max(0, Math.min(rect.height, event.clientY - rect.top)) + 'px');
+      };
+      const reset = () => {
+        card.style.removeProperty('--spot-x');
+        card.style.removeProperty('--spot-y');
+      };
+      card.addEventListener('pointermove', move, {passive: true});
+      card.addEventListener('pointerleave', reset);
+      cleanup.push(() => {
+        card.removeEventListener('pointermove', move);
+        card.removeEventListener('pointerleave', reset);
+      });
+    });
+  }
+  media.addEventListener('change', start);
+  fine.addEventListener('change', start);
+  start();
+})();
