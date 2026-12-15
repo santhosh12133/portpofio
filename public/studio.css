@@ -11,3 +11,20 @@
 @media(max-width:850px){.hero-inner{min-height:100svh;padding-top:8rem;padding-bottom:5rem}.eyebrow{max-width:100%;font-size:.58rem;letter-spacing:.07em;flex-wrap:wrap}.hero-copy{width:100%}.hero h1{font-size:clamp(4rem,15vw,8rem)}.portrait{position:relative;top:auto;right:auto;bottom:auto;width:66%;height:clamp(210px,54vw,420px);margin-top:2rem;align-self:flex-end}.hero-index{bottom:1rem;font-size:.55rem}.hero-bottom{margin-top:1rem}.circle-link{width:46px;height:46px}.manifesto-bottom,.project,.project.reversed{grid-template-columns:1fr}.reversed .project-visual{order:0}.project-visual{aspect-ratio:1.55}.paper-grid{grid-template-columns:1fr}.paper{min-height:260px}.experience-list a{grid-template-columns:70px 1fr auto}.nav nav{gap:1rem}}
 @media(max-width:480px){.nav{padding-block:1rem;gap:.5rem}.nav nav{gap:.65rem;font-size:.75rem}.nav-contact{padding:.55rem .65rem;font-size:.7rem}.brand{font-size:1rem}.nav-contact span{display:none}.hero-inner{padding-top:6rem;justify-content:flex-start}.hero h1{font-size:clamp(3.7rem,15.5vw,5rem)}.hero-bottom p{font-size:1rem}.portrait{width:76%;height:clamp(210px,66vw,300px);margin-top:1.3rem}.statement,.display{font-size:clamp(3rem,13vw,4.8rem)}.section-kicker{font-size:.56rem;letter-spacing:.06em}.chapter{padding-block:5rem}.hero{padding:0}.project-visual{padding:1rem;min-height:220px}.pipeline{width:95%}.pipeline div{padding:.48rem}.visual-foot{left:.7rem;right:.7rem}.contact h2{font-size:clamp(4rem,17vw,7rem)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grain{display:none}*{transition:none!important;animation:none!important}}
+
+
+/* GSAP v4 — scroll is the choreography, not just a trigger */
+.story-line{display:block;overflow:hidden;padding-bottom:.09em;margin-bottom:-.09em}
+.story-line>span{display:block}
+.story-line:last-child{color:#c7c2ba}
+.project-visual{clip-path:inset(0);transform-origin:50% 50%}
+.project-visual .system,.project-visual .pipeline{position:relative;z-index:2}
+.project-visual .system i{transform-origin:left center}
+.project-visual .node,.project-visual .pipeline>div{will-change:auto}
+.hero .portrait{transform-origin:50% 65%}
+@media(min-width:960px) and (min-height:740px) {
+ .manifesto .statement{font-size:clamp(3.5rem,8vw,8.8rem)}
+ .manifesto .story-line{white-space:nowrap}
+}
+@media(max-width:850px){.story-line{overflow:visible}.story-line>span{display:inline}}
+@media(prefers-reduced-motion:reduce){.story-line,.project-visual{clip-path:none!important}.story-line>span{transform:none!important;opacity:1!important}}
