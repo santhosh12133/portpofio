@@ -20,7 +20,7 @@
   const nav = $('#nav');
   let lenis = null, navLock = false, lastY = 0;
   if (!reduce && window.Lenis) {
-    lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    lenis = new Lenis({ duration: 1.25, easing: (t) => 1 - Math.pow(1 - t, 4) });
     if (G) {
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -169,15 +169,15 @@
     const mm = gsap.matchMedia();
     mm.add('(min-width: 961px)', () => {
       gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-        .to('.hero-text', { yPercent: -16, opacity: 0.15, ease: 'none' }, 0)
-        .to('.person', { yPercent: 8, scale: 1.04, transformOrigin: '50% 100%', ease: 'none' }, 0)
-        .to('.orbit', { yPercent: 20, rotate: 14, ease: 'none' }, 0)
+        .to('.hero-text', { yPercent: -24, opacity: 0.45, ease: 'none' }, 0)
+        .to('.person', { yPercent: 12, scale: 1.08, transformOrigin: '50% 100%', ease: 'none' }, 0)
+        .to('.orbit', { yPercent: 22, rotate: 24, ease: 'none' }, 0)
         .to('.note', { yPercent: -60, opacity: 0, ease: 'none' }, 0);
     });
 
     /* Generic reveals */
     gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .principles li, .toolkit-head, .tk-tile, .proj-card, .col-k, .tl-item, .edu article, .research-stats, .paper, .cert, .contact-grid > *, .case-bar').forEach((el) => {
-      gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+      gsap.from(el, { y: 46, opacity: 0, duration: 1.15, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
 
     /* Marquee: steady glide that speeds up and skews with scroll velocity, reverses when scrolling up */
@@ -682,7 +682,7 @@
             {'--ambient-x': index % 2 ? '70%' : '24%', '--ambient-y': '90%',
               ease: 'none', scrollTrigger: {
                 trigger: section, start: 'top bottom', end: 'bottom top',
-                scrub: 0.65
+                scrub: 0.95
               }});
         });
       });
