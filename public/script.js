@@ -110,6 +110,20 @@
   $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
+  /* ---------- Hero mouse parallax ---------- */
+  const art = $('.hero-art');
+  if (fine && !reduce && art && matchMedia('(min-width: 961px)').matches) {
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    addEventListener('mousemove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+    const loop = () => {
+      cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+      art.style.setProperty('--mx', cx.toFixed(4));
+      art.style.setProperty('--my', cy.toFixed(4));
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
   /* ---------- Statement words ---------- */
   const st = $('#statement');
   const hl = new Set(['robust', 'backend', 'systems,', 'clean', 'APIs', 'AI-powered', 'applications.']);
@@ -156,8 +170,9 @@
     mm.add('(min-width: 961px)', () => {
       gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
         .to('.hero-text', { yPercent: -16, opacity: 0.15, ease: 'none' }, 0)
-        .to('.stage', { yPercent: -8, ease: 'none' }, 0);
-
+        .to('.person', { yPercent: 8, scale: 1.04, transformOrigin: '50% 100%', ease: 'none' }, 0)
+        .to('.orbit', { yPercent: 20, rotate: 14, ease: 'none' }, 0)
+        .to('.note', { yPercent: -60, opacity: 0, ease: 'none' }, 0);
     });
 
     /* Generic reveals */
