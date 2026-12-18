@@ -175,7 +175,8 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/portrait.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="style.css?v=1.0.2" />
+  <link rel="stylesheet" href="style.css?v=1.1.0" />
+  <link rel="stylesheet" href="interactive.css?v=1.1.0" />
 </head>
 <body class="is-loading">
   <a class="skip" href="#about">Skip to content</a>
@@ -200,6 +201,9 @@
       <a href="#certifications"><sup>05</sup>Certifications</a>
     </nav>
     <div class="nav-right">
+      <button class="key" id="theme" title="Switch theme" aria-label="Dark mode" aria-pressed="false">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path id="moon" d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg>
+</button>
       <button class="kbd-btn" type="button" data-palette aria-label="Open quick navigation (Ctrl+K)"><kbd>Ctrl</kbd><kbd>K</kbd></button>
       <a href="#contact" class="nav-cta">Let’s talk</a>
       <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
@@ -308,33 +312,36 @@
           <span class="line"><span class="red">Santhosh</span></span>
           <span class="line"><span>Kumar</span></span>
         </h1>
-        <p class="tagline rise">Turning creative ideas into functional web <strong>experiences</strong>.</p>
-        <ul class="pillars rise" aria-label="Approach">
-          <li>Design</li><li>Develop</li><li>Optimize</li>
+        <p class="tagline rise">I build software that verifies <strong>civic reports</strong> and checks <strong>medical claims.</strong></p>
+        <ul class="pillars rise" aria-label="Focus areas">
+          <li>Backend</li><li>AI &amp; ML</li><li>Mobile</li>
         </ul>
         <div class="hero-actions rise">
           <a href="#work" class="btn btn-solid"><span>View my work</span><b aria-hidden="true">→</b></a>
-          <a href="#contact" class="btn btn-line"><span>Get in touch</span></a>
+          <button class="btn btn-line" id="flip"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M3 10C-3 16 26 17 21 10M2 9l1 4 4-2"/></svg><span>Flip my ID</span></button>
         </div>
       </div>
 
-      <div class="hero-art">
-        <div class="orbit" aria-hidden="true">
-          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
-          <span class="disc"></span>
+        <div class="stage">
+        <div class="hanger"><span class="ribbon"></span><span class="buckle"></span><span class="clip"></span>
+        <button class="id" aria-label="Flip developer ID to show project skills" aria-pressed="false">
+        <span class="spin">
+        <span class="face front">
+        <span class="slot"></span><span class="mark">SK<b>.</b></span><span class="code">DEVELOPER ID<br>BLR &nbsp;·&nbsp; IN</span>
+        <span class="art"><img src="assets/portrait.webp" alt="Santhosh Kumar N" draggable="false" width="1357" height="1447" fetchpriority="high"></span>
+        <span class="idname">Santhosh Kumar N</span><span class="role">Software Engineer &amp; AI Developer</span>
+        <span class="barcode"></span><span class="seal"></span>
+        </span>
+        <span class="face back" aria-hidden="true"><span class="slot"></span><span class="mark">SK<b>.</b></span><span class="code">DEVELOPER ID<br>REVERSE</span>
+        <span class="details"><strong>What I build</strong>
+        <span class="item"><b>CivicFix</b><small>React Native · Node.js · PostgreSQL</small></span>
+        <span class="item"><b>Medical Claim AI</b><small>FastAPI · OCR · Hybrid RAG</small></span>
+        <span class="item"><b>Delivery &amp; testing</b><small>Docker · GitHub Actions · Playwright</small></span>
+        <span class="city">Bengaluru, India</span></span></span>
+        </span>
+        </button></div>
+        <span class="hint"><svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.65"><path d="M9 12V4a2 2 0 0 1 4 0v5c1-1 3-1 3 1 1-1 3 0 3 1 2 0 2 1 2 3l-2 7H9l-6-8c-1-2 1-3 3-2l3 3z"/></svg>Drag to swing · Tap to flip</span>
         </div>
-        <img src="assets/portrait.webp" alt="Santhosh Kumar N, software engineer and AI developer" class="person" width="1357" height="1447" fetchpriority="high" decoding="async" />
-        <div class="note rise" aria-hidden="true">
-          <p>People<br />behind<br />better<br />websites</p>
-          <span></span>
-          <svg class="note-arrow" viewBox="0 0 120 120">
-            <path d="M6 12 C 58 6, 102 34, 108 100" />
-            <path d="M97 89 L108 104 L117 88" />
-          </svg>
-        </div>
-      </div>
-
-      <a href="#about" class="scroll-cue rise" aria-label="Scroll to about"><span>Scroll</span><i></i></a>
     </section>
 
     <!-- ============ MARQUEE ============ -->
@@ -451,8 +458,17 @@
         <span class="sec-line"></span>
         <span class="sec-aside">(02)</span>
       </header>
-      <h2 class="big-title split" id="work-title">From a real problem <em>to production.</em></h2>
-      <p class="big-sub">Two projects I designed, built and shipped end to end. Pick one, or scroll through both.</p>
+      <div class="walkthrough">
+        <div class="headerrow"><h2 id="work-title">How it works<span class="red">.</span></h2>
+        <div class="tabs" role="group" aria-label="Choose project"><button aria-pressed="true">CivicFix</button><button aria-pressed="false">Medical Claim AI</button></div></div>
+        <div class="project">
+        <div class="viz"><div class="stack-diagram" role="group" aria-label="Project layers"><button class="plate"></button><button class="plate"></button><button class="plate"></button></div>
+        <div class="hint">Choose a layer to explore</div></div>
+        <div><h3 id="title">CivicFix</h3><p class="explain"></p>
+        <div class="steps" aria-live="polite" role="group" aria-label="Project walkthrough"><button class="step"></button><button class="step"></button><button class="step"></button></div>
+        <a target="_blank" class="btn btn-solid" id="study" rel="noopener">Read case study</a>
+        </div></div>
+      </div>
 
       <div class="proj-index">
         <a class="proj-card" href="#civicfix">
@@ -929,6 +945,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js" integrity="sha384-hk4mr+NXgJSfCJFF+LKzt26e6ZekZmmXAesF9r58nbaoAqB/VAlvY4T8k2plkXf+" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="script.js?v=1.0.2" defer></script>
+  <script src="script.js?v=1.1.0" defer></script>
+  <script src="interactive.js?v=1.1.0" defer></script>
 </body>
 </html>
