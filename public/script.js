@@ -47,7 +47,7 @@
     const id = a.getAttribute('href');
     if (id === '#top') { e.preventDefault(); scrollToTarget(0); return; }
     const el = $(id);
-    if (el) { e.preventDefault(); scrollToTarget(el); }
+    if (el) { e.preventDefault(); a.closest('dialog[open]')?.close(); scrollToTarget(el); }
   }));
 
   /* ---------- Preloader ---------- */
@@ -127,7 +127,16 @@
   /* ---------- Statement words ---------- */
   const st = $('#statement');
   const hl = new Set(['robust', 'backend', 'systems,', 'clean', 'APIs', 'AI-powered', 'applications.']);
-  st.innerHTML = st.textContent.trim().split(/\s+/).map((w) => `<span class="w${hl.has(w) ? ' hl' : ''}">${w}</span>`).join(' ');
+  const statementWords = st.textContent.trim().split(/\s+/);
+  const statementFragment = document.createDocumentFragment();
+  statementWords.forEach((w, i) => {
+    if (i) statementFragment.append(document.createTextNode(' '));
+    const span = document.createElement('span');
+    span.className = hl.has(w) ? 'w hl' : 'w';
+    span.textContent = w;
+    statementFragment.append(span);
+  });
+  st.replaceChildren(statementFragment);
   const words = $$('.w', st);
 
   /* ---------- Count-up for strings like "97.5%", "32/32", "24 h" ---------- */
@@ -408,7 +417,13 @@
   const SUGGEST = ['Is he open to work?', 'What is CivicFix?', 'What did he build with RAG?', 'Medical Claim AI results', 'IEEE papers', 'Certifications', 'How do I contact him?'];
   const bubble = (cls) => { const el = document.createElement('div'); el.className = 'msg ' + cls; log.append(el); log.scrollTop = log.scrollHeight; return el; };
   const botSay = (html, src) => {
-    const el = bubble('msg--bot'); el.innerHTML = html; // html comes only from the trusted KB above
+    const el = bubble('msg--bot');
+    // The knowledge base only needs bold formatting. Render it as DOM text, never HTML.
+    html.split(/(<b>[\s\S]*?<\/b>)/g).forEach((part) => {
+      if (part.startsWith('<b>') && part.endsWith('</b>')) {
+        const bold = document.createElement('b'); bold.textContent = part.slice(3, -4); el.append(bold);
+      } else { el.append(document.createTextNode(part)); }
+    });
     if (src) {
       const f = document.createElement('div'); f.className = 'msg-src';
       const lbl = document.createElement('span'); lbl.textContent = 'Source: ' + src.src;
@@ -420,7 +435,10 @@
   };
   const answer = (q) => {
     const me = bubble('msg--me'); me.textContent = q;
-    const t = bubble('msg--bot'); t.innerHTML = '<span class="typing" aria-label="Thinking"><i></i><i></i><i></i></span>';
+    const t = bubble('msg--bot');
+    const typing = document.createElement('span'); typing.className = 'typing'; typing.setAttribute('aria-label', 'Thinking');
+    for (let i = 0; i < 3; i++) typing.append(document.createElement('i'));
+    t.append(typing);
     setTimeout(() => {
       t.remove();
       const hits = search(q);
@@ -641,6 +659,7 @@
       });
       if (res.ok) { form.reset(); setStatus('Thanks — your message is on its way.', 'ok'); }
       else if (res.status === 400) setStatus('Please check the highlighted fields.', 'err');
+      else if (res.status === 403 || res.status === 415) setStatus('Request blocked. Please contact me by email.', 'err');
       else if (res.status === 429) setStatus('Too many messages — please try again later.', 'err');
       else { setStatus('Opening your email app…'); mailtoFallback(d); }
     } catch {
