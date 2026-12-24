@@ -1,5 +1,5 @@
 /* Santhosh Kumar N — portfolio interactions
-   Stack: GSAP 3.13 (ScrollTrigger, SplitText, DrawSVG, ScrambleText) + Lenis smooth scroll.
+   Stack: GSAP 3.13 (ScrollTrigger, SplitText, DrawSVG) + Lenis smooth scroll.
    Progressive enhancement: the page is fully usable without any of them. */
 (() => {
   'use strict';
@@ -14,7 +14,7 @@
   const reduce = shot || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
   const G = !reduce && window.gsap && window.ScrollTrigger;
-  if (G) gsap.registerPlugin(...[ScrollTrigger, window.SplitText, window.DrawSVGPlugin, window.ScrambleTextPlugin].filter(Boolean));
+  if (G) gsap.registerPlugin(...[ScrollTrigger, window.SplitText, window.DrawSVGPlugin].filter(Boolean));
 
   /* ---------- Smooth scroll ---------- */
   const nav = $('#nav');
@@ -262,6 +262,11 @@
     });
   }
 
+  /* ---------- Line figures: they answer the pointer and rest otherwise ---------- */
+  if (window.hairline) $$('.fig').forEach((el) => {
+    try { window.hairline[el.dataset.fig](el, { intensity: 0.7 }); el.setAttribute('aria-hidden', 'true'); } catch (err) { el.textContent = ''; }
+  });
+
   /* ---------- Statement words ---------- */
   const st = $('#statement');
   const hl = new Set(['robust', 'backend', 'systems,', 'clean', 'APIs', 'AI-powered', 'applications.']);
@@ -304,10 +309,6 @@
     $$('.split').forEach((el) => riseWords(el, { trigger: el, start: 'top 85%', once: true }, { stagger: 0.08 }));
     $$('.tk-title, .tk-tile h4, .pc-name, .tl-card h4, .edu h4, .paper-main h3').forEach((el) => riseWords(el, { trigger: el, start: 'top 88%', once: true }, { stagger: 0.035, delay: 0.12 }));
 
-    /* Small mono labels decode into place */
-    if (window.ScrambleTextPlugin) $$('.sec-title, .col-k, .tl-top time, .edu-top time, .foot-col h4').forEach((el) => {
-      gsap.to(el, { scrambleText: { text: el.textContent, chars: 'ABCDEFGHKLMNPRSTUVXYZ0123456789', speed: 0.6 }, duration: 0.9, ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
-    });
 
     /* Company names wipe in like a signature */
     $$('.company').forEach((el) => gsap.fromTo(el, { clipPath: 'inset(-10% 100% -20% 0%)' }, { clipPath: 'inset(-10% -5% -20% 0%)', duration: 0.9, delay: 0.35, ease: 'power2.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
@@ -350,7 +351,7 @@
     $$('.principles li').forEach((li) => {
       gsap.timeline({ scrollTrigger: { trigger: li, start: 'top 88%', once: true } })
         .fromTo(li, { '--rule': 0 }, { '--rule': 1, duration: 1.1, ease: 'power3.inOut' }, 0)
-        .from([$('span', li), $('h3', li), $('p', li)], { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, 0.05);
+        .from([$('h3', li), $('p', li)], { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, 0.05);
       const svg = $('.pr-ic', li);
       if (!window.DrawSVGPlugin) return;
       const tl = gsap.timeline({ paused: true });
@@ -423,7 +424,7 @@
           // Panels lag a little as they enter, then close up, so the row has weight
           panels.slice(1).forEach((p) => { if (p.getBoundingClientRect().left > innerWidth * 0.85) { p.classList.add('mv'); gsap.fromTo(p, { '--p': 0 }, { '--p': 1, ease: 'power1.out', scrollTrigger: { trigger: p, containerAnimation: tween, start: 'left 112%', end: 'left 70%', scrub: true } }); } });
           panels.forEach((p) => {
-            const kids = $$('.panel-k, .panel-text, .build-list li, .panel-cap', p);
+            const kids = $$('.panel-k, .fig, .panel-text, .build-list li, .panel-cap', p);
             // Panels already in view when the case arrives start on the way in, so they are never blank.
             const when = p.getBoundingClientRect().left < innerWidth * 0.85 ? { trigger: c, start: 'top 60%', once: true } : { trigger: p, containerAnimation: tween, start: 'left 85%', once: true };
             $$('.case-name, .panel-big', p).forEach((el) => riseWords(el, when));
@@ -554,7 +555,7 @@
         const v = $('.gh-v', row);
         v.replaceChildren();
         const add = (bold, rest) => { const b = document.createElement('b'); b.textContent = bold; v.append(b, document.createTextNode(rest)); };
-        if (repo.commits) add(String(repo.commits), ' commits · ');
+        if (repo.commits) add(String(repo.commits), ' commits, ');
         v.append(document.createTextNode(`last push ${ago(repo.pushedAt)}`));
         row.hidden = false;
         if (G) gsap.from(row, { opacity: 0, y: 8, duration: 0.6, ease: 'power3.out' });
@@ -578,23 +579,23 @@
       a: 'In 2024 he was a <b>Junior Web Developer Intern at Rats Technologies</b> (May–Jun), building Python REST services for data pipelines and optimising SQL queries.' },
     { src: 'Experience', go: '#experience', tags: 'how many internships experience total years count',
       a: 'He has completed <b>two industry internships</b>: Truyon Technologies (2026) and Rats Technologies (2024).' },
-    { src: 'Projects · CivicFix', go: '#civicfix', tags: 'civicfix civic issue report pothole city municipal android app project platform',
+    { src: 'Projects: CivicFix', go: '#civicfix', tags: 'civicfix civic issue report pothole city municipal android app project platform',
       a: '<b>CivicFix</b> lets citizens report potholes, broken streetlights or drainage issues with one photo. Staff triage reports in a web portal, and each report has a public timeline. It has an Android app, a staff portal and a Node.js API on PostgreSQL, deployed on Oracle Cloud.' },
-    { src: 'Projects · CivicFix', go: '#civicfix', tags: 'civicfix evidence verification fake photo gps exif duplicate check validate trust',
+    { src: 'Projects: CivicFix', go: '#civicfix', tags: 'civicfix evidence verification fake photo gps exif duplicate check validate trust',
       a: 'Every CivicFix photo is checked <b>on the server</b>: captured within <b>24 hours</b>, GPS within <b>200 m</b> of the reporter, camera metadata present, and perceptual-hash duplicate detection — so fake, stale and duplicate photos never reach staff.' },
-    { src: 'Projects · CivicFix', go: '#civicfix', tags: 'security auth authentication tokens jwt refresh session login lockout secure',
+    { src: 'Projects: CivicFix', go: '#civicfix', tags: 'security auth authentication tokens jwt refresh session login lockout secure',
       a: 'CivicFix uses <b>15-minute access tokens</b>, rotating refresh tokens with reuse detection, “sign out everywhere” and account lockout. Sign-in works with email, phone OTP or Google.' },
-    { src: 'Projects · CivicFix', go: '#civicfix', tags: 'testing tests ci cd playwright maestro e2e quality pipeline github actions deploy oracle cloud',
+    { src: 'Projects: CivicFix', go: '#civicfix', tags: 'testing tests ci cd playwright maestro e2e quality pipeline github actions deploy oracle cloud',
       a: 'CivicFix runs <b>end-to-end tests on every pull request</b> — API integration tests, Playwright for the web portal and Maestro on an Android emulator — via GitHub Actions. It is deployed on <b>Oracle Cloud</b>.' },
-    { src: 'Projects · Medical Claim AI', go: '#medical-claim-ai', tags: 'medical claim ai reimbursement insurance bill invoice project health',
+    { src: 'Projects: Medical Claim AI', go: '#medical-claim-ai', tags: 'medical claim ai reimbursement insurance bill invoice project health',
       a: '<b>Medical Claim AI</b> turns medical bills into policy-aware reimbursement decisions. It combines OCR, NLP, hybrid RAG over policy documents and a deterministic adjudicator — and sends anything uncertain to a human reviewer.' },
-    { src: 'Projects · Medical Claim AI', go: '#medical-claim-ai', tags: 'rag retrieval hybrid embeddings vector bm25 minilm policy search llm generative',
+    { src: 'Projects: Medical Claim AI', go: '#medical-claim-ai', tags: 'rag retrieval hybrid embeddings vector bm25 minilm policy search llm generative',
       a: 'He built <b>hybrid RAG</b> over policy PDFs: dense MiniLM embeddings plus BM25, reciprocal-rank fusion, reranking and date filters. An optional PII-redacted LLM cross-check must cite its evidence.' },
-    { src: 'Projects · Medical Claim AI', go: '#medical-claim-ai', tags: 'results accuracy metrics numbers performance benchmark impact throughput',
+    { src: 'Projects: Medical Claim AI', go: '#medical-claim-ai', tags: 'results accuracy metrics numbers performance benchmark impact throughput',
       a: 'Measured with re-runnable scripts on synthetic data: <b>97.5% field accuracy</b> (from 90.3%), <b>32/32 correct policy decisions</b> (original pipeline 1/32), <b>0 wrong</b> among 19 auto-finalised claims, and up to <b>132 claims per minute</b>.' },
-    { src: 'Projects · Medical Claim AI', go: '#medical-claim-ai', tags: 'ocr nlp tesseract document extraction safety gate human review human-in-the-loop',
+    { src: 'Projects: Medical Claim AI', go: '#medical-claim-ai', tags: 'ocr nlp tesseract document extraction safety gate human review human-in-the-loop',
       a: 'Extraction uses <b>multi-pass Tesseract OCR</b> (deskew, despeckle) with rule-based NLP and per-field voting. A <b>safety gate</b> routes low-confidence or high-value claims to an admin review queue with cited evidence.' },
-    { src: 'Projects · Live demos', go: '#work', tags: 'live demo deployed url link try website online hosted running production apk download android install login credentials password account demo access sign in',
+    { src: 'Projects: Live demos', go: '#work', tags: 'live demo deployed url link try website online hosted running production apk download android install login credentials password account demo access sign in',
       a: 'Both projects are live. <b>CivicFix</b>: click <b>“Try live demo”</b> in its case study for the staff-portal login and the Android APK. <b>Medical Claim AI</b>: click <b>“Try live demo”</b> in its case study for the employee app and reviewer portal, with ready-to-copy demo logins (employee@demo.local and admin@demo.local).' },
     { src: 'Projects', go: '#work', tags: 'projects built portfolio work featured best',
       a: 'Two featured projects: <b>CivicFix</b> — verified civic-issue reporting (Android, web, API) — and <b>Medical Claim AI</b> — a policy-grounded claims pipeline with OCR, hybrid RAG and human review.' },
@@ -715,10 +716,6 @@
       tkHits.textContent = q ? (n ? `${n} match${n > 1 ? 'es' : ''}` : 'No match') : '';
     });
     tkQ.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tkQ.value = ''; tkQ.dispatchEvent(new Event('input')); } });
-    if (fine) tiles.forEach((t) => t.addEventListener('pointermove', (e) => {
-      const r = t.getBoundingClientRect();
-      t.style.setProperty('--gx', e.clientX - r.left + 'px'); t.style.setProperty('--gy', e.clientY - r.top + 'px');
-    }));
   }
 
   /* ---------- Experience details (accordion) ---------- */
@@ -745,13 +742,12 @@
     setTimeout(() => { b.textContent = label; b.classList.remove('done'); }, 1800);
   }));
 
-  /* ---------- Certifications: 3D tilt + cursor spotlight ---------- */
+  /* ---------- Certifications: 3D tilt ---------- */
   if (fine && !reduce && G) $$('[data-tilt]').forEach((card) => {
     const rx = gsap.quickTo(card, 'rotationX', { duration: 0.6, ease: 'power3' });
     const ry = gsap.quickTo(card, 'rotationY', { duration: 0.6, ease: 'power3' });
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      card.style.setProperty('--gx', px * 100 + '%'); card.style.setProperty('--gy', py * 100 + '%');
       ry((px - 0.5) * 12); rx((0.5 - py) * 10);
     });
     card.addEventListener('pointerleave', () => { rx(0); ry(0); });
@@ -775,10 +771,10 @@
   const items = [
     ['About', 'Section', () => scrollToTarget($('#about'))],
     ['Projects', 'Section', () => scrollToTarget($('#work'))],
-    ['CivicFix — case study', 'Project', () => scrollToTarget($('#civicfix'))],
-    ['Medical Claim AI — case study', 'Project', () => scrollToTarget($('#medical-claim-ai'))],
+    ['CivicFix case study', 'Project', () => scrollToTarget($('#civicfix'))],
+    ['Medical Claim AI case study', 'Project', () => scrollToTarget($('#medical-claim-ai'))],
     ['Experience & Education', 'Section', () => scrollToTarget($('#experience'))],
-    ['Research — IEEE papers', 'Section', () => scrollToTarget($('#research'))],
+    ['Research: IEEE papers', 'Section', () => scrollToTarget($('#research'))],
     ['Certifications', 'Section', () => scrollToTarget($('#certifications'))],
     ['Contact', 'Section', () => scrollToTarget($('#contact'))],
     ['Ask about Santhosh', 'Assistant', () => window.__openAsk?.()],
@@ -790,9 +786,9 @@
     ['Verify Cisco Networking Basics badge', 'Credential', () => open('https://www.credly.com/badges/a2420ed4-16a5-4639-9759-48b2f9a8675a', '_blank', 'noopener')],
     ['DT-MR-FALCON on IEEE Xplore', 'Paper', () => open('https://ieeexplore.ieee.org/document/11633037', '_blank', 'noopener')],
     ['YOLOv8 urban issues paper on IEEE Xplore', 'Paper', () => open('https://ieeexplore.ieee.org/document/11566342', '_blank', 'noopener')],
-    ['CivicFix — try live demo (login + app)', 'Live', () => openDemo('demo-cf')],
+    ['CivicFix live demo (login and app)', 'Live', () => openDemo('demo-cf')],
     ['Download CivicFix Android app (.apk)', 'Download', () => { location.href = 'downloads/CivicFix-v1.0.0-build42.apk'; }],
-    ['Medical Claim AI — try live demo (logins)', 'Live', () => openDemo('demo-mc')],
+    ['Medical Claim AI live demo (logins)', 'Live', () => openDemo('demo-mc')],
     ['GitHub profile', 'Link', () => open('https://github.com/santhosh12133', '_blank', 'noopener')],
     ['LinkedIn profile', 'Link', () => open('https://www.linkedin.com/in/santhosh-kumar-n-4b4b84310', '_blank', 'noopener')],
   ];
