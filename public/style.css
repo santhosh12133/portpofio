@@ -277,7 +277,7 @@ body.loaded .note-arrow path { stroke-dashoffset: 0; }
 .stats > div:nth-child(4n+1) dt, .stats > div:nth-child(4n) dt { color: var(--red); }
 .stats dd { font-size: .84rem; color: var(--muted); margin-top: .55rem; }
 .principles { border-top: 1px solid var(--ink); counter-reset: p; }
-.principles li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; padding: 1.3rem 0; border-bottom: 1px solid var(--line); transition: padding .4s var(--ease); }
+.principles li { position: relative; display: grid; grid-template-columns: 3rem 1fr 3.5rem; gap: 1rem; padding: 1.3rem 0; transition: padding .4s var(--ease); }
 .principles li:hover { padding-left: .6rem; }
 .principles li > span { font-family: var(--mono); font-size: .74rem; color: var(--red); padding-top: .35rem; }
 .principles h3 { font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-weight: 800; letter-spacing: -.035em; }
@@ -620,7 +620,7 @@ body.settled .person, body.settled .hero-text .rise { transition: none; }
   .paper-metrics { gap: 1.6rem; }
   .contact-disc { width: 70vw; right: -30vw; top: -20vw; }
   .about-grid { gap: 2rem; }
-  .principles li { grid-template-columns: 2.2rem 1fr; }
+  .principles li { grid-template-columns: 2.2rem 1fr 2.75rem; }
   .tk-grid { grid-template-columns: 1fr; grid-template-areas: "ai" "lang" "back" "front" "db" "ops"; }
   .tk-ops { display: flex; }
   .tk-ops .tk-list { padding-top: 1.4rem; }
@@ -837,3 +837,11 @@ body.settled .person, body.settled .hero-text .rise { transition: none; }
 .foot-col .foot-live, .foot-col .foot-app { display: inline-flex; align-items: center; gap: .55rem; }
 .foot-live::after { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #1f9d55; animation: pulse 2s infinite; }
 .foot-app svg { flex: none; width: 17px; height: 17px; fill: #1f9d55; }
+
+/* Principles: rule draws in, and each row's icon acts out its point. Static markup is the finished icon. */
+.principles li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); transform: scaleX(var(--rule, 1)); transform-origin: left; }
+.pr-ic { align-self: center; width: 100%; height: auto; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pr-ic .red { stroke: var(--red); }
+.pr-ic .pr-tick, .pr-ic .pr-key { stroke-width: 3; }
+.pr-ic .pr-bar { stroke-width: 4; stroke-linecap: butt; }
+.pr-ic .pr-photo, .pr-ic .pr-scan { opacity: 0; }
