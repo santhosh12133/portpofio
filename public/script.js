@@ -151,9 +151,10 @@
     return tl;
   };
 
+  /* Text animation. Headings: words rise out of a mask one by one, then the split is undone. */
+  let riseWords = () => {};
   if (G) {
-    /* Text animation. Headings: words rise out of a mask one by one, then the split is undone. */
-    const riseWords = (el, scrollTrigger, { stagger = 0.06, delay = 0 } = {}) => {
+    riseWords = (el, scrollTrigger, { stagger = 0.06, delay = 0 } = {}) => {
       if (!window.SplitText) return;
       SplitText.create(el, {
         type: 'words', mask: 'words', wordsClass: 'tw', aria: 'none', autoSplit: true,
@@ -705,9 +706,9 @@
 
   /* Send icon: the arrow flies through while sending, then a tick draws once the message has really gone */
   const icArrow = $('.send-ic i', form), icTick = $('.send-ic svg', form), icPath = $('path', icTick);
-  let flight = null, backTimer;
+  let flight = null;
   const setSend = (state) => {
-    clearTimeout(backTimer); flight?.kill(); flight = null;
+    flight?.kill(); flight = null;
     if (!G) { icArrow.style.opacity = state === 'sent' ? 0 : 1; icTick.style.opacity = state === 'sent' ? 1 : 0; }
     else if (state === 'sending') {
       gsap.set(icTick, { opacity: 0 });
@@ -720,13 +721,51 @@
       gsap.to(icTick, { opacity: 0, duration: 0.25 });
       gsap.fromTo(icArrow, { xPercent: gsap.getProperty(icArrow, 'opacity') < 1 ? -150 : 0 }, { xPercent: 0, opacity: 1, duration: 0.45, ease: 'power3.out' });
     }
-    if (state === 'sent') backTimer = setTimeout(() => setSend('idle'), 5000);
   };
   const mailtoFallback = (d) => {
     const subject = `[${d.topic || 'other'}] Hello from ${d.name}`;
     const text = `${d.message}\n\n— ${d.name} (${d.email})`;
     location.href = `mailto:santhoshkumarn.ai21@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
   };
+  /* After a message has gone: form → envelope → confirmation */
+  const sentBox = $('.sent', form), sentTitle = $('.sent-title', sentBox), parts = [...form.children].filter((el) => el !== sentBox);
+  const showSent = (name, email) => {
+    $('.sent-note', sentBox).textContent = `Thanks, ${name.trim().split(/\s+/)[0]}. Your message is on its way. My reply will come to ${email}.`;
+    parts.forEach((el) => { el.inert = true; });
+    const settle = () => { form.reset(); updateCount(); setStatus(''); sentTitle.focus({ preventScroll: true }); };
+    if (!G) { parts.forEach((el) => { el.style.visibility = 'hidden'; }); sentBox.hidden = false; settle(); return; }
+    const q = gsap.utils.selector(sentBox), up = { duration: 0.5, ease: 'power3.in' };
+    gsap.timeline({ delay: 0.75 })
+      // fields lift away, top one last, as if the page were being folded up
+      .to(parts, { y: -26, opacity: 0, stagger: { each: 0.05, from: 'end' }, ...up })
+      .add(() => { sentBox.hidden = false; if (form.getBoundingClientRect().top < 100) scrollToTarget(form); })
+      .set(q('.env-flap'), { scaleY: 0, transformOrigin: '50% 0%' }).set(q('.env-open'), { scaleY: 1, transformOrigin: '50% 100%' })
+      .set(q('.env-seal'), { scale: 0, transformOrigin: '50% 50%' }).set(q('.sent-text'), { opacity: 0 })
+      .fromTo(q('.env'), { opacity: 0, x: 0, y: 26, rotation: 0, scale: 1 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' })
+      .fromTo(q('.env-letter'), { y: -74, opacity: 0 }, { y: -58, opacity: 1, duration: 0.3, ease: 'power2.out' }, '<0.1')
+      .to(q('.env-letter'), { y: 0, duration: 0.5, ease: 'power2.inOut' }, '+=0.1')
+      .to(q('.env-open'), { scaleY: 0, duration: 0.18, ease: 'power2.in' }, '+=0.02')
+      .to(q('.env-flap'), { scaleY: 1, duration: 0.24, ease: 'power2.out' })
+      .to(q('.env-seal'), { scale: 1, duration: 0.4, ease: 'back.out(2.4)' }, '-=0.02')
+      // a small step back, then away
+      .to(q('.env'), { x: -10, y: 8, rotation: -5, duration: 0.28, ease: 'power2.out' }, '+=0.15')
+      .to(q('.env'), { x: () => Math.min(form.offsetWidth * 0.8, 460), y: -230, rotation: 14, scale: 0.45, duration: 0.7, ease: 'power2.in' })
+      .to(q('.env'), { opacity: 0, duration: 0.2 }, '-=0.2')
+      .set(q('.sent-text'), { opacity: 1 }, '-=0.25')
+      .add(settle, '<')
+      .add(() => riseWords(sentTitle, null, { stagger: 0.09 }), '<')
+      .from(q('.sent-note, .sent-again'), { y: 18, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out', clearProps: 'transform,opacity' }, '<0.25');
+  };
+  $('.sent-again', sentBox).addEventListener('click', () => {
+    setSend('idle');
+    const back = () => { sentBox.hidden = true; parts.forEach((el) => { el.inert = false; el.style.visibility = ''; }); form.elements.name.focus({ preventScroll: true }); };
+    if (!G) { back(); return; }
+    gsap.timeline()
+      .to($('.sent-text', sentBox), { opacity: 0, y: -14, duration: 0.3, ease: 'power2.in' })
+      .add(back).set($('.sent-text', sentBox), { clearProps: 'transform' })
+      .fromTo(parts, { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power3.out', clearProps: 'transform,opacity' });
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(form).entries());
@@ -748,7 +787,7 @@
     let done = false;
     btn.disabled = true; setStatus('Sending…'); setSend('sending');
     try {
-      const sent = () => { form.reset(); updateCount(); setSend('sent'); done = true; setStatus('Thanks — your message is on its way.', 'ok'); };
+      const sent = () => { done = true; setSend('sent'); setStatus('Thanks — your message is on its way.', 'ok'); showSent(d.name, d.email); };
       if (d.company) { sent(); return; } // only bots fill the hidden field: say thanks, send nothing
       const topic = TOPIC[d.topic] || TOPIC.other;
       const res = await fetch('https://api.web3forms.com/submit', {
