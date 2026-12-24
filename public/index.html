@@ -176,12 +176,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/portrait.webp?v=2" fetchpriority="high" />
   <link rel="preload" as="image" href="assets/portrait-code.webp?v=2" media="(prefers-reduced-motion: no-preference)" />
   <link rel="preload" as="image" href="assets/portrait-map.png?v=2" media="(prefers-reduced-motion: no-preference)" />
   <link rel="preload" as="image" href="assets/portrait-mesh.png?v=2" media="(prefers-reduced-motion: no-preference)" />
-  <link rel="stylesheet" href="style.css?v=1.0.21" />
+  <link rel="stylesheet" href="style.css?v=1.0.24" />
 </head>
 <body class="is-loading">
   <a class="skip" href="#about">Skip to content</a>
@@ -209,7 +209,7 @@
     <div class="nav-right">
       <button class="nav-find" type="button" data-palette aria-label="Search this site" title="Search (Ctrl K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.4 15.4 21 21" /></svg></button>
       <a href="#contact" class="nav-cta">Let’s talk</a>
-      <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+      <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span class="flap" aria-hidden="true"><b>Menu</b><b>Close</b></span><span class="bars" aria-hidden="true"><i></i><i></i></span></button>
     </div>
   </header>
 
@@ -224,7 +224,7 @@
     </nav>
     <div class="menu-foot">
       <a href="mailto:santhoshkumarn.ai21@gmail.com">santhoshkumarn.ai21@gmail.com</a>
-      <div><a href="https://www.linkedin.com/in/santhosh-kumar-n-4b4b84310" target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="https://github.com/santhosh12133" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      <div class="menu-links"><a href="https://www.linkedin.com/in/santhosh-kumar-n-4b4b84310" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://github.com/santhosh12133" target="_blank" rel="noopener noreferrer">GitHub</a></div>
     </div>
   </div>
 
@@ -245,7 +245,7 @@
   <dialog class="demo-dlg" id="demo-cf" aria-labelledby="demo-cf-title">
     <div class="demo-box">
       <header class="demo-head">
-        <div><span class="demo-k"><i aria-hidden="true"></i>Live demo</span><h2 id="demo-cf-title">CivicFix</h2><p>Try the staff portal in the browser, or install the Android app.</p></div>
+        <div><span class="demo-k">Live demo</span><h2 id="demo-cf-title">CivicFix</h2><p>Try the staff portal in the browser, or install the Android app.</p></div>
         <button class="demo-x" type="button" aria-label="Close">×</button>
       </header>
         <article class="demo-acct">
@@ -256,7 +256,7 @@
           </dl>
         </article>
         <a class="demo-acct demo-apk" href="downloads/CivicFix-v1.0.0-build42.apk" download>
-          <div class="demo-acct-top"><div><h3>Android app</h3><p>CivicFix v1.0.0 (build 42) · APK · 51 MB. Report an issue with a photo and follow its timeline.</p></div><span class="demo-open">Download</span></div>
+          <div class="demo-acct-top"><div><h3>Android app</h3><p>Version 1.0.0 (build 42), 51 MB. Report an issue with a photo and follow its timeline.</p></div><span class="demo-open">Download</span></div>
         </a>
       <p class="demo-tip">Android will ask to allow installs from this source, as it does for any app outside the Play Store.</p>
     </div>
@@ -266,7 +266,7 @@
   <dialog class="demo-dlg" id="demo-mc" aria-labelledby="demo-mc-title">
     <div class="demo-box">
       <header class="demo-head">
-        <div><span class="demo-k"><i aria-hidden="true"></i>Live demo</span><h2 id="demo-mc-title">Medical Claim AI</h2><p>Sign in with a demo account. These accounts only contain sample data.</p></div>
+        <div><span class="demo-k">Live demo</span><h2 id="demo-mc-title">Medical Claim AI</h2><p>Sign in with a demo account. These accounts only contain sample data.</p></div>
         <button class="demo-x" type="button" aria-label="Close">×</button>
       </header>
         <article class="demo-acct">
@@ -288,7 +288,7 @@
   </dialog>
 
   <!-- ASK ASSISTANT -->
-  <button class="ask-btn" type="button" aria-controls="ask" aria-expanded="false"><span class="ask-spark" aria-hidden="true">✦</span><span>Ask about Santhosh</span></button>
+  <button class="ask-btn" type="button" aria-controls="ask" aria-expanded="false"><span class="ask-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="ask-say" d="M5 5.5h14v10h-7.5L7.5 19v-3.5H5z" /><path class="ask-shut" d="M7 7l10 10M17 7L7 17" /></svg></span><span>Ask about Santhosh</span></button>
   <section class="ask" id="ask" role="dialog" aria-modal="false" aria-labelledby="ask-title" hidden>
     <header class="ask-head">
       <div>
@@ -340,26 +340,22 @@
     <!-- ============ 01 ABOUT ============ -->
     <section id="about" class="section about" aria-labelledby="about-h">
       <header class="sec-head">
-        <span class="sec-num">01</span>
         <h2 class="sec-title" id="about-h">About</h2>
         <span class="sec-line"></span>
       </header>
-      <p class="statement" id="statement">I’m Santhosh Kumar N — a software engineer who builds robust backend systems, clean APIs and AI-powered applications. I care about the quiet engineering: code that stays maintainable, data that stays trustworthy, and products people genuinely enjoy using. <a href="/about.html">More about my background and research.</a></p>
+      <p class="statement" id="statement">I’m Santhosh Kumar N, a software engineer who builds robust backend systems, clean APIs and AI-powered applications. I care about the quiet engineering: code that stays maintainable, data that stays trustworthy, and products people genuinely enjoy using. <a href="/about.html">More about my background and research.</a></p>
 
       <div class="about-grid">
         <ol class="principles">
           <li>
-            <span>01</span>
             <div><h3>Verify, don’t assume</h3><p>CivicFix checks every photo on the server; Medical Claim AI sends anything uncertain to a human.</p></div>
             <svg class="pr-ic" data-pr="verify" viewBox="0 0 48 48" aria-hidden="true"><rect class="pr-frame" x="6" y="9" width="36" height="30" rx="4" /><path class="pr-photo" d="M11 33 L19.5 22.5 L25.5 29 L30 24.5 L37 33" /><path class="pr-scan red" d="M24 13 V35" /><path class="pr-tick red" d="M15.5 24.5 L21.5 30.5 L33 18" /></svg>
           </li>
           <li>
-            <span>02</span>
-            <div><h3>Measure what matters</h3><p>The results I quote come from scripts anyone can re-run — not from screenshots.</p></div>
+            <div><h3>Measure what matters</h3><p>The results I quote come from scripts anyone can re-run, not from screenshots.</p></div>
             <svg class="pr-ic" data-pr="measure" viewBox="0 0 48 48" aria-hidden="true"><path class="pr-base" d="M6 40 H42" /><path class="pr-bar" d="M12 40 V29" /><path class="pr-bar" d="M20 40 V22" /><path class="pr-bar" d="M28 40 V26" /><path class="pr-bar red" d="M36 40 V11" /></svg>
           </li>
           <li>
-            <span>03</span>
             <div><h3>Secure by default</h3><p>Short-lived tokens, strict validation and rate limits from day one, not as an afterthought.</p></div>
             <svg class="pr-ic" data-pr="secure" viewBox="0 0 48 48" aria-hidden="true"><path class="pr-shackle" d="M16 22 V16 a8 8 0 0 1 16 0 V22" /><rect class="pr-body" x="10" y="22" width="28" height="19" rx="4" /><path class="pr-key red" d="M24 29.5 V34" /></svg>
           </li>
@@ -380,49 +376,37 @@
         </div>
         <div class="tk-grid">
           <article class="tk-tile tk-lang">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">01</span>
-            <div class="tk-top"><span class="tk-n">01</span><span class="tk-count">05 tools</span></div>
+            <span class="tk-count">5 tools</span>
             <h4>Languages</h4>
             <p class="tk-desc">What I write in.</p>
             <ul class="tk-list"><li>Java</li><li>Python</li><li>JavaScript</li><li>TypeScript</li><li>SQL</li></ul>
           </article>
           <article class="tk-tile tk-ai">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">02</span>
-            <div class="tk-top"><span class="tk-n">02</span><span class="tk-count">11 tools</span></div>
+            <span class="tk-count">11 tools</span>
             <h4>AI &amp; ML</h4>
             <p class="tk-desc">Retrieval, language and vision models.</p>
             <ul class="tk-list"><li>Generative AI</li><li>Agentic AI</li><li>RAG</li><li>LLMs</li><li>Embeddings</li><li>Vector Search</li><li>NLP</li><li>OCR</li><li>Computer Vision</li><li>YOLOv8</li><li>Scikit-learn</li></ul>
           </article>
           <article class="tk-tile tk-back">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">03</span>
-            <div class="tk-top"><span class="tk-n">03</span><span class="tk-count">06 tools</span></div>
+            <span class="tk-count">6 tools</span>
             <h4>Backend &amp; APIs</h4>
             <p class="tk-desc">Services, APIs and authentication.</p>
             <ul class="tk-list"><li>Node.js</li><li>Express</li><li>FastAPI</li><li>Flask</li><li>REST APIs</li><li>JWT Auth</li></ul>
           </article>
           <article class="tk-tile tk-front">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">04</span>
-            <div class="tk-top"><span class="tk-n">04</span><span class="tk-count">06 tools</span></div>
+            <span class="tk-count">6 tools</span>
             <h4>Frontend &amp; Mobile</h4>
             <p class="tk-desc">Web and mobile interfaces.</p>
             <ul class="tk-list"><li>React</li><li>Next.js</li><li>React Native</li><li>Tailwind CSS</li><li>Vite</li><li>MUI</li></ul>
           </article>
           <article class="tk-tile tk-db">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">05</span>
-            <div class="tk-top"><span class="tk-n">05</span><span class="tk-count">04 tools</span></div>
+            <span class="tk-count">4 tools</span>
             <h4>Databases</h4>
             <p class="tk-desc">Where the data lives.</p>
             <ul class="tk-list"><li>PostgreSQL</li><li>MySQL</li><li>MongoDB</li><li>Supabase</li></ul>
           </article>
           <article class="tk-tile tk-ops">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">06</span>
-            <div class="tk-top"><span class="tk-n">06</span><span class="tk-count">08 tools</span></div>
+            <span class="tk-count">8 tools</span>
             <h4>Delivery &amp; Testing</h4>
             <p class="tk-desc">Ship, test and operate.</p>
             <ul class="tk-list"><li>Docker</li><li>Oracle Cloud</li><li>GitHub Actions</li><li>CI/CD</li><li>Jenkins</li><li>Git</li><li>Playwright</li><li>pytest</li></ul>
@@ -434,40 +418,38 @@
     <!-- ============ 02 PROJECTS ============ -->
     <section id="work" class="section work" aria-labelledby="work-title">
       <header class="sec-head">
-        <span class="sec-num">02</span>
         <span class="sec-title">Projects</span>
         <span class="sec-line"></span>
-        <span class="sec-aside">(02)</span>
       </header>
       <h2 class="big-title split" id="work-title">From a real problem <em>to production.</em></h2>
       <p class="big-sub">Two projects I designed, built and shipped end to end. Pick one, or scroll through both.</p>
 
       <div class="proj-index">
         <a class="proj-card" href="#civicfix">
-          <span class="pc-top"><span>01</span><span><i class="pc-live">Live</i>Android · Web · API</span></span>
+          <span class="pc-top"><i class="pc-live">Live</i>Android, web and API</span>
           <span class="pc-name">CivicFix</span>
           <span class="pc-line">Verified civic-issue reporting with a public fix timeline.</span>
           <span class="pc-stats"><span><b>4</b> evidence checks</span><span><b>3</b> apps tested per PR</span></span>
-          <span class="pc-gh" data-repo="CivicGuardAI" hidden><i class="gh-dot" aria-hidden="true"></i><span class="gh-k">Live on GitHub</span><span class="gh-v"></span></span>
+          <span class="pc-gh" data-repo="CivicGuardAI" hidden><span class="gh-k">Live on GitHub</span><span class="gh-v"></span></span>
           <span class="pc-go">Read case study</span>
         </a>
         <a class="proj-card proj-card--dark" href="#medical-claim-ai">
-          <span class="pc-top"><span>02</span><span><i class="pc-live">Live</i>AI pipeline · Web</span></span>
+          <span class="pc-top"><i class="pc-live">Live</i>AI pipeline and web apps</span>
           <span class="pc-name">Medical Claim AI</span>
           <span class="pc-line">Policy-grounded reimbursement decisions with human review.</span>
           <span class="pc-stats"><span><b>97.5%</b> field accuracy</span><span><b>32/32</b> policy decisions</span></span>
-          <span class="pc-gh" data-repo="medical-claim-ai" hidden><i class="gh-dot" aria-hidden="true"></i><span class="gh-k">Live on GitHub</span><span class="gh-v"></span></span>
+          <span class="pc-gh" data-repo="medical-claim-ai" hidden><span class="gh-k">Live on GitHub</span><span class="gh-v"></span></span>
           <span class="pc-go">Read case study</span>
         </a>
       </div>
-      <p class="big-sub">Prefer a quick read? <a href="/projects/civicfix.html">CivicFix engineering case study</a> · <a href="/projects/medical-claim-ai.html">Medical Claim AI engineering case study</a>.</p>
+      <p class="big-sub">Prefer a quick read? <a href="/projects/civicfix.html">CivicFix engineering case study</a> or <a href="/projects/medical-claim-ai.html">Medical Claim AI engineering case study</a>.</p>
     </section>
 
     <!-- ===== CivicFix ===== -->
     <article class="case" id="civicfix" aria-label="CivicFix case study">
       <div class="case-pin">
         <div class="case-bar">
-          <span class="case-id"><b>01</b> CivicFix</span>
+          <span class="case-id">CivicFix</span>
           <ol class="chapters">
             <li class="is-on">Overview</li><li>Challenge</li><li>Goal</li><li>Build</li><li>Architecture</li><li>Impact</li>
           </ol>
@@ -478,11 +460,11 @@
           <section class="panel panel--intro">
             <span class="panel-k">Case study 01</span>
             <h3 class="case-name">CivicFix</h3>
-            <p class="case-line">Report a civic problem with one photo — and watch it get fixed.</p>
+            <p class="case-line">Report a civic problem with one photo and watch it get fixed.</p>
             <dl class="case-meta">
-              <div><dt>Platform</dt><dd>Android app · Staff web portal · REST API</dd></div>
-              <div><dt>Stack</dt><dd>React Native · React 19 · Node.js · Express · PostgreSQL</dd></div>
-              <div><dt>Deployed</dt><dd>Oracle Cloud · <a class="meta-live" href="https://civicfix.130-210-61-10.sslip.io" target="_blank" rel="noopener noreferrer">Live</a></dd></div>
+              <div><dt>Platform</dt><dd>Android app, staff web portal and REST API</dd></div>
+              <div><dt>Stack</dt><dd>React Native, React 19, Node.js, Express, PostgreSQL</dd></div>
+              <div><dt>Deployed</dt><dd>Oracle Cloud, <a class="meta-live" href="https://civicfix.130-210-61-10.sslip.io" target="_blank" rel="noopener noreferrer">Live</a></dd></div>
             </dl>
             <div class="case-links">
               <a class="btn btn-solid btn-sm" href="https://github.com/santhosh12133/CivicGuardAI" target="_blank" rel="noopener noreferrer"><span>Source code</span></a>
@@ -490,37 +472,39 @@
             </div>
             <a class="apk" href="downloads/CivicFix-v1.0.0-build42.apk" download type="application/vnd.android.package-archive">
               <span class="apk-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.6 9.48l1.84-3.18a.5.5 0 0 0-.87-.5l-1.86 3.22a11.4 11.4 0 0 0-9.42 0L5.43 5.8a.5.5 0 0 0-.87.5L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></span>
-              <span class="apk-t"><b>Download the Android app</b><small>CivicFix v1.0.0 (build 42) · APK · 51 MB</small></span>
+              <span class="apk-t"><b>Download the Android app</b><small>Version 1.0.0 (build 42), 51 MB</small></span>
             </a>
             <p class="apk-sha" title="SHA-256 of the APK file">SHA-256 <code>1842f77f0ce6b725…7886c5ec</code></p>
             <p class="case-hint" aria-hidden="true">Scroll to explore <i></i></p>
           </section>
 
           <section class="panel">
-            <span class="panel-k"><i>01</i> The challenge</span>
+            <span class="panel-k">The challenge</span>
+            <div class="fig" data-fig="loupe"></div>
             <p class="panel-big">Civic complaints are hard for a city to <mark>trust</mark>.</p>
-            <p class="panel-text">Potholes, broken streetlights, garbage and blocked drains get reported with photos that are old, taken somewhere else, or reused — and citizens rarely see what happens after they report.</p>
+            <p class="panel-text">Potholes, broken streetlights, garbage and blocked drains get reported with photos that are old, taken somewhere else, or reused, and citizens rarely see what happens after they report.</p>
           </section>
 
           <section class="panel">
-            <span class="panel-k"><i>02</i> The goal</span>
+            <span class="panel-k">The goal</span>
+            <div class="fig" data-fig="branches"></div>
             <p class="panel-big">Every report <mark>verifiably real</mark>. Every fix visible.</p>
             <p class="panel-text">One platform where a citizen can report in seconds, staff triage from a single queue, and each report carries a public timeline from submission to resolution.</p>
           </section>
 
           <section class="panel panel--wide">
-            <span class="panel-k"><i>03</i> What I built</span>
+            <span class="panel-k">What I built</span>
             <ul class="build-list">
-              <li><b>Android app</b> — Expo / React Native: report with photo, category and location; sign in by email, phone OTP or Google; follow each report’s timeline.</li>
-              <li><b>Evidence-checking API</b> — Node.js / Express verifies every photo on the server: capture time ≤ 24 h, GPS ≤ 200 m from the reporter, camera metadata, perceptual-hash duplicates.</li>
-              <li><b>Staff portal</b> — React + MUI queue with filters, status and category changes, resolution photos, and backlog / overdue metrics.</li>
-              <li><b>Secure sessions</b> — 15-minute access tokens, rotating refresh tokens with reuse detection, “sign out everywhere” and account lockout.</li>
-              <li><b>Delivery</b> — deployed on Oracle Cloud; GitHub Actions CI with Playwright and Maestro end-to-end tests on every pull request.</li>
+              <li><b>Android app.</b> Expo / React Native: report with photo, category and location; sign in by email, phone OTP or Google; follow each report’s timeline.</li>
+              <li><b>Evidence-checking API.</b> Node.js / Express verifies every photo on the server: capture time ≤ 24 h, GPS ≤ 200 m from the reporter, camera metadata, perceptual-hash duplicates.</li>
+              <li><b>Staff portal.</b> React + MUI queue with filters, status and category changes, resolution photos, and backlog / overdue metrics.</li>
+              <li><b>Secure sessions.</b> 15-minute access tokens, rotating refresh tokens with reuse detection, “sign out everywhere” and account lockout.</li>
+              <li><b>Delivery.</b> Deployed on Oracle Cloud; GitHub Actions CI with Playwright and Maestro end-to-end tests on every pull request.</li>
             </ul>
           </section>
 
           <section class="panel panel--dark">
-            <span class="panel-k"><i>04</i> Architecture</span>
+            <span class="panel-k">Architecture</span>
             <svg class="diagram" viewBox="0 0 560 380" role="img" aria-label="CivicFix architecture: the Android app and staff portal call the CivicFix API, which checks photo evidence and stores data in PostgreSQL">
               <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker></defs>
               <path class="wire dash" d="M301 96 L 301 145" />
@@ -528,22 +512,22 @@
               <path class="wire" d="M174 265 C 205 265, 200 200, 224 198" marker-end="url(#ah1)" />
               <path class="wire" d="M376 185 L 418 185" marker-end="url(#ah1)" />
               <path class="wire dash" d="M301 225 L 301 298" marker-end="url(#ah1)" />
-              <g class="node"><rect x="24" y="70" width="150" height="70" rx="12" /><text x="99" y="101">Android app</text><text class="sub" x="99" y="121">Expo · React Native</text></g>
-              <g class="node"><rect x="24" y="230" width="150" height="70" rx="12" /><text x="99" y="261">Staff portal</text><text class="sub" x="99" y="281">React · Vite · MUI</text></g>
-              <g class="node hi"><rect x="226" y="145" width="150" height="80" rx="12" /><text x="301" y="181">CivicFix API</text><text class="sub" x="301" y="201">Node · Express</text></g>
+              <g class="node"><rect x="24" y="70" width="150" height="70" rx="12" /><text x="99" y="101">Android app</text><text class="sub" x="99" y="121">Expo, React Native</text></g>
+              <g class="node"><rect x="24" y="230" width="150" height="70" rx="12" /><text x="99" y="261">Staff portal</text><text class="sub" x="99" y="281">React, Vite, MUI</text></g>
+              <g class="node hi"><rect x="226" y="145" width="150" height="80" rx="12" /><text x="301" y="181">CivicFix API</text><text class="sub" x="301" y="201">Node, Express</text></g>
               <g class="node"><rect x="420" y="145" width="120" height="80" rx="12" /><text x="480" y="181">PostgreSQL</text><text class="sub" x="480" y="201">data + photos</text></g>
-              <g class="node ghost"><rect x="226" y="300" width="150" height="50" rx="12" /><text class="sub" x="301" y="330">Email · SMS · Google</text></g>
-              <g class="node chip"><rect x="226" y="40" width="150" height="56" rx="10" /><text x="301" y="63">Evidence check</text><text class="sub" x="301" y="82">≤ 24 h · ≤ 200 m</text></g>
+              <g class="node ghost"><rect x="226" y="300" width="150" height="50" rx="12" /><text class="sub" x="301" y="330">Email, SMS, Google</text></g>
+              <g class="node chip"><rect x="226" y="40" width="150" height="56" rx="10" /><text x="301" y="63">Evidence check</text><text class="sub" x="301" y="82">≤ 24 h, ≤ 200 m</text></g>
             </svg>
             <p class="panel-cap">Two clients, one API. Every photo is verified before it is stored.</p>
           </section>
 
           <section class="panel panel--impact">
-            <span class="panel-k"><i>05</i> Impact</span>
+            <span class="panel-k">Impact</span>
             <p class="panel-big panel-big--sm">Fake, stale and duplicate photos are rejected <mark>before they reach staff</mark>.</p>
             <div class="results">
               <div><b data-num>4</b><span>server-side evidence checks on every photo</span></div>
-              <div><b data-num>3</b><span>apps tested end to end on every PR — API, web, Android</span></div>
+              <div><b data-num>3</b><span>apps tested end to end on every PR (API, web, Android)</span></div>
               <div><b data-num>24 h</b><span>maximum photo age, with GPS within 200 m</span></div>
               <div><b class="lead-1" data-num>15 min</b><span>access-token lifetime, with rotating refresh tokens</span></div>
             </div>
@@ -557,7 +541,7 @@
     <article class="case case--dark" id="medical-claim-ai" aria-label="Medical Claim AI case study">
       <div class="case-pin">
         <div class="case-bar">
-          <span class="case-id"><b>02</b> Medical Claim AI</span>
+          <span class="case-id">Medical Claim AI</span>
           <ol class="chapters">
             <li class="is-on">Overview</li><li>Challenge</li><li>Goal</li><li>Build</li><li>Pipeline</li><li>Impact</li>
           </ol>
@@ -567,12 +551,12 @@
         <div class="track">
           <section class="panel panel--intro">
             <span class="panel-k">Case study 02</span>
-            <h3 class="case-name">Medical Claim&nbsp;AI</h3>
-            <p class="case-line">Turns medical bills into policy-aware reimbursement decisions — and sends anything uncertain to a human.</p>
+            <h3 class="case-name">Medical <br>Claim AI</h3>
+            <p class="case-line">Turns medical bills into policy-aware reimbursement decisions, and sends anything uncertain to a human.</p>
             <dl class="case-meta">
-              <div><dt>Platform</dt><dd>AI document pipeline · Employee &amp; admin web apps</dd></div>
-              <div><dt>Stack</dt><dd>FastAPI · PostgreSQL · Tesseract OCR · Hybrid RAG · React · Docker</dd></div>
-              <div><dt>Deployed</dt><dd>Live · demo accounts available</dd></div>
+              <div><dt>Platform</dt><dd>AI document pipeline, employee and admin web apps</dd></div>
+              <div><dt>Stack</dt><dd>FastAPI, PostgreSQL, Tesseract OCR, Hybrid RAG, React, Docker</dd></div>
+              <div><dt>Deployed</dt><dd>Live, with demo accounts</dd></div>
             </dl>
             <div class="case-links">
               <a class="btn btn-solid btn-sm" href="https://github.com/santhosh12133/medical-claim-ai" target="_blank" rel="noopener noreferrer"><span>Source code</span></a>
@@ -582,30 +566,32 @@
           </section>
 
           <section class="panel">
-            <span class="panel-k"><i>01</i> The challenge</span>
+            <span class="panel-k">The challenge</span>
+            <div class="fig" data-fig="format"></div>
             <p class="panel-big">Messy bills. Strict rules. <mark>Real money.</mark></p>
             <p class="panel-text">Reimbursement mixes scanned documents with policy rules that must be traceable. Plain OCR misses fields, and an opaque “AI approved it” model is unsafe when payouts are involved.</p>
           </section>
 
           <section class="panel">
-            <span class="panel-k"><i>02</i> The goal</span>
-            <p class="panel-big">Decisions you can <mark>explain</mark> — or escalate.</p>
-            <p class="panel-text">Turn every bill into a policy-grounded decision with cited evidence, where model uncertainty becomes a human review — never a wrong payout.</p>
+            <span class="panel-k">The goal</span>
+            <div class="fig" data-fig="relay"></div>
+            <p class="panel-big">Decisions you can <mark>explain</mark>, or escalate.</p>
+            <p class="panel-text">Turn every bill into a policy-grounded decision with cited evidence, where model uncertainty becomes a human review, never a wrong payout.</p>
           </section>
 
           <section class="panel panel--wide">
-            <span class="panel-k"><i>03</i> What I built</span>
+            <span class="panel-k">What I built</span>
             <ul class="build-list">
-              <li><b>Async claim engine</b> — FastAPI + PostgreSQL with a background worker driven by a planner and tool registry.</li>
-              <li><b>Document intelligence</b> — multi-pass Tesseract OCR (deskew, despeckle) plus rule-based NLP with per-field voting.</li>
-              <li><b>Hybrid RAG</b> over policy PDFs — dense MiniLM + BM25, reciprocal-rank fusion, reranking and date filters.</li>
+              <li><b>Async claim engine.</b> FastAPI + PostgreSQL with a background worker driven by a planner and tool registry.</li>
+              <li><b>Document intelligence.</b> Multi-pass Tesseract OCR (deskew, despeckle) plus rule-based NLP with per-field voting.</li>
+              <li><b>Hybrid RAG</b> over policy PDFs: dense MiniLM + BM25, reciprocal-rank fusion, reranking and date filters.</li>
               <li><b>Deterministic adjudicator</b> for caps, co-pay, exclusions and deadlines, with an optional PII-redacted LLM cross-check that must cite evidence.</li>
               <li><b>Safety gate</b> that routes low-confidence or high-value claims to an admin review queue; Dockerised with CI.</li>
             </ul>
           </section>
 
           <section class="panel panel--dark">
-            <span class="panel-k"><i>04</i> Pipeline</span>
+            <span class="panel-k">Pipeline</span>
             <svg class="diagram" viewBox="0 0 560 380" role="img" aria-label="Medical Claim AI pipeline: upload, FastAPI, OCR and NLP, hybrid RAG, adjudicator, safety gate, then auto-finalise or human review">
               <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker></defs>
               <path class="wire" d="M170 60 L 203 60" marker-end="url(#ah2)" />
@@ -616,12 +602,12 @@
               <path class="wire" d="M70 210 L 70 268" marker-end="url(#ah2)" />
               <path class="wire" d="M120 210 C 140 245, 230 240, 262 268" marker-end="url(#ah2)" />
               <path class="wire dash" d="M465 268 L 465 212" marker-end="url(#ah2)" />
-              <g class="node"><rect x="20" y="30" width="150" height="60" rx="12" /><text x="95" y="57">Upload bill</text><text class="sub" x="95" y="75">React · Vite</text></g>
-              <g class="node"><rect x="205" y="30" width="150" height="60" rx="12" /><text x="280" y="57">FastAPI</text><text class="sub" x="280" y="75">auth · file checks</text></g>
-              <g class="node"><rect x="390" y="30" width="150" height="60" rx="12" /><text x="465" y="57">OCR + NLP</text><text class="sub" x="465" y="75">multi-pass · voting</text></g>
+              <g class="node"><rect x="20" y="30" width="150" height="60" rx="12" /><text x="95" y="57">Upload bill</text><text class="sub" x="95" y="75">React, Vite</text></g>
+              <g class="node"><rect x="205" y="30" width="150" height="60" rx="12" /><text x="280" y="57">FastAPI</text><text class="sub" x="280" y="75">auth, file checks</text></g>
+              <g class="node"><rect x="390" y="30" width="150" height="60" rx="12" /><text x="465" y="57">OCR + NLP</text><text class="sub" x="465" y="75">multi-pass, voting</text></g>
               <g class="node"><rect x="390" y="150" width="150" height="60" rx="12" /><text x="465" y="177">Hybrid RAG</text><text class="sub" x="465" y="195">MiniLM + BM25</text></g>
-              <g class="node"><rect x="205" y="150" width="150" height="60" rx="12" /><text x="280" y="177">Adjudicator</text><text class="sub" x="280" y="195">caps · co-pay · rules</text></g>
-              <g class="node hi"><rect x="20" y="150" width="150" height="60" rx="12" /><text x="95" y="177">Safety gate</text><text class="sub" x="95" y="195">confidence · amount</text></g>
+              <g class="node"><rect x="205" y="150" width="150" height="60" rx="12" /><text x="280" y="177">Adjudicator</text><text class="sub" x="280" y="195">caps, co-pay, rules</text></g>
+              <g class="node hi"><rect x="20" y="150" width="150" height="60" rx="12" /><text x="95" y="177">Safety gate</text><text class="sub" x="95" y="195">confidence, amount</text></g>
               <g class="node"><rect x="20" y="270" width="110" height="60" rx="12" /><text x="75" y="297">Auto-final</text><text class="sub" x="75" y="315">0 wrong</text></g>
               <g class="node chip"><rect x="205" y="270" width="150" height="60" rx="12" /><text x="280" y="297">Human review</text><text class="sub" x="280" y="315">with cited evidence</text></g>
               <g class="node ghost"><rect x="390" y="270" width="150" height="60" rx="12" /><text class="sub" x="465" y="297">Policy PDFs</text><text class="sub" x="465" y="315">→ embeddings</text></g>
@@ -630,7 +616,7 @@
           </section>
 
           <section class="panel panel--impact">
-            <span class="panel-k"><i>05</i> Impact</span>
+            <span class="panel-k">Impact</span>
             <p class="panel-big panel-big--sm">Every number below re-runs from a script <mark>in the repository</mark>.</p>
             <div class="results">
               <div><b data-num>97.5%</b><span>field accuracy on 120 held-out invoices (from 90.3%)</span></div>
@@ -648,7 +634,6 @@
     <!-- ============ 03 EXPERIENCE & EDUCATION ============ -->
     <section id="experience" class="section experience" aria-labelledby="exp-title">
       <header class="sec-head">
-        <span class="sec-num">03</span>
         <span class="sec-title">Experience &amp; Education</span>
         <span class="sec-line"></span>
       </header>
@@ -665,7 +650,7 @@
                 <h4>Software Developer Intern</h4>
                 <p class="company">Truyon Technologies</p>
                 <p class="tl-sum">Backend services, secure REST APIs and relational data design.</p>
-                <button class="tl-more" type="button" aria-expanded="false">Details <i aria-hidden="true">+</i></button>
+                <button class="tl-more" type="button" aria-expanded="false" aria-label="Show details"><i class="knob" aria-hidden="true"></i><span class="flap" aria-hidden="true"><b>Show details</b><b>Hide details</b></span></button>
                 <div class="tl-detail" hidden>
                   <ul>
                     <li>Built highly available backend services for data throughput.</li>
@@ -683,7 +668,7 @@
                 <h4>Junior Web Developer Intern</h4>
                 <p class="company">Rats Technologies</p>
                 <p class="tl-sum">Python REST services and SQL performance work.</p>
-                <button class="tl-more" type="button" aria-expanded="false">Details <i aria-hidden="true">+</i></button>
+                <button class="tl-more" type="button" aria-expanded="false" aria-label="Show details"><i class="knob" aria-hidden="true"></i><span class="flap" aria-hidden="true"><b>Show details</b><b>Hide details</b></span></button>
                 <div class="tl-detail" hidden>
                   <ul>
                     <li>Developed Python REST services for data pipelines.</li>
@@ -720,10 +705,8 @@
     <!-- ============ 04 RESEARCH ============ -->
     <section id="research" class="section research" aria-labelledby="research-title">
       <header class="sec-head light">
-        <span class="sec-num">04</span>
         <span class="sec-title">Research</span>
         <span class="sec-line"></span>
-        <span class="sec-aside">(02)</span>
       </header>
       <div class="research-head">
         <h2 class="big-title big-title--light split" id="research-title">Published with <em>IEEE.</em></h2>
@@ -737,7 +720,6 @@
       <div class="papers">
         <article class="paper">
           <div class="paper-side">
-            <span class="paper-idx">P/01</span>
             <span class="paper-venue">IEEE ICECCC</span>
             <span class="paper-year">2026</span>
             <span class="paper-badge">IEEE Xplore</span>
@@ -756,7 +738,6 @@
         </article>
         <article class="paper">
           <div class="paper-side">
-            <span class="paper-idx">P/02</span>
             <span class="paper-venue">IEEE ICISCN</span>
             <span class="paper-year">2026</span>
             <span class="paper-badge">IEEE Xplore</span>
@@ -783,50 +764,39 @@
     <!-- ============ 05 CERTIFICATIONS ============ -->
     <section id="certifications" class="section certifications" aria-labelledby="cert-title">
       <header class="sec-head">
-        <span class="sec-num">05</span>
         <span class="sec-title">Certifications</span>
         <span class="sec-line"></span>
-        <span class="sec-aside">(04)</span>
       </header>
       <h2 class="big-title split" id="cert-title">Certified in <em>AI &amp; networking.</em></h2>
       <div class="certs">
         <article class="cert" data-tilt>
-          <span class="cert-glow" aria-hidden="true"></span>
-          <div class="cert-top"><span class="cert-n">01</span><span class="cert-seal" aria-hidden="true">✓</span></div>
+          <span class="cert-seal" aria-hidden="true">✓</span>
           <p class="cert-issuer">Oracle</p>
           <h3>Agentic AI Certified Foundations Associate</h3>
           <p class="cert-track">Oracle Certified</p>
-          <p class="cert-date"><time datetime="2026-07-29">Issued Jul 2026</time> · Valid until Jul 2028</p>
+          <p class="cert-date"><time datetime="2026-07-29">Issued Jul 2026</time>, valid until Jul 2028</p>
           <a class="cert-verify" href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=1E171C418397C1A284F3C08368D860A30119C2182A046C0D9ADA84CE7E909682" target="_blank" rel="noopener noreferrer" aria-label="Verify Oracle Agentic AI certification on Oracle (opens in a new tab)">Verify credential</a>
-          <span class="cert-rings" aria-hidden="true"></span>
         </article>
         <article class="cert" data-tilt>
-          <span class="cert-glow" aria-hidden="true"></span>
-          <div class="cert-top"><span class="cert-n">02</span><span class="cert-seal" aria-hidden="true">✓</span></div>
+          <span class="cert-seal" aria-hidden="true">✓</span>
           <p class="cert-issuer">SAP</p>
           <h3>SAP Generative AI Developer</h3>
           <p class="cert-track">SAP Certified</p>
-          <p class="cert-date"><time datetime="2026-06-05">Issued Jun 2026</time> · Valid until Jun 2027</p>
+          <p class="cert-date"><time datetime="2026-06-05">Issued Jun 2026</time>, valid until Jun 2027</p>
           <a class="cert-verify" href="https://www.credly.com/badges/9893da68-5331-400e-aa02-aa98dc1107dc" target="_blank" rel="noopener noreferrer" aria-label="Verify SAP Generative AI Developer certification on Credly (opens in a new tab)">Verify credential</a>
-          <span class="cert-rings" aria-hidden="true"></span>
         </article>
         <article class="cert" data-tilt>
-          <span class="cert-glow" aria-hidden="true"></span>
-          <div class="cert-top"><span class="cert-n">03</span></div>
           <p class="cert-issuer">Qualcomm</p>
           <h3>Artificial Intelligence</h3>
           <p class="cert-track">Certification</p>
-          <span class="cert-rings" aria-hidden="true"></span>
         </article>
         <article class="cert" data-tilt>
-          <span class="cert-glow" aria-hidden="true"></span>
-          <div class="cert-top"><span class="cert-n">04</span><span class="cert-seal" aria-hidden="true">✓</span></div>
+          <span class="cert-seal" aria-hidden="true">✓</span>
           <p class="cert-issuer">Cisco</p>
           <h3>Networking Basics</h3>
           <p class="cert-track">Networking Academy</p>
           <p class="cert-date"><time datetime="2026-10-04">Issued Oct 2026</time></p>
           <a class="cert-verify" href="https://www.credly.com/badges/a2420ed4-16a5-4639-9759-48b2f9a8675a/public_url" target="_blank" rel="noopener noreferrer" aria-label="Verify Cisco Networking Basics badge on Credly (opens in a new tab)">Verify credential</a>
-          <span class="cert-rings" aria-hidden="true"></span>
         </article>
       </div>
     </section>
@@ -835,7 +805,6 @@
     <section id="contact" class="contact" aria-labelledby="contact-title">
       <div class="contact-disc" aria-hidden="true"></div>
       <header class="sec-head light">
-        <span class="sec-num">06</span>
         <span class="sec-title">Contact</span>
         <span class="sec-line"></span>
       </header>
@@ -864,8 +833,8 @@
             <label><input type="radio" name="topic" value="collaboration" /><span>Collaboration</span></label>
             <label><input type="radio" name="topic" value="other" /><span>Something else</span></label>
           </fieldset>
-          <label><span>Your name</span><input name="name" required maxlength="80" autocomplete="name" placeholder="Jane Doe" /></label>
-          <label><span>Your email</span><input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="jane@company.com" /></label>
+          <label><span>Your name</span><input name="name" required maxlength="80" autocomplete="name" placeholder="First and last name" /></label>
+          <label><span>Your email</span><input name="email" type="email" required maxlength="120" autocomplete="email" placeholder="you@company.com" /></label>
           <label class="msg-label"><span>Message <em class="counter" aria-live="polite">0 / 2000</em></span><textarea name="message" rows="3" required minlength="10" maxlength="2000" placeholder="Tell me about the role or project…"></textarea></label>
           <!-- honeypot: humans never see or fill this -->
           <label class="hp" aria-hidden="true"><span>Company</span><input name="company" tabindex="-1" autocomplete="off" /></label>
@@ -923,7 +892,7 @@
     </div>
     <div class="foot-bottom">
       <span>© <span id="year">2026</span> Santhosh Kumar N. All rights reserved.</span>
-      <span>Local time <b class="clock">--:--</b> IST<span class="kbd-hint"> · Press <kbd>Ctrl</kbd><kbd>K</kbd> to navigate</span></span>
+      <span>Local time <b class="clock">--:--</b> IST<span class="kbd-hint">Press <kbd>Ctrl</kbd><kbd>K</kbd> to navigate</span></span>
     </div>
   </footer>
 
@@ -932,9 +901,9 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js" integrity="sha384-hk4mr+NXgJSfCJFF+LKzt26e6ZekZmmXAesF9r58nbaoAqB/VAlvY4T8k2plkXf+" crossorigin="anonymous" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js" integrity="sha384-QsPhgdP78a1erQNT34dj/oyh7uPCXUnT/FkptUa/56LnSGsbTBmdiAOfB7j+8K4A" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" integrity="sha384-RQrdVij4tV17GVCNldm7ZbzebBRU7iihAQXwoA4F85FcNnzI8ONL7CQz4U/GWj1D" crossorigin="anonymous" defer></script>
-  <script src="hero.js?v=1.0.21" defer></script>
-  <script src="script.js?v=1.0.21" defer></script>
+  <script src="hairline.js?v=1.0.24" defer></script>
+  <script src="hero.js?v=1.0.24" defer></script>
+  <script src="script.js?v=1.0.24" defer></script>
 </body>
 </html>

@@ -221,8 +221,9 @@
     // Words: set in the site's own heavy type, then cut into character cells. Three layouts, one flock.
     let gang = null;
     const cast = () => {
-      const tall = H > W, cell = (tall ? 4.1 : Math.max(5.2, Math.min(8.4, canvas.clientWidth / 190))) * ratio, line = cell * 1.5, face = getComputedStyle(document.body).fontFamily;
+      const tall = H > W, cell = (tall ? 4.1 : Math.max(5.2, Math.min(8.4, canvas.clientWidth / 190))) * ratio, line = cell * 1.5, face = getComputedStyle(document.documentElement).getPropertyValue('--display').trim();
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d', { willReadFrequently: true });
+      try { x.fontStretch = 'semi-expanded'; } catch { /* older browsers */ }
       // one size for all of them, set by the widest; on a phone each word fills the width instead
       x.font = `900 200px ${face}`; try { x.letterSpacing = '-8px'; } catch { /* older browsers */ }
       const k = Math.min(W * 0.9 / Math.max(...words.map((q) => x.measureText(q).width)), H * 0.62 / 146);
