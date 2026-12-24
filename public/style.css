@@ -419,7 +419,8 @@ body.entered .disc { transform: scale(1); }
 .cert:hover::before { transform: none; }
 .cert-n { font-family: var(--mono); font-size: .74rem; color: var(--red); }
 .cert-issuer { margin-top: 1.4rem; font-size: clamp(2.6rem, 4vw, 3.6rem); font-weight: 900; letter-spacing: -.055em; line-height: 1; }
-.cert h3 { margin-top: auto; font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; max-width: 18ch; }
+.cert-issuer { margin-bottom: 1.5rem; }
+.cert h3 { margin-top: auto; font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; max-width: 24ch; }
 .cert-track { margin-top: .35rem; color: var(--red); font-weight: 600; transition: color .5s; }
 .cert:hover .cert-track, .cert:hover .cert-n { color: var(--red-glow); }
 .cert-rings { position: absolute; right: -70px; bottom: -70px; width: 200px; height: 200px; border-radius: 50%; border: 1px solid var(--line); z-index: -1; transition: border-color .5s, transform .8s var(--ease); }
@@ -523,7 +524,7 @@ body.entered .disc { transform: scale(1); }
 .cert { transform-style: preserve-3d; will-change: transform; }
 .cert-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 50%), rgba(229, 57, 47, .22), transparent 60%); }
 .cert:hover .cert-glow { opacity: 1; }
-.cert-top { display: flex; justify-content: space-between; align-items: center; }
+.cert-top { display: flex; justify-content: space-between; align-items: center; min-height: 30px; }
 .cert-seal { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: var(--red); border: 1.5px solid currentColor; transition: color .5s; }
 .cert:hover .cert-seal { color: var(--red-glow); }
 
