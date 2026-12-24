@@ -107,7 +107,7 @@
       vec2 f = box.xy + vec2(${EYE[0]}.0, ${EYE[1]}.0) / P * box.zw, px = ((q - zoom.xy) / zoom.z + f - box.xy) / box.zw * P;
       vec4 pic = vec4(0.0), asc = vec4(0.0);
       if (real > 0.0 && px.x > 0.0 && px.y > 0.0 && px.x < P.x && px.y < P.y) pic = texture(code, px / P);
-      if (real < 1.0) {
+      if (real < 1.0 && dark < 1.0) {
         // characters keep a readable size on the way in: they split into finer ones instead of growing into slabs
         float cell = C.x / P.x * box.z * zoom.z, lv = max(0.0, log2(cell / 13.0)), i = floor(lv), m = smoothstep(0.25, 0.75, lv - i);
         vec4 l = texture(live, uv); float L = l.r / max(l.a, 0.05);
