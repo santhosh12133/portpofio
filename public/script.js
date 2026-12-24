@@ -18,7 +18,7 @@
 
   /* ---------- Smooth scroll ---------- */
   const nav = $('#nav');
-  let lenis = null, navLock = false, lastY = 0;
+  let lenis = null, navLock = false, lockTimer = 0, lastY = 0;
   if (!reduce && window.Lenis) {
     lenis = new Lenis({ lerp: 0.15 }); // wheel only; link jumps below keep their timed glide and use scroll-padding-top for the nav
     if (G) {
@@ -31,16 +31,18 @@
     }
     lenis.stop();
   }
+  // Taking over by hand ends a jump at once
+  ['wheel', 'touchmove'].forEach((t) => addEventListener(t, () => { if (navLock) { clearTimeout(lockTimer); navLock = false; lastY = scrollY; } }, { passive: true }));
   const scrollToTarget = (target) => {
     // Close the mobile menu first: while it is open, smooth scroll is paused and the jump would be ignored.
     if (body.classList.contains('menu-open')) setMenu(false);
-    navLock = true; nav.classList.remove('hidden');
-    const unlock = () => { navLock = false; lastY = scrollY; };
-    if (lenis) { lenis.start(); lenis.scrollTo(target, { duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), onComplete: unlock }); setTimeout(unlock, 2500); }
+    clearTimeout(lockTimer); navLock = true; nav.classList.remove('hidden');
+    const unlock = () => { clearTimeout(lockTimer); navLock = false; lastY = scrollY; };
+    if (lenis) { lenis.start(); lenis.scrollTo(target, { duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), onComplete: unlock }); lockTimer = setTimeout(unlock, 6000); }
     else {
       if (typeof target === 'number') scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
       else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-      setTimeout(unlock, 1500);
+      lockTimer = setTimeout(unlock, 1500);
     }
   };
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
@@ -139,27 +141,44 @@
 
   /* ---------- Nav + progress ---------- */
   const bar = $('.progress');
+  // Where the reader is: which section, how far through it, and whether the bar is lying over a dark one
+  const navLinks = $$('.nav-links a, .menu nav a, .nav-cta'), bar5 = $('.nav-links'), mark = $('.nav-mark');
+  const stops = ['about', 'work', 'experience', 'research', 'certifications', 'contact'].map((id) => document.getElementById(id));
+  const darks = $$('.case--dark, .research, .footer');
+  let here = null;
+  const place = () => {
+    const line = innerHeight * 0.4, tops = stops.map((s) => s.getBoundingClientRect().top);
+    let i = -1; tops.forEach((t, k) => { if (t <= line) i = k; });
+    const id = i < 0 ? '' : stops[i].id;
+    if (id !== here) {
+      here = id;
+      navLinks.forEach((a) => { const on = !!id && a.hash === `#${id}`; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); });
+      underline();
+    }
+    if (i >= 0 && i < stops.length - 1) mark.style.setProperty('--read', Math.min(1, Math.max(0, (line - tops[i]) / (tops[i + 1] - tops[i]))).toFixed(4));
+    nav.classList.toggle('dark', darks.some((d) => { const r = d.getBoundingClientRect(); return r.top <= 76 && r.bottom > 76; })); // judged just below the bar, where a jump lands
+  };
+  const underline = () => {
+    const a = $('a.active', bar5);
+    bar5.classList.toggle('at', !!a);
+    if (a) { mark.style.setProperty('--x', `${a.offsetLeft}px`); mark.style.setProperty('--w', a.offsetWidth); }
+  };
+  addEventListener('resize', underline); document.fonts?.ready.then(underline);
   const onScroll = () => {
     const y = scrollY;
     const run = heroRun.offsetHeight, dive = run - innerHeight > 200 ? run - innerHeight : 0; // scroll length of the hero dive
-    nav.classList.toggle('scrolled', y > (dive ? run - 60 : 30));
-    nav.classList.toggle('inside', dive > 0 && y > dive * 0.57 / DIVE && y <= run - 60);
+    nav.classList.toggle('scrolled', y > (dive ? run - 76 : 30));
+    nav.classList.toggle('inside', dive > 0 && y > dive * 0.57 / DIVE && y <= run - 76);
+    place();
     // Auto-hide only on desktop, never during a link jump, never while the menu is open.
-    if (!navLock) nav.classList.toggle('hidden', !compact.matches && y > lastY && y > 600 && !body.classList.contains('menu-open'));
-    lastY = y;
+    // A few stray pixels at the end of a jump are not a change of direction.
+    if (navLock) lastY = y;
+    else if (Math.abs(y - lastY) > 6) { nav.classList.toggle('hidden', !compact.matches && y > lastY && y > 600 && !body.classList.contains('menu-open')); lastY = y; }
     const h = root.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
   };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-
-  const navLinks = $$('.nav-links a');
-  const secObs = new IntersectionObserver((es) => es.forEach((e) => {
-    if (!e.isIntersecting) return;
-    const id = e.target.closest('.case') ? 'work' : e.target.id;
-    navLinks.forEach((l) => l.classList.toggle('active', l.getAttribute('href') === '#' + id));
-  }), { rootMargin: '-45% 0px -50% 0px' });
-  $$('main > section[id], main > article.case').forEach((s) => secObs.observe(s));
 
   /* ---------- Mobile menu ---------- */
   const burger = $('.burger'), menu = $('#menu');
