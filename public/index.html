@@ -175,7 +175,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/portrait.webp" fetchpriority="high" />
-  <link rel="stylesheet" href="style.css?v=1.0.2" />
+  <link rel="stylesheet" href="style.css?v=1.1.1" />
 </head>
 <body class="is-loading">
   <a class="skip" href="#about">Skip to content</a>
@@ -281,7 +281,7 @@
   </dialog>
 
   <!-- ASK ASSISTANT -->
-  <button class="ask-btn" type="button" aria-controls="ask" aria-expanded="false"><span class="ask-spark" aria-hidden="true">✦</span><span>Ask about Santhosh</span></button>
+  <button class="ask-btn" type="button" aria-controls="ask" aria-expanded="false"><span class="ask-spark" aria-hidden="true"><svg viewBox="-10 -10 20 20"><path d="M0 -9 C1 -3 3 -1 9 0 C3 1 1 3 0 9 C-1 3 -3 1 -9 0 C-3 -1 -1 -3 0 -9Z" /></svg></span><span>Ask about Santhosh</span></button>
   <section class="ask" id="ask" role="dialog" aria-modal="false" aria-labelledby="ask-title" hidden>
     <header class="ask-head">
       <div>
@@ -390,56 +390,38 @@
             <span class="tk-hits" aria-live="polite"></span>
           </label>
         </div>
-        <div class="tk-grid">
-          <article class="tk-tile tk-lang">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">01</span>
-            <div class="tk-top"><span class="tk-n">01</span><span class="tk-count">05 tools</span></div>
-            <h4>Languages</h4>
-            <p class="tk-desc">What I write in.</p>
+        <ol class="tk-index">
+          <li class="tk-row">
+            <span class="tk-n" aria-hidden="true">01</span>
+            <div class="tk-area"><h4>Languages</h4><p class="tk-desc">What I write in.</p></div>
             <ul class="tk-list"><li>Java</li><li>Python</li><li>JavaScript</li><li>TypeScript</li><li>SQL</li></ul>
-          </article>
-          <article class="tk-tile tk-ai">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">02</span>
-            <div class="tk-top"><span class="tk-n">02</span><span class="tk-count">11 tools</span></div>
-            <h4>AI &amp; ML</h4>
-            <p class="tk-desc">Retrieval, language and vision models.</p>
+          </li>
+          <li class="tk-row">
+            <span class="tk-n" aria-hidden="true">02</span>
+            <div class="tk-area"><h4>AI &amp; ML</h4><p class="tk-desc">Retrieval, language and vision models.</p></div>
             <ul class="tk-list"><li>Generative AI</li><li>Agentic AI</li><li>RAG</li><li>LLMs</li><li>Embeddings</li><li>Vector Search</li><li>NLP</li><li>OCR</li><li>Computer Vision</li><li>YOLOv8</li><li>Scikit-learn</li></ul>
-          </article>
-          <article class="tk-tile tk-back">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">03</span>
-            <div class="tk-top"><span class="tk-n">03</span><span class="tk-count">06 tools</span></div>
-            <h4>Backend &amp; APIs</h4>
-            <p class="tk-desc">Services, APIs and authentication.</p>
+          </li>
+          <li class="tk-row">
+            <span class="tk-n" aria-hidden="true">03</span>
+            <div class="tk-area"><h4>Backend &amp; APIs</h4><p class="tk-desc">Services, APIs and authentication.</p></div>
             <ul class="tk-list"><li>Node.js</li><li>Express</li><li>FastAPI</li><li>Flask</li><li>REST APIs</li><li>JWT Auth</li></ul>
-          </article>
-          <article class="tk-tile tk-front">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">04</span>
-            <div class="tk-top"><span class="tk-n">04</span><span class="tk-count">06 tools</span></div>
-            <h4>Frontend &amp; Mobile</h4>
-            <p class="tk-desc">Web and mobile interfaces.</p>
+          </li>
+          <li class="tk-row">
+            <span class="tk-n" aria-hidden="true">04</span>
+            <div class="tk-area"><h4>Frontend &amp; Mobile</h4><p class="tk-desc">Web and mobile interfaces.</p></div>
             <ul class="tk-list"><li>React</li><li>Next.js</li><li>React Native</li><li>Tailwind CSS</li><li>Vite</li><li>MUI</li></ul>
-          </article>
-          <article class="tk-tile tk-db">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">05</span>
-            <div class="tk-top"><span class="tk-n">05</span><span class="tk-count">04 tools</span></div>
-            <h4>Databases</h4>
-            <p class="tk-desc">Where the data lives.</p>
+          </li>
+          <li class="tk-row">
+            <span class="tk-n" aria-hidden="true">05</span>
+            <div class="tk-area"><h4>Databases</h4><p class="tk-desc">Where the data lives.</p></div>
             <ul class="tk-list"><li>PostgreSQL</li><li>MySQL</li><li>MongoDB</li><li>Supabase</li></ul>
-          </article>
-          <article class="tk-tile tk-ops">
-            <span class="tk-glow" aria-hidden="true"></span>
-            <span class="tk-mark" aria-hidden="true">06</span>
-            <div class="tk-top"><span class="tk-n">06</span><span class="tk-count">08 tools</span></div>
-            <h4>Delivery &amp; Testing</h4>
-            <p class="tk-desc">Ship, test and operate.</p>
+          </li>
+          <li class="tk-row">
+            <span class="tk-n" aria-hidden="true">06</span>
+            <div class="tk-area"><h4>Delivery &amp; Testing</h4><p class="tk-desc">Ship, test and operate.</p></div>
             <ul class="tk-list"><li>Docker</li><li>Oracle Cloud</li><li>GitHub Actions</li><li>CI/CD</li><li>Jenkins</li><li>Git</li><li>Playwright</li><li>pytest</li></ul>
-          </article>
-        </div>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -534,19 +516,23 @@
 
           <section class="panel panel--dark">
             <span class="panel-k"><i>04</i> Architecture</span>
-            <svg class="diagram" viewBox="0 0 560 380" role="img" aria-label="CivicFix architecture: the Android app and staff portal call the CivicFix API, which checks photo evidence and stores data in PostgreSQL">
+            <svg class="diagram" data-flow="photo" viewBox="0 0 560 380" role="img" aria-label="CivicFix architecture: the Android app and staff portal call the CivicFix API, which checks photo evidence and stores data in PostgreSQL">
               <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker></defs>
-              <path class="wire dash" d="M301 96 L 301 145" />
+              <path class="wire dash" d="M301 78 L 301 145" />
               <path class="wire" d="M174 105 C 205 105, 200 170, 224 172" marker-end="url(#ah1)" />
               <path class="wire" d="M174 265 C 205 265, 200 200, 224 198" marker-end="url(#ah1)" />
               <path class="wire" d="M376 185 L 418 185" marker-end="url(#ah1)" />
               <path class="wire dash" d="M301 225 L 301 298" marker-end="url(#ah1)" />
+              <g class="tok tok-a" aria-hidden="true"><path d="M0 0" /></g>
+              <g class="tok tok-b" aria-hidden="true"><path d="M0 0" /></g>
               <g class="node"><rect x="24" y="70" width="150" height="70" rx="12" /><text x="99" y="101">Android app</text><text class="sub" x="99" y="121">Expo · React Native</text></g>
               <g class="node"><rect x="24" y="230" width="150" height="70" rx="12" /><text x="99" y="261">Staff portal</text><text class="sub" x="99" y="281">React · Vite · MUI</text></g>
               <g class="node hi"><rect x="226" y="145" width="150" height="80" rx="12" /><text x="301" y="181">CivicFix API</text><text class="sub" x="301" y="201">Node · Express</text></g>
               <g class="node"><rect x="420" y="145" width="120" height="80" rx="12" /><text x="480" y="181">PostgreSQL</text><text class="sub" x="480" y="201">data + photos</text></g>
               <g class="node ghost"><rect x="226" y="300" width="150" height="50" rx="12" /><text class="sub" x="301" y="330">Email · SMS · Google</text></g>
-              <g class="node chip"><rect x="226" y="40" width="150" height="56" rx="10" /><text x="301" y="63">Evidence check</text><text class="sub" x="301" y="82">≤ 24 h · ≤ 200 m</text></g>
+              <g class="node chip"><rect x="226" y="22" width="150" height="56" rx="10" /><text x="301" y="45">Evidence check</text><text class="sub" x="301" y="64">≤ 24 h · ≤ 200 m</text></g>
+              <text class="verdict verdict-a" x="320" y="115" aria-hidden="true">verified</text>
+              <text class="verdict verdict-b" x="320" y="115" aria-hidden="true">too old, rejected</text>
             </svg>
             <p class="panel-cap">Two clients, one API. Every photo is verified before it is stored.</p>
           </section>
@@ -619,7 +605,7 @@
 
           <section class="panel panel--dark">
             <span class="panel-k"><i>04</i> Pipeline</span>
-            <svg class="diagram" viewBox="0 0 560 380" role="img" aria-label="Medical Claim AI pipeline: upload, FastAPI, OCR and NLP, hybrid RAG, adjudicator, safety gate, then auto-finalise or human review">
+            <svg class="diagram" data-flow="claim" viewBox="0 0 560 380" role="img" aria-label="Medical Claim AI pipeline: upload, FastAPI, OCR and NLP, hybrid RAG, adjudicator, safety gate, then auto-finalise or human review">
               <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker></defs>
               <path class="wire" d="M170 60 L 203 60" marker-end="url(#ah2)" />
               <path class="wire" d="M355 60 L 388 60" marker-end="url(#ah2)" />
@@ -629,6 +615,8 @@
               <path class="wire" d="M70 210 L 70 268" marker-end="url(#ah2)" />
               <path class="wire" d="M120 210 C 140 245, 230 240, 262 268" marker-end="url(#ah2)" />
               <path class="wire dash" d="M465 268 L 465 212" marker-end="url(#ah2)" />
+              <g class="tok tok-a" aria-hidden="true"><path d="M0 0" /></g>
+              <g class="tok tok-b" aria-hidden="true"><path d="M0 0" /></g>
               <g class="node"><rect x="20" y="30" width="150" height="60" rx="12" /><text x="95" y="57">Upload bill</text><text class="sub" x="95" y="75">React · Vite</text></g>
               <g class="node"><rect x="205" y="30" width="150" height="60" rx="12" /><text x="280" y="57">FastAPI</text><text class="sub" x="280" y="75">auth · file checks</text></g>
               <g class="node"><rect x="390" y="30" width="150" height="60" rx="12" /><text x="465" y="57">OCR + NLP</text><text class="sub" x="465" y="75">multi-pass · voting</text></g>
@@ -638,6 +626,8 @@
               <g class="node"><rect x="20" y="270" width="110" height="60" rx="12" /><text x="75" y="297">Auto-final</text><text class="sub" x="75" y="315">0 wrong</text></g>
               <g class="node chip"><rect x="205" y="270" width="150" height="60" rx="12" /><text x="280" y="297">Human review</text><text class="sub" x="280" y="315">with cited evidence</text></g>
               <g class="node ghost"><rect x="390" y="270" width="150" height="60" rx="12" /><text class="sub" x="465" y="297">Policy PDFs</text><text class="sub" x="465" y="315">→ embeddings</text></g>
+              <text class="verdict verdict-a" x="86" y="243" aria-hidden="true">clear</text>
+              <text class="verdict verdict-b" x="206" y="236" aria-hidden="true">uncertain</text>
             </svg>
             <p class="panel-cap">Each stage is deterministic and auditable; the LLM is optional and must cite.</p>
           </section>
@@ -766,6 +756,17 @@
               <span class="paper-doi">DOI 10.1109/ICECCC70334.2026.11633037</span>
             </div>
           </div>
+          <figure class="paper-fig" data-fig="corridor">
+            <svg viewBox="0 0 360 280" role="img" aria-label="Street map: a route from a hospital to a patient, with every signal on the way already cleared for the ambulance">
+              <g class="streets"><path d="M0 58 L360 40" /><path d="M0 128 L360 112" /><path d="M0 200 L360 186" /><path d="M0 262 L360 252" /><path d="M52 0 L66 280" /><path d="M138 0 L148 280" /><path d="M226 0 L232 280" /><path d="M312 0 L314 280" /></g>
+              <path class="route" d="M65 260 L62 208 Q62 198 72 197.6 L135 194.5 Q145 194 144.6 184 L142.4 132 Q142 122 152 121.5 L219 118.4 Q229 118 228.6 108 L227.4 57 Q227 47 237 46.5 L312 42" />
+              <g class="signals"><circle cx="48" cy="185" r="4.5" /><circle cx="158" cy="207" r="4.5" /><circle cx="129" cy="109" r="4.5" /><circle cx="242" cy="131" r="4.5" /><circle cx="214" cy="34" r="4.5" /></g>
+              <g class="place"><rect x="54" y="249" width="22" height="22" rx="5" /><text x="65" y="264.5">H</text></g>
+              <g class="patient"><circle cx="312" cy="42" r="11" /><circle cx="312" cy="42" r="4.5" /></g>
+              <g class="unit" transform="translate(268 44.7) rotate(-3.5)"><rect x="-11" y="-6.5" width="22" height="13" rx="3" /><path d="M-1.4 -4 h2.8 v2.6 h2.6 v2.8 h-2.6 v2.6 h-2.8 v-2.6 h-2.6 v-2.8 h2.6z" /></g>
+            </svg>
+            <figcaption><b>Fig. 1</b> Signals clear ahead of the ambulance.</figcaption>
+          </figure>
         </article>
         <article class="paper">
           <div class="paper-side">
@@ -789,6 +790,16 @@
               <span class="paper-doi">DOI 10.1109/ICISCN67954.2026.11566342</span>
             </div>
           </div>
+          <figure class="paper-fig" data-fig="dispatch">
+            <svg viewBox="0 0 360 280" role="img" aria-label="Street map: a detected road issue is pinned, and one of three response teams is routed to it">
+              <g class="streets"><path d="M0 58 L360 40" /><path d="M0 128 L360 112" /><path d="M0 200 L360 186" /><path d="M0 262 L360 252" /><path d="M52 0 L66 280" /><path d="M138 0 L148 280" /><path d="M226 0 L232 280" /><path d="M312 0 L314 280" /></g>
+              <path class="route" d="M313.4 187.8 L312.4 52 Q312.3 42.4 302 42.9 L256 45.2" />
+              <g class="teams"><circle cx="62" cy="197.6" r="6" /><circle cx="147" cy="258" r="6" /><circle class="team-go" cx="0" cy="0" r="6" transform="translate(276 44.2)" /></g>
+              <path class="hole" d="M242 47 C243 41 250 40 256 41 C263 40 270 43 270 47 C270 51 262 52 256 51 C249 53 242 51 242 47Z" />
+              <path class="issue-pin" d="M256 44 C247 32 242 26 242 18.5 C242 10.5 248 5 256 5 C264 5 270 10.5 270 18.5 C270 26 265 32 256 44Z" />
+            </svg>
+            <figcaption><b>Fig. 2</b> A detected issue becomes a pin, and a team is routed to it.</figcaption>
+          </figure>
         </article>
       </div>
     </section>
@@ -811,7 +822,6 @@
           <p class="cert-track">Agentic AI</p>
           <p class="cert-date"><time datetime="2026-07-29">Issued Jul 2026</time> · Valid until Jul 2028</p>
           <a class="cert-verify" href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=1E171C418397C1A284F3C08368D860A30119C2182A046C0D9ADA84CE7E909682" target="_blank" rel="noopener noreferrer" aria-label="Verify Oracle Agentic AI certification on Oracle (opens in a new tab)">Verify credential <b aria-hidden="true">↗</b></a>
-          <span class="cert-rings" aria-hidden="true"></span>
         </article>
         <article class="cert" data-tilt>
           <span class="cert-glow" aria-hidden="true"></span>
@@ -821,7 +831,6 @@
           <p class="cert-track">Generative AI Developer</p>
           <p class="cert-date">Verified badge on Credly</p>
           <a class="cert-verify" href="https://www.credly.com/badges/9893da68-5331-400e-aa02-aa98dc1107dc" target="_blank" rel="noopener noreferrer" aria-label="Verify SAP Generative AI Developer certification on Credly (opens in a new tab)">Verify credential <b aria-hidden="true">↗</b></a>
-          <span class="cert-rings" aria-hidden="true"></span>
         </article>
         <article class="cert" data-tilt>
           <span class="cert-glow" aria-hidden="true"></span>
@@ -829,7 +838,6 @@
           <p class="cert-issuer">Qualcomm</p>
           <h3>Artificial Intelligence</h3>
           <p class="cert-track">Certification</p>
-          <span class="cert-rings" aria-hidden="true"></span>
         </article>
         <article class="cert" data-tilt>
           <span class="cert-glow" aria-hidden="true"></span>
@@ -839,7 +847,6 @@
           <p class="cert-track">Networking Academy</p>
           <p class="cert-date">Verified badge on Credly</p>
           <a class="cert-verify" href="https://www.credly.com/badges/a2420ed4-16a5-4639-9759-48b2f9a8675a/public_url" target="_blank" rel="noopener noreferrer" aria-label="Verify Cisco Networking Basics badge on Credly (opens in a new tab)">Verify credential <b aria-hidden="true">↗</b></a>
-          <span class="cert-rings" aria-hidden="true"></span>
         </article>
       </div>
     </section>
@@ -883,7 +890,7 @@
           <!-- honeypot: humans never see or fill this -->
           <label class="hp" aria-hidden="true"><span>Company</span><input name="company" tabindex="-1" autocomplete="off" /></label>
           <div class="form-row">
-            <button type="submit" class="btn btn-solid btn-light"><span>Send message</span><b aria-hidden="true">→</b></button>
+            <button type="submit" class="btn btn-solid btn-light"><span>Send message</span><b class="send-ic" aria-hidden="true"><svg viewBox="-10 -10 20 20"><path d="M-9 -.8 L5.6 -.8 L.9 -5.5 L2.1 -6.7 L8.8 0 L2.1 6.7 L.9 5.5 L5.6 .8 L-9 .8Z" /></svg></b></button>
             <p class="form-status" role="status" aria-live="polite"></p>
           </div>
         </form>
@@ -911,9 +918,11 @@
       </div>
       <div class="foot-col">
         <h4>Connect</h4>
-        <a href="https://www.linkedin.com/in/santhosh-kumar-n-4b4b84310" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
-        <a href="https://github.com/santhosh12133" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        <a href="mailto:santhoshkumarn.ai21@gmail.com">Email ↗</a>
+        <div class="foot-icons">
+          <a href="https://www.linkedin.com/in/santhosh-kumar-n-4b4b84310" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a>
+          <a href="https://github.com/santhosh12133" target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg></a>
+          <a href="mailto:santhoshkumarn.ai21@gmail.com" aria-label="Email santhoshkumarn.ai21@gmail.com" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17A1.5 1.5 0 0 1 22 6v.6l-10 6.2L2 6.6V6a1.5 1.5 0 0 1 1.5-1.5zM2 8.9l10 6.2 10-6.2V18a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18z"/></svg></a>
+        </div>
       </div>
       <a href="#top" class="to-top" aria-label="Back to top">↑</a>
     </div>
@@ -928,7 +937,9 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js" integrity="sha384-hk4mr+NXgJSfCJFF+LKzt26e6ZekZmmXAesF9r58nbaoAqB/VAlvY4T8k2plkXf+" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js" integrity="sha384-ZdcNM4JVCcTz+LG7hy3tkzchm/ljdYJcwthjW8G4vqAXApMm4ve+3ByX+RfrAlFt" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MorphSVGPlugin.min.js" integrity="sha384-8oj95/2bNit2rlOOsJCaGBxSngfBWjoyQ8MtNbxmuk0v0B2nAK3Bwb1OJ5fWMWlk" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" integrity="sha384-FKTX0CNJ8ngN1oGMBReVu7mvjTJyjFiD5etb1NKnYxc+8eFI2O0KWnksTN+oTFcu" crossorigin="anonymous" defer></script>
-  <script src="script.js?v=1.0.2" defer></script>
+  <script src="script.js?v=1.1.0" defer></script>
 </body>
 </html>
