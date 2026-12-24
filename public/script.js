@@ -204,7 +204,8 @@
       // a photo is scanned, then approved
       verify: (tl, q) => tl.from(q('.pr-frame'), { drawSVG: '0%', duration: 0.6, ease: 'power2.inOut' })
         .fromTo(q('.pr-photo'), { drawSVG: '0%', opacity: 1 }, { drawSVG: '100%', duration: 0.45, ease: 'power2.out' }, '-=0.15')
-        .fromTo(q('.pr-scan'), { x: -13, opacity: 1 }, { x: 13, duration: 0.55, ease: 'sine.inOut', repeat: 1, yoyo: true })
+        .fromTo(q('.pr-scan'), { x: -13, opacity: 0 }, { opacity: 1, duration: 0.12 })
+        .to(q('.pr-scan'), { x: 13, duration: 0.55, ease: 'sine.inOut', repeat: 1, yoyo: true })
         .to(q('.pr-scan'), { opacity: 0, duration: 0.15 })
         .to(q('.pr-photo'), { opacity: 0, duration: 0.2 }, '<')
         .from(q('.pr-tick'), { drawSVG: '0%', duration: 0.4, ease: 'power3.out' }, '<0.1'),
