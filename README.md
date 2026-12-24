@@ -45,6 +45,12 @@ Useful commands: `pm2 status`, `pm2 logs portfolio`, `pm2 restart portfolio`.
 | `SMTP_*`, `MAIL_FROM`, `MAIL_TO` | Contact-form email. Without them the form opens the visitor's email app instead |
 | `GITHUB_TOKEN` | Optional, raises the GitHub limit for the live commit counts |
 
+### On Vercel
+
+`api/contact.js` and `api/github.js` run as Vercel functions and share their logic with the Express server.
+In Vercel, open **Settings → Environment Variables**, add `SMTP_USER` (the Gmail address) and `SMTP_PASS`
+(a Gmail app password), then redeploy. Messages go to `SMTP_USER` unless `MAIL_TO` is set.
+
 ## Updating the site
 
 Edit files in `public/`, then bump the version in `index.html` (`style.css?v=1.0.1`, `script.js?v=1.0.1`) so visitors
