@@ -801,3 +801,9 @@ body.settled .person, body.settled .hero-text .rise { transition: none; }
 @media (max-width: 960px) {
   .ask-btn { left: auto; right: 1rem; }
 }
+
+/* Footer: Connect icons */
+.foot-icons { display: flex; gap: .6rem; margin-top: .2rem; }
+.foot-col .foot-icons a { display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 1px solid #3a3a3a; border-radius: 50%; color: var(--paper); transition: background .3s, border-color .3s, color .3s; }
+.foot-icons svg { width: 19px; height: 19px; fill: currentColor; }
+.foot-col .foot-icons a:hover, .foot-col .foot-icons a:focus-visible { background: var(--red); border-color: var(--red); color: #fff; transform: none; }
