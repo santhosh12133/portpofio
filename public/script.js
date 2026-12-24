@@ -20,7 +20,7 @@
   const nav = $('#nav');
   let lenis = null, navLock = false, lastY = 0;
   if (!reduce && window.Lenis) {
-    lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    lenis = new Lenis({ lerp: 0.15 }); // wheel only; link jumps below keep their timed glide and use scroll-padding-top for the nav
     if (G) {
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -36,7 +36,7 @@
     if (body.classList.contains('menu-open')) setMenu(false);
     navLock = true; nav.classList.remove('hidden');
     const unlock = () => { navLock = false; lastY = scrollY; };
-    if (lenis) { lenis.start(); lenis.scrollTo(target, { offset: typeof target === 'number' ? 0 : -70, onComplete: unlock }); setTimeout(unlock, 2500); }
+    if (lenis) { lenis.start(); lenis.scrollTo(target, { duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), onComplete: unlock }); setTimeout(unlock, 2500); }
     else {
       if (typeof target === 'number') scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
       else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });

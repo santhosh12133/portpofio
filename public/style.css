@@ -549,7 +549,8 @@ kbd { display: inline-grid; place-items: center; min-width: 1.6em; padding: .1em
 /* ---------- MOTION HELPERS ---------- */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 .magnetic { will-change: transform; }
 body.settled .person, body.settled .hero-text .rise { transition: none; }
 .reveal { opacity: 0; transform: translateY(34px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
