@@ -838,9 +838,8 @@ body.settled .person, body.settled .hero-text .rise { transition: none; }
 .foot-icons svg { width: 19px; height: 19px; fill: currentColor; }
 .foot-col .foot-icons a:hover, .foot-col .foot-icons a:focus-visible { background: var(--red); border-color: var(--red); color: #fff; transform: none; }
 
-/* Footer: Projects links (live dot + Android mark) */
-.foot-col .foot-live, .foot-col .foot-app { display: inline-flex; align-items: center; gap: .55rem; }
-.foot-live::after { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #1f9d55; animation: pulse 2s infinite; }
+/* Footer: Projects links (Android mark) */
+.foot-col .foot-app { display: inline-flex; align-items: center; gap: .55rem; }
 .foot-app svg { flex: none; width: 17px; height: 17px; fill: #1f9d55; }
 
 /* Principles: rule draws in, and each row's icon acts out its point. Static markup is the finished icon. */
@@ -899,7 +898,7 @@ body.settled .person, body.settled .hero-text .rise { transition: none; }
   .foot-col { gap: 0; }
   .foot-col h4 { margin-bottom: .5rem; }
   .foot-col a { display: flex; align-items: center; min-height: 44px; }
-  .foot-col .foot-live, .foot-col .foot-app { display: flex; }
+  .foot-col .foot-app { display: flex; }
 }
 
 /* Safe areas: keep fixed controls clear of the home bar and notch */
