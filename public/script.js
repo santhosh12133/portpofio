@@ -1,5 +1,5 @@
 /* Santhosh Kumar N — portfolio interactions
-   Stack: GSAP 3.13 (ScrollTrigger, SplitText, DrawSVG) + Lenis smooth scroll.
+   Stack: GSAP 3.13 (ScrollTrigger, SplitText, DrawSVG, ScrambleText) + Lenis smooth scroll.
    Progressive enhancement: the page is fully usable without any of them. */
 (() => {
   'use strict';
@@ -14,7 +14,7 @@
   const reduce = shot || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
   const G = !reduce && window.gsap && window.ScrollTrigger;
-  if (G) gsap.registerPlugin(...[ScrollTrigger, window.SplitText, window.DrawSVGPlugin].filter(Boolean));
+  if (G) gsap.registerPlugin(...[ScrollTrigger, window.SplitText, window.DrawSVGPlugin, window.ScrambleTextPlugin].filter(Boolean));
 
   /* ---------- Smooth scroll ---------- */
   const nav = $('#nav');
@@ -152,18 +152,30 @@
   };
 
   if (G) {
-    /* Split-text headline reveals */
-    if (window.SplitText) {
-      $$('.split').forEach((el) => {
-        SplitText.create(el, {
-          type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true,
-          onSplit: (self) => gsap.from(self.lines, {
-            yPercent: 110, duration: 1.1, stagger: 0.09, ease: 'power4.out',
-            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
-          }),
-        });
+    /* Text animation. Headings: words rise out of a mask one by one, then the split is undone. */
+    const riseWords = (el, scrollTrigger, { stagger = 0.06, delay = 0 } = {}) => {
+      if (!window.SplitText) return;
+      SplitText.create(el, {
+        type: 'words', mask: 'words', wordsClass: 'tw', aria: 'none', autoSplit: true,
+        onSplit: (self) => gsap.from(self.words, { yPercent: 135, duration: 0.95, stagger, delay, ease: 'power4.out', scrollTrigger, onComplete: () => self.revert() }),
       });
-    }
+    };
+    $$('.split').forEach((el) => riseWords(el, { trigger: el, start: 'top 85%', once: true }, { stagger: 0.08 }));
+    $$('.tk-title, .tk-tile h4, .pc-name, .tl-card h4, .edu h4, .paper-main h3, .cert-issuer').forEach((el) => riseWords(el, { trigger: el, start: 'top 88%', once: true }, { stagger: 0.035, delay: 0.12 }));
+
+    /* Small mono labels decode into place */
+    if (window.ScrambleTextPlugin) $$('.sec-title, .col-k, .tl-top time, .edu-top time, .foot-col h4').forEach((el) => {
+      gsap.to(el, { scrambleText: { text: el.textContent, chars: 'ABCDEFGHKLMNPRSTUVXYZ0123456789', speed: 0.6 }, duration: 0.9, ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+    });
+
+    /* Company names wipe in like a signature */
+    $$('.company').forEach((el) => gsap.fromTo(el, { clipPath: 'inset(-10% 100% -20% 0%)' }, { clipPath: 'inset(-10% -5% -20% 0%)', duration: 0.9, delay: 0.35, ease: 'power2.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
+
+    /* Contact intro lights up with the scroll, echoing the About statement */
+    if (window.SplitText) $$('.contact-lead').forEach((el) => SplitText.create(el, {
+      type: 'words', aria: 'none', autoSplit: true,
+      onSplit: (self) => gsap.fromTo(self.words, { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 68%', scrub: 0.4 } }),
+    }));
 
     /* Hero scroll-out parallax (desktop) */
     const mm = gsap.matchMedia();
@@ -295,13 +307,16 @@
           }));
 
           panels.forEach((p) => {
-            const kids = $$('.panel-k, .panel-big, .panel-text, .build-list li, .panel-cap', p);
-            if (kids.length) gsap.from(kids, { y: 30, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out',
-              scrollTrigger: { trigger: p, containerAnimation: tween, start: 'left 85%', once: true } });
+            const kids = $$('.panel-k, .panel-text, .build-list li, .panel-cap', p);
+            // Panels already in view when the case arrives start on the way in, so they are never blank.
+            const when = p.getBoundingClientRect().left < innerWidth * 0.85 ? { trigger: c, start: 'top 60%', once: true } : { trigger: p, containerAnimation: tween, start: 'left 85%', once: true };
+            $$('.case-name, .panel-big', p).forEach((el) => riseWords(el, when));
+            if (kids.length) gsap.from(kids, { y: 30, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out', scrollTrigger: when });
           });
           if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg.closest('.panel'), containerAnimation: tween, start: 'left 75%', once: true, onEnter: () => tl.play() }); }
           results.forEach((b) => ScrollTrigger.create({ trigger: b.closest('.panel'), containerAnimation: tween, start: 'left 70%', once: true, onEnter: () => countUp(b) }));
         } else {
+          $$('.case-name, .panel-big', c).forEach((el) => riseWords(el, { trigger: el, start: 'top 88%', once: true }));
           panels.forEach((p) => gsap.from(p, { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 88%', once: true } }));
           if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg, start: 'top 80%', once: true, onEnter: () => tl.play() }); }
           results.forEach((b) => ScrollTrigger.create({ trigger: b, start: 'top 90%', once: true, onEnter: () => countUp(b) }));
@@ -332,6 +347,8 @@
       el.addEventListener('mouseleave', () => { xTo(0); yTo(0); });
     });
 
+    // The pinned case studies add thousands of pixels; measure top to bottom so text below them animates when it is seen, not before.
+    ScrollTrigger.addEventListener('refreshInit', () => ScrollTrigger.sort());
     addEventListener('load', () => ScrollTrigger.refresh());
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
   } else {
