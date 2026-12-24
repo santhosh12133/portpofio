@@ -477,7 +477,7 @@
     if (src) {
       const f = document.createElement('div'); f.className = 'msg-src';
       const lbl = document.createElement('span'); lbl.textContent = 'Source: ' + src.src;
-      const jump = document.createElement('button'); jump.type = 'button'; jump.textContent = 'Jump there →';
+      const jump = document.createElement('button'); jump.type = 'button'; jump.textContent = 'Jump there';
       jump.addEventListener('click', () => { closeAsk(); const t = $(src.go); if (t) scrollToTarget(t); });
       f.append(lbl, jump); el.append(f);
     }
