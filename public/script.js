@@ -124,6 +124,80 @@
     loop();
   }
 
+  /* ---------- Portrait: a liquid trail uncovers the same photo made of this site's own code ---------- */
+  const face = $('.code-face');
+  const startFace = (img) => {
+    const gl = face.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
+    if (!gl) return;
+    const N = 26, LIFE = 1150;
+    const frag = `precision highp float;
+      uniform sampler2D tex; uniform vec2 res; uniform float t; uniform vec3 p[${N}];
+      void main() {
+        vec2 q = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y), uv = q / res;
+        float s = res.x / 600.0;
+        q += 7.0 * s * vec2(sin(q.y / (26.0 * s) + t * 3.1), cos(q.x / (30.0 * s) + t * 2.7)); // wobbling edge
+        float f = 0.0;
+        for (int i = 0; i < ${N}; i++) { vec2 d = q - p[i].xy; f += p[i].z * p[i].z / (dot(d, d) + 1.0); }
+        vec4 c = texture2D(tex, uv);
+        float inside = smoothstep(0.96, 1.05, f), rim = smoothstep(0.86, 0.90, f) * (1.0 - inside);
+float m = c.a * max(inside, rim);
+        gl_FragColor = vec4(mix(vec3(0.76, 0.10, 0.10), c.rgb, inside) * m, m); // premultiplied
+      }`;
+    const prog = gl.createProgram();
+    [[gl.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }'], [gl.FRAGMENT_SHADER, frag]].forEach(([type, src]) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh); });
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return; // the plain photo stays
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    const U = (n) => gl.getUniformLocation(prog, n), uRes = U('res'), uT = U('t'), uP = U('p');
+
+    const drops = [], buf = new Float32Array(N * 3);
+    let raf = 0, last = null;
+    const fit = () => { const k = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(face.clientWidth * k), h = Math.round(face.clientHeight * k); if (face.width !== w || face.height !== h) { face.width = w; face.height = h; } };
+    const frame = (now) => {
+      while (drops.length && now - drops[0].at > LIFE) drops.shift();
+      gl.viewport(0, 0, face.width, face.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (!drops.length) { raf = 0; last = null; return; } // sleeps until the next movement
+      buf.fill(0);
+      drops.forEach((d, i) => { const g = Math.min(1, Math.max(0, (now - d.at) / LIFE)), grow = Math.min(1, g / 0.14); buf.set([d.x * face.width, d.y * face.height, d.r * face.width * grow * Math.pow(1 - g, 0.7)], i * 3); });
+      gl.uniform2f(uRes, face.width, face.height); gl.uniform1f(uT, now / 1000); gl.uniform3fv(uP, buf);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      raf = requestAnimationFrame(frame);
+    };
+    // x and y run 0 to 1 across the portrait
+    const drop = (x, y) => {
+      const gap = last ? Math.hypot(x - last.x, y - last.y) : 1;
+      if (gap < 0.028) return;
+      last = { x, y };
+      if (x < -0.1 || x > 1.1 || y < -0.1 || y > 1.1) return;
+      drops.push({ x, y, at: performance.now(), r: 0.062 + Math.min(gap, 0.12) * 0.22 }); // faster strokes splash wider
+      if (drops.length > N) drops.shift();
+      if (!raf) { fit(); raf = requestAnimationFrame(frame); }
+    };
+    const hero = $('.hero');
+    const at = (e) => { const r = face.getBoundingClientRect(); drop((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
+    let touched = false;
+    hero.addEventListener('pointermove', (e) => { touched = true; at(e); }, { passive: true });
+    hero.addEventListener('pointerdown', at, { passive: true });
+    hero.addEventListener('touchmove', (e) => { touched = true; at(e.touches[0]); }, { passive: true }); // scrolling over the photo leaves a trail too
+    // One sweep across the face on arrival, so people know it is there
+    setTimeout(() => {
+      if (touched || scrollY > innerHeight * 0.4) return;
+      const t0 = performance.now();
+      const sweep = (now) => { const g = (now - t0) / 1500; if (g > 1 || touched) return; drop(0.22 + 0.56 * g, 0.27 + 0.11 * Math.sin(g * 7)); requestAnimationFrame(sweep); };
+      requestAnimationFrame(sweep);
+    }, 1300);
+  };
+  if (face && !reduce) {
+    const load = () => { const img = new Image(); img.onload = () => startFace(img); img.src = face.dataset.src; };
+    document.readyState === 'complete' ? load() : addEventListener('load', load);
+  }
+
   /* ---------- Statement words ---------- */
   const st = $('#statement');
   const hl = new Set(['robust', 'backend', 'systems,', 'clean', 'APIs', 'AI-powered', 'applications.']);
@@ -182,10 +256,10 @@
     const mm = gsap.matchMedia();
     mm.add('(min-width: 961px)', () => {
       gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-        .to('.hero-text', { yPercent: -16, opacity: 0.15, ease: 'none' }, 0)
+        .to('.name', { yPercent: -14, ease: 'none' }, 0)
+        .to('.hero-copy', { y: -60, opacity: 0, ease: 'none' }, 0)
         .to('.person', { yPercent: 8, scale: 1.04, transformOrigin: '50% 100%', ease: 'none' }, 0)
-        .to('.orbit', { yPercent: 20, rotate: 14, ease: 'none' }, 0)
-        .to('.note', { yPercent: -60, opacity: 0, ease: 'none' }, 0);
+        .to('.orbit', { yPercent: 20, rotate: 14, ease: 'none' }, 0);
     });
 
     /* Generic reveals */
