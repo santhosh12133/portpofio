@@ -251,7 +251,7 @@
 
   /* ---------- Count-up for strings like "97.5%", "32/32", "24 h" ---------- */
   const countUp = (el) => {
-    const raw = el.dataset.count ?? el.dataset.final ?? el.textContent;
+    const raw = el.dataset.final ?? el.textContent;
     el.dataset.final = raw;
     const m = String(raw).match(/^([^\d]*)([\d.]+)(.*)$/);
     if (!m || !G) { el.textContent = raw; return; }
@@ -300,28 +300,9 @@
     const mm = gsap.matchMedia();
 
     /* Generic reveals */
-    gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .toolkit-head, .col-k, .research-stats, .contact-info, .case-bar').forEach((el) => {
+    gsap.utils.toArray('.sec-head, .big-sub, .toolkit-head, .col-k, .research-stats, .contact-info, .case-bar').forEach((el) => {
       gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
-
-    /* Marquee: steady glide that speeds up and skews with scroll velocity, reverses when scrolling up */
-    const track = $('.marquee-track');
-    if (track) {
-      track.classList.add('gsap');
-      const loop = gsap.to(track, { xPercent: -50, duration: 110, ease: 'none', repeat: -1 });
-      const skewTo = gsap.quickTo(track, 'skewX', { duration: 0.5, ease: 'power3' });
-      let settle;
-      ScrollTrigger.create({
-        trigger: '.marquee', start: 'top bottom', end: 'bottom top',
-        onUpdate: (self) => {
-          const v = self.getVelocity();
-          gsap.to(loop, { timeScale: (v < 0 ? -1 : 1) * (1 + Math.min(Math.abs(v) / 300, 6)), duration: 0.2, overwrite: true });
-          skewTo(gsap.utils.clamp(-6, 6, v / -350));
-          clearTimeout(settle);
-          settle = setTimeout(() => { gsap.to(loop, { timeScale: v < 0 ? -1 : 1, duration: 0.8, overwrite: true }); skewTo(0); }, 140);
-        },
-      });
-    }
 
     /* Principles: the row settles in once; its icon replays each time it comes into view, and on hover */
     const PR = {
@@ -369,7 +350,6 @@
       trigger: st, start: 'top 80%', end: 'bottom 45%', scrub: true,
       onUpdate: (self) => { const n = Math.round(self.progress * words.length); words.forEach((w, i) => w.classList.toggle('on', i < n)); },
     });
-    $$('[data-count]').forEach((el) => ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => countUp(el) }));
     $$('.paper-metrics [data-num]').forEach((el) => ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => countUp(el) }));
 
     /* Case studies: pinned horizontal chapters on desktop, stacked on mobile */
