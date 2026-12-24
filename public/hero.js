@@ -2,7 +2,8 @@
    One WebGL2 canvas over the hero does three jobs:
    - the code head that looks down and lifts on arrival,
    - the liquid trail that wets the wall and uncovers the code under the photo, then dries,
-   - the scroll dive, where the code spreads from the face and the page goes in between the characters.
+   - the scroll dive, where the code spreads from the face, the page goes in through the eye,
+     and the characters inside gather into words.
    Without WebGL2 (or with reduced motion) nothing here runs and the plain photo stays. */
 (() => {
   'use strict';
@@ -133,7 +134,44 @@
       o = res4;
     }`;
 
-  window.heroScene = async (canvas, person, { codeSrc, mapSrc, meshSrc, onStep = () => {} }) => {
+  // Inside: one flock of characters that gathers into a word, breaks up and gathers into the next.
+  // w runs 0 (still flying out of the dark) to 3 (third word); every character leaves and lands in its own time.
+  const FLOCKV = `#version 300 es
+    layout(location = 0) in vec3 a0; layout(location = 1) in vec3 a1; layout(location = 2) in vec3 a2; layout(location = 3) in vec4 rnd; layout(location = 4) in vec4 ids;
+    uniform vec2 res; uniform vec4 mouse; uniform float w, t, size, solid; out float id, al, kind, phase; ${NOISE}
+    void main() {
+      float n = clamp(w, 0.0, 2.999), i = floor(n), f = clamp((n - i) * 1.55 - rnd.x * 0.55, 0.0, 1.0); f = f * f * (3.0 - 2.0 * f);
+      if (w >= 3.0) { i = 2.0; f = 1.0; }
+      vec3 to = i < 1.0 ? a0 : i < 2.0 ? a1 : a2, from = i < 1.0 ? vec3(0.0) : i < 2.0 ? a0 : a1;
+      float air = sin(3.14159 * f), z = 1.0;
+      vec2 p;
+      if (i < 1.0) { // out of the dark, past the viewer, and into place
+        float an = rnd.y * 6.2832; vec2 far = vec2(cos(an), sin(an)) * (0.35 + rnd.z * 1.5) * res.y;
+        p = mix(far * smoothstep(0.0, 0.25, n + rnd.w * 0.15), to.xy, f); z = mix(1.0 + rnd.z * 3.2, 1.0, f); al = mix(smoothstep(0.0, 0.3, n) * 0.75, to.z, f);
+      } else {
+        vec2 curl = vec2(vn(from.xy / res.y * 3.0 + rnd.zw * 1.5) - 0.5, vn(to.xy / res.y * 3.0 + rnd.yx * 1.5 + 9.0) - 0.5);
+        p = mix(from.xy, to.xy, f) + air * (curl * 0.85 + (rnd.zw - 0.5) * 0.22) * res.y; z = 1.0 + air * rnd.z * 2.4;
+        al = clamp(mix(from.z, to.z, f) + air * 0.4, 0.0, 1.0);
+      }
+      p += vec2(sin(t * 0.9 + rnd.y * 40.0), cos(t * 0.8 + rnd.z * 40.0)) * size * 0.05;
+      vec2 d = p - mouse.xy; float r = 0.17 * res.y, k = mouse.z * exp(-dot(d, d) / (r * r));   // the pointer parts them
+      p += normalize(d + 0.001) * k * r * (0.55 + rnd.w * 0.7); z += k * rnd.z * 1.2;
+      phase = i + f; id = phase < 0.5 ? ids.x : phase < 1.5 ? ids.y : ids.z; kind = ids.w; al *= 1.0 - solid * (1.0 - k);
+      gl_Position = vec4(p.x / res.x * 2.0, -p.y / res.y * 2.0, 0.0, 1.0); gl_PointSize = size * 1.75 * z;
+    }`;
+  const FLOCKF = `${HEAD} in float id, al, kind, phase; uniform sampler2D atlas;
+    void main() {
+      vec2 c = vec2((gl_PointCoord.x - 0.5) * 2.0 + 0.5, gl_PointCoord.y); if (c.x < 0.0 || c.x > 1.0) discard;
+      float ink = texture(atlas, (vec2(mod(id, 16.0), floor(id / 16.0)) + c) / vec2(16.0, 8.0)).r * al; if (ink < 0.02) discard;
+      vec3 plain = vec3(0.95, 0.937, 0.918), code = kind > 2.5 ? vec3(1.0, 0.36, 0.31) : kind > 1.5 ? vec3(1.0, 0.80, 0.66) : kind > 0.5 ? vec3(0.62) : plain, live = vec3(0.898, 0.224, 0.184);
+      vec3 col = mix(mix(plain, code, smoothstep(0.5, 1.4, phase)), live, smoothstep(2.3, 3.0, phase));
+      o = vec4(col * ink, ink);
+    }`;
+  const INKF = `${HEAD} uniform sampler2D word; uniform vec2 res; uniform vec4 mouse; uniform float solid;
+    void main() { vec2 q = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y), d = q - res * 0.5 - mouse.xy; float r = 0.17 * res.y;
+      float a = texture(word, q / res).r * solid * (1.0 - min(1.0, mouse.z * exp(-dot(d, d) / (r * r)) * 1.6)); if (a < 0.004) discard; o = vec4(vec3(0.898, 0.224, 0.184) * a, a); }`;
+
+  window.heroScene = async (canvas, person, { codeSrc, mapSrc, meshSrc, words = [], onStep = () => {} }) => {
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true });
     if (!gl) throw new Error('no webgl2');
     const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -149,7 +187,7 @@
       const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
       return { p, u };
     };
-    const sim = program(VERT, SIM), wall = program(VERT, WALL), head = program(HEADV, HEADF), look = program(VERT, CODEF);
+    const sim = program(VERT, SIM), wall = program(VERT, WALL), head = program(HEADV, HEADF), look = program(VERT, CODEF), flock = program(FLOCKV, FLOCKF), inkw = program(VERT, INKF);
 
     const texture = (src, { filter = gl.LINEAR, mip = false } = {}) => {
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -180,6 +218,35 @@
     buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I));
     gl.enableVertexAttribArray(0);
 
+    // Words: set in the site's own heavy type, then cut into character cells. Three layouts, one flock.
+    let gang = null;
+    const cast = () => {
+      const tall = H > W, cell = (tall ? 4.1 : Math.max(5.2, Math.min(8.4, canvas.clientWidth / 190))) * ratio, line = cell * 1.5, face = getComputedStyle(document.body).fontFamily;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d', { willReadFrequently: true });
+      // one size for all of them, set by the widest; on a phone each word fills the width instead
+      x.font = `900 200px ${face}`; try { x.letterSpacing = '-8px'; } catch { /* older browsers */ }
+      const k = Math.min(W * 0.9 / Math.max(...words.map((q) => x.measureText(q).width)), H * 0.62 / 146);
+      const wide = words.map((q) => x.measureText(q).width);
+      const L = words.map((word, i) => {
+        const fs = 200 * (tall ? W * 0.93 / wide[i] : k);
+        x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+        x.font = `900 ${fs}px ${face}`; try { x.letterSpacing = `${-0.04 * fs}px`; } catch { /* older browsers */ }
+        x.fillText(word, W / 2 - 0.02 * fs, H / 2 + fs * 0.365);
+        const d = x.getImageData(0, 0, W, H).data, at = [];
+        for (let py = (H % line) / 2 + line / 2; py < H; py += line) for (let px = (W % cell) / 2 + cell / 2; px < W; px += cell) if (d[(Math.floor(py) * W + Math.floor(px)) * 4] > 120) at.push([px - W / 2, py - H / 2, 1, Math.round(px / cell), Math.round(py / line)]);
+        return at;
+      });
+      const inkTex = texture(cv), n = Math.max(...L.map((l) => l.length)), data = new Float32Array(n * 17), rows2 = map.naturalHeight / 2, M = mapPixels();
+      // neighbours stay roughly together: sort each word left to right with a little disorder, and give spare characters a silent double
+      L.forEach((l, i) => { const m = l.length; for (let k = m; k < n; k++) { const c = l[Math.floor(Math.random() * m)]; l.push([c[0], c[1], 0, c[3], c[4]]); } l.sort((a, b) => a[0] - b[0] + (Math.sin(a[1] * 12.9 + i) - Math.sin(b[1] * 12.9 + i)) * W * 0.05); });
+      const glyphAt = (c) => { const o = ((c[4] * 2 % rows2) * map.naturalWidth + ((c[3] + c[4] * 31) % map.naturalWidth)) * 4, u = o + rows2 * map.naturalWidth * 4; return M[o + 2] ? [M[o + 2], Math.round(M[u + 1] / 60)] : [27 + (c[3] * 7 + c[4]) % 60, 0]; };
+      for (let k = 0; k < n; k++) { const g = L.map((l) => glyphAt(l[k])); L.forEach((l, i) => data.set(l[k].slice(0, 3), k * 17 + i * 3)); data.set([Math.random(), Math.random(), Math.random(), Math.random(), g[0][0], g[1][0], g[2][0], g[1][1]], k * 17 + 9); }
+      const vao = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      [[3, 0], [3, 3], [3, 6], [4, 9], [4, 13]].forEach(([len, off], i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, len, gl.FLOAT, false, 68, off * 4); }); gl.bindVertexArray(null);
+      gang = { vao, b, n, inkTex, size: line, w: W, h: H };
+    };
+    const mapPixels = () => { const c = document.createElement('canvas'); c.width = map.naturalWidth; c.height = map.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(map, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
+
     let W = 0, H = 0, sw = 0, sh = 0, ratio = 1, wet = null, back = null, live = null;
     const target = () => { const t = texture(null); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sw, sh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; };
     const fit = () => {
@@ -202,9 +269,10 @@
     };
 
     // What the page animates: pitch (radians, head down), hole (photo opening in the code, off below 0), burst (code spreading), zoom, dark
-    const S = { pitch: 0, hole: -1, burst: 0, dive: 0, dark: 0, real: 1, tun: 0, drift: 0 }; // dive is a power of e, so its speed looks even
+    const S = { pitch: 0, hole: -1, burst: 0, dive: 0, dark: 0, real: 1, tun: 0, drift: 0, words: 0, solid: 0 }; // dive is a power of e, so its speed looks even
     const units = (u, list) => list.forEach(([n, t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); if (u[n]) gl.uniform1i(u[n], i); });
     const brush = { x: 0, y: 0, tx: 0, ty: 0, on: false, until: 0 };
+    const poke = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: 0 };
     let raf = 0, last = 0, bank = 0, wetUntil = 0, busyUntil = 0;
 
     const step = (t) => {
@@ -253,7 +321,17 @@
         ['real', 'hole', 'burst', 'dark', 'tun', 'drift'].forEach((k) => gl.uniform1f(u[k], S[k])); if (u.t) gl.uniform1f(u.t, now / 1000);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
-      if (soaking || now < busyUntil) raf = requestAnimationFrame(frame); else last = 0; // sleeps until something moves
+      const inside = S.words > 0 && words.length === 3 && c.bottom > 0 && c.top < innerHeight;
+      if (inside) {
+        if (!gang || gang.w !== W || gang.h !== H) { if (gang) { gl.deleteBuffer(gang.b); gl.deleteTexture(gang.inkTex); gl.deleteVertexArray(gang.vao); } cast(); }
+        if (now > poke.on) poke.k += (0 - poke.k) * 0.06; else poke.k += (1 - poke.k) * 0.14;
+        poke.x += (poke.tx - poke.x) * 0.2; poke.y += (poke.ty - poke.y) * 0.2;
+        const m = [poke.x * ratio - W / 2, poke.y * ratio - H / 2, poke.k, 0];
+        if (S.solid > 0) { gl.bindBuffer(gl.ARRAY_BUFFER, bQuad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.useProgram(inkw.p); units(inkw.u, [['word', gang.inkTex]]); gl.uniform2f(inkw.u.res, W, H); gl.uniform4f(inkw.u.mouse, ...m); gl.uniform1f(inkw.u.solid, S.solid); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+        const u = flock.u; gl.useProgram(flock.p); units(u, [['atlas', tAtlas]]); gl.uniform2f(u.res, W, H); gl.uniform4f(u.mouse, ...m); gl.uniform1f(u.w, S.words); gl.uniform1f(u.t, now / 1000); gl.uniform1f(u.size, gang.size); gl.uniform1f(u.solid, S.solid);
+        gl.bindVertexArray(gang.vao); gl.drawArrays(gl.POINTS, 0, gang.n); gl.bindVertexArray(null);
+      }
+      if (soaking || inside || now < busyUntil) raf = requestAnimationFrame(frame); else last = 0; // sleeps until something moves
     };
     const wake = (ms = 120) => { busyUntil = Math.max(busyUntil, performance.now() + ms); if (!raf) raf = requestAnimationFrame(frame); };
     // x and y in CSS pixels from the canvas corner
@@ -262,10 +340,11 @@
       if (!brush.on) { brush.x = x; brush.y = y; brush.on = true; }
       brush.tx = x; brush.ty = y; brush.until = now + 90; wake();
     };
+    const part = (x, y) => { if (poke.k < 0.02) { poke.x = x; poke.y = y; } poke.tx = x; poke.ty = y; poke.on = performance.now() + 420; };
     new ResizeObserver(() => wake()).observe(canvas);
     canvas.addEventListener('webglcontextlost', () => { canvas.style.display = 'none'; person.classList.remove('is-code'); });
     // Draw everything once behind the loader, so the graphics driver has compiled it before it has to move
-    S.hole = 0; S.real = 0; S.pitch = 0.7; S.tun = 0.01; frame(performance.now()); gl.finish(); S.hole = -1; S.real = 1; S.pitch = 0; S.tun = 0; wake();
-    return { S, wake, stroke, lift: () => { brush.on = false; } };
+    S.hole = 0; S.real = 0; S.pitch = 0.7; S.tun = 0.01; S.words = words.length === 3 ? 0.001 : 0; frame(performance.now()); gl.finish(); S.hole = -1; S.real = 1; S.pitch = 0; S.tun = 0; S.words = 0; wake();
+    return { S, wake, stroke, part, lift: () => { brush.on = false; } };
   };
 })();

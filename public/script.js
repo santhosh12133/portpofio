@@ -53,6 +53,7 @@
   /* ---------- Opening: loader, then the hero arrives ---------- */
   const compact = matchMedia('(max-width: 960px)');
   const heroRun = $('.hero-run'), person = $('.person'), sceneEl = $('.scene');
+  const DIVE = 1.56; // length of the scroll timeline; the first 0.6 of it is the way in through the eye
   let scene = null, finished = false, intro = null;
 
   // The name comes up letter by letter; screen readers still get it as one word
@@ -116,7 +117,7 @@
     within(document.fonts?.ready, 3000).then(mark('type'));
     within(photo?.decode?.(), 3000).then(mark('photo'));
     const wantScene = G && window.heroScene && sceneEl;
-    const building = wantScene ? heroScene(sceneEl, person, { codeSrc: sceneEl.dataset.code, mapSrc: sceneEl.dataset.map, meshSrc: sceneEl.dataset.mesh, onStep: mark('code') }).then((s) => { scene = s; heroRun.classList.add('dive'); setupHero(); }) : null;
+    const building = wantScene ? heroScene(sceneEl, person, { codeSrc: sceneEl.dataset.code, mapSrc: sceneEl.dataset.map, meshSrc: sceneEl.dataset.mesh, words: sceneEl.dataset.words.split(' '), onStep: mark('code') }).then((s) => { scene = s; heroRun.classList.add('dive'); setupHero(); }) : null;
     within(building, 4500).then(() => { at.add('code'); at.add('scene'); });
     within(document.readyState === 'complete' ? null : new Promise((r) => addEventListener('load', r, { once: true })), 4000).then(mark('page'));
     let quick = false; try { quick = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch { /* private mode */ }
@@ -142,7 +143,7 @@
     const y = scrollY;
     const run = heroRun.offsetHeight, dive = run - innerHeight > 200 ? run - innerHeight : 0; // scroll length of the hero dive
     nav.classList.toggle('scrolled', y > (dive ? run - 60 : 30));
-    nav.classList.toggle('inside', dive > 0 && y > dive * 0.57 && y <= run - 60);
+    nav.classList.toggle('inside', dive > 0 && y > dive * 0.57 / DIVE && y <= run - 60);
     // Auto-hide only on desktop, never during a link jump, never while the menu is open.
     if (!navLock) nav.classList.toggle('hidden', !compact.matches && y > lastY && y > 600 && !body.classList.contains('menu-open'));
     lastY = y;
@@ -190,10 +191,12 @@
 
   /* ---------- Hero scene: liquid trail and the scroll dive (drawing lives in hero.js) ---------- */
   function setupHero() {
-    const hero = $('.hero'), { S, wake, stroke } = scene;
+    const hero = $('.hero'), { S, wake, stroke, part } = scene;
     let touched = false;
     const free = () => body.classList.contains('entered') && S.burst === 0 && S.dive === 0;
-    const at = (e) => { if (!free()) return; touched = true; const r = sceneEl.getBoundingClientRect(); stroke(e.clientX - r.left, e.clientY - r.top); };
+    const at = (e) => {
+      if (S.words > 0) { const r = sceneEl.getBoundingClientRect(); part(e.clientX - r.left, e.clientY - r.top); return; }
+      if (!free()) return; touched = true; const r = sceneEl.getBoundingClientRect(); stroke(e.clientX - r.left, e.clientY - r.top); };
     hero.addEventListener('pointermove', at, { passive: true });
     hero.addEventListener('touchmove', (e) => at(e.touches[0]), { passive: true });
     // One stroke across the face on arrival, so people know it is there
@@ -210,10 +213,9 @@
     // The dive needs a full-height screen; phones held sideways just scroll on
     gsap.matchMedia().add('(min-height: 540px)', () => {
     // Scroll: the code spreads from the face, the name lifts away, and the page goes in between the characters
-    const facts = $$('.hero-in > div');
     gsap.timeline({
       scrollTrigger: { trigger: heroRun, start: 0, end: () => Math.max(1, heroRun.offsetHeight - innerHeight), scrub: true, invalidateOnRefresh: true,
-        onUpdate: (st) => person.classList.toggle('is-code', st.progress > 0.29) },
+        onUpdate: (st) => person.classList.toggle('is-code', st.progress > 0.29 / DIVE) },
       onUpdate: () => wake(),
     })
       // On phones the portrait stands on the black copy band; it steps down as the band clears
@@ -229,10 +231,14 @@
       .to(S, { dive: 4.9, duration: 0.4, ease: 'sine.in' }, 0.25)
       .to(S, { dark: 1, duration: 0.09, ease: 'sine.inOut' }, 0.555)
       .to(S, { tun: 1, duration: 0.12, ease: 'none' }, 0.62)
-      .to(S, { drift: 0.5, duration: 0.4, ease: 'power2.out' }, 0.6) // a rush at first, almost still once the facts are up
-      .to(S, { tun: 0.34, duration: 0.12, ease: 'none' }, 0.75)
-      .fromTo(facts, { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.12, stagger: 0.05, ease: 'power2.out' }, 0.7)
-      .to({}, { duration: 0.08 }, 0.92);
+      .to(S, { drift: 0.5, duration: 0.5, ease: 'power2.out' }, 0.6) // a rush at first, almost still once the words are up
+      .to(S, { tun: 0.15, duration: 0.16, ease: 'none' }, 0.76)
+      // the same characters gather into IDEA, regroup as CODE, and set solid as LIVE
+      .to(S, { words: 1, duration: 0.26, ease: 'none' }, 0.64)
+      .to(S, { words: 2, duration: 0.2, ease: 'none' }, 0.98)
+      .to(S, { words: 3, duration: 0.2, ease: 'none' }, 1.25)
+      .to(S, { solid: 1, duration: 0.08, ease: 'none' }, 1.42)
+      .to({}, { duration: 0.06 }, DIVE - 0.06);
     return () => { person.classList.remove('is-code'); wake(); };
     });
   }
