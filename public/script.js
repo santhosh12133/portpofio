@@ -564,10 +564,14 @@
     const panel = btn.nextElementSibling, open = btn.getAttribute('aria-expanded') !== 'true';
     btn.setAttribute('aria-expanded', String(open));
     btn.firstChild.textContent = open ? 'Hide ' : 'Details ';
-    if (open) { panel.hidden = false; if (G) gsap.from(panel, { height: 0, opacity: 0, duration: 0.5, ease: 'power3.out', clearProps: 'height,opacity' }); }
-    else if (G) gsap.to(panel, { height: 0, opacity: 0, duration: 0.35, ease: 'power3.in', onComplete: () => { panel.hidden = true; gsap.set(panel, { clearProps: 'height,opacity' }); } });
-    else panel.hidden = true;
-    G && setTimeout(() => ScrollTrigger.refresh(), 600);
+    if (!G) { panel.hidden = !open; return; }
+    // Interruptible: a second click turns it round from wherever it is, instead of jumping.
+    if (panel.hidden) { panel.hidden = false; gsap.set(panel, { height: 0, opacity: 0 }); }
+    gsap.to(panel, { height: open ? 'auto' : 0, opacity: open ? 1 : 0, duration: open ? 0.5 : 0.35, ease: 'power3.out', overwrite: true, onComplete: () => {
+      if (!open) panel.hidden = true;
+      gsap.set(panel, { clearProps: 'height,opacity' });
+      ScrollTrigger.refresh();
+    } });
   }));
 
   /* ---------- Research: copy reference ---------- */
