@@ -16,7 +16,7 @@
   --sans: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
-  --pad: clamp(1.25rem, 4.5vw, 4.5rem);
+  --pad: max(clamp(1.25rem, 4.5vw, 4.5rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --ease: cubic-bezier(.22, .8, .2, 1);
   --ease-io: cubic-bezier(.76, 0, .24, 1);
 }
@@ -335,6 +335,7 @@ body.loaded .note-arrow path { stroke-dashoffset: 0; }
 .toolkit.searching .tk-list li { opacity: .25; }
 .toolkit.searching .tk-list li.match { opacity: 1; background: var(--red); border-color: var(--red); color: #fff; }
 .toolkit.searching .tk-tile:not(.has-match) { opacity: .55; }
+.tl-detail { overflow: clip; }
 .tl-detail[hidden] { display: none; }
 .tk-panel li { padding: .6rem 1rem; border: 1px solid var(--ink); border-radius: 12px; font-size: .92rem; font-weight: 600; transition: background .3s, color .3s, transform .3s var(--ease); }
 .tk-panel li:hover { background: var(--red); border-color: var(--red); color: #fff; transform: translateY(-2px); }
@@ -878,3 +879,41 @@ body.settled .person, body.settled .hero-text .rise { transition: none; }
 .env .env-letter path { fill: none; stroke: #bdb7ad; }
 .env .env-seal circle { fill: var(--red); stroke: none; }
 .env .env-seal path { fill: none; stroke: #fff; stroke-width: 2; }
+
+/* =========================================================
+   INTERFACE DETAILS
+   ========================================================= */
+/* Widows: share words evenly across heading lines, and keep a paragraph's last line from being one word */
+.big-title, .contact-title, .panel-big, .paper-main h3, .sent-title, .tl-card h4, .edu h4, .cert h3 { text-wrap: balance; }
+.statement, .big-sub, .principles p, .tk-desc, .pc-line, .panel-text, .build-list li, .case-line, .paper-main > p, .tl-sum, .contact-lead, .sent-note, .results span { text-wrap: pretty; }
+
+/* Tabular numbers: every digit has the same width, so counting numbers hold still */
+.stats dt, .results b, .paper-metrics b, .pc-stats b, .gh-v, .cc-now, .counter, .clock, #count { font-variant-numeric: tabular-nums; }
+.results .lead-1 { margin-left: -.1em; } /* optical: a tabular 1 carries space on its left */
+
+/* Touch targets: bigger tap areas around small controls, without changing how they look */
+.tl-more, .copy, .vcard, .paper-btn, .meta-live, .demo-copy, .sent-again, .logo { position: relative; }
+.tl-more::after, .copy::after, .vcard::after, .paper-btn::after, .meta-live::after, .demo-copy::after, .sent-again::after, .logo::after { content: ""; position: absolute; left: -.4rem; right: -.4rem; top: 50%; height: max(100%, 44px); transform: translateY(-50%); }
+@media (pointer: coarse) {
+  .topics span { min-height: 44px; display: inline-flex; align-items: center; }
+  .foot-col { gap: 0; }
+  .foot-col h4 { margin-bottom: .5rem; }
+  .foot-col a { display: flex; align-items: center; min-height: 44px; }
+  .foot-col .foot-live, .foot-col .foot-app { display: flex; }
+}
+
+/* Safe areas: keep fixed controls clear of the home bar and notch */
+.ask-btn { left: max(clamp(1rem, 2.5vw, 2rem), env(safe-area-inset-left, 0px)); bottom: calc(clamp(1rem, 2.5vw, 2rem) + env(safe-area-inset-bottom, 0px)); }
+.ask { bottom: calc(clamp(1rem, 2.5vw, 2rem) + 64px + env(safe-area-inset-bottom, 0px)); }
+.menu { padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px)); }
+.footer { padding-bottom: max(1.8rem, env(safe-area-inset-bottom, 0px)); }
+
+/* Shared element: a project's name glides from its card to the title of its case study page, and back */
+.pc-name { align-self: flex-start; }
+.proj-card[href="#civicfix"] .pc-name { view-transition-name: civicfix-name; }
+.proj-card[href="#medical-claim-ai"] .pc-name { view-transition-name: medical-claim-ai-name; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.22, .8, .2, 1); }
+}
+.paper-btn::after, .demo-copy::after { left: 0; right: 0; }
