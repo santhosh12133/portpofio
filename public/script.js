@@ -80,16 +80,18 @@
     if (!scene || !G || scrollY > 80 || location.hash) { body.classList.add('loaded'); person?.classList.remove('is-code'); setTimeout(enter, reduce ? 0 : 350); return; }
     // Head down, in code. It lifts, holds a beat, dries into the photo; only then does the rest of the page come in.
     const { S, wake } = scene;
-    Object.assign(S, { pitch: 0.98, hole: 0, real: 0 }); person.classList.add('is-code'); wake(400);
-    const done = () => { S.hole = -1; S.pitch = 0; S.real = 1; person.classList.remove('is-code'); wake(); enter(); };
+    Object.assign(S, { pitch: 0.72, hole: 0, real: 0 }); person.classList.add('is-code'); wake(400);
+    const done = () => { Object.assign(S, { hole: -1, pitch: 0, real: 1 }); person.classList.remove('is-code'); wake(); enter(); };
+    // The lift is quick, like a person's: a slow start, most of the way in a third of a second, a touch past level, then it settles
     intro = gsap.timeline({ onUpdate: () => wake(), onComplete: done })
-      .add(() => body.classList.add('loaded'), 0.05)
-      .to(S, { pitch: -0.05, duration: 1.05, ease: 'power2.inOut' }, 0.62)
-      .to(S, { pitch: 0, duration: 0.45, ease: 'sine.inOut' }, 1.67)
-      .to(S, { real: 1, duration: 0.35, ease: 'none' }, 1.75)
-      .add(() => person.classList.remove('is-code'), 2.12)
-      .to(S, { hole: 1.25, duration: 0.95, ease: 'power2.in' }, 2.14)
-      .add(enter, 2.5);
+      .add(() => body.classList.add('loaded'), 0.03)
+      .to(S, { pitch: 0.69, duration: 0.3, ease: 'sine.inOut' }, 0.3)
+      .to(S, { pitch: -0.035, duration: 0.7, ease: 'power1.inOut' }, 0.58)
+      .to(S, { pitch: 0, duration: 0.42, ease: 'sine.inOut' }, 1.28)
+      .to(S, { real: 1, duration: 0.22, ease: 'none' }, 1.62)
+      .add(() => person.classList.remove('is-code'), 1.72)
+      .to(S, { hole: 1.3, duration: 1, ease: 'power1.in' }, 1.74)
+      .add(enter, 2.1);
     // Nobody has to wait for it: any scroll, tap or key hurries it along
     ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((t) => addEventListener(t, () => intro.timeScale(3.5), { passive: true, once: true }));
     setTimeout(() => { if (!body.classList.contains('entered')) { intro.kill(); done(); } }, 6000); // safety net for throttled tabs
@@ -114,7 +116,7 @@
     within(document.fonts?.ready, 3000).then(mark('type'));
     within(photo?.decode?.(), 3000).then(mark('photo'));
     const wantScene = G && window.heroScene && sceneEl;
-    const building = wantScene ? heroScene(sceneEl, person, { codeSrc: sceneEl.dataset.code, mapSrc: sceneEl.dataset.map, onStep: mark('code') }).then((s) => { scene = s; heroRun.classList.add('dive'); setupHero(); }) : null;
+    const building = wantScene ? heroScene(sceneEl, person, { codeSrc: sceneEl.dataset.code, mapSrc: sceneEl.dataset.map, meshSrc: sceneEl.dataset.mesh, onStep: mark('code') }).then((s) => { scene = s; heroRun.classList.add('dive'); setupHero(); }) : null;
     within(building, 4500).then(() => { at.add('code'); at.add('scene'); });
     within(document.readyState === 'complete' ? null : new Promise((r) => addEventListener('load', r, { once: true })), 4000).then(mark('page'));
     let quick = false; try { quick = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch { /* private mode */ }
@@ -140,7 +142,7 @@
     const y = scrollY;
     const run = heroRun.offsetHeight, dive = run - innerHeight > 200 ? run - innerHeight : 0; // scroll length of the hero dive
     nav.classList.toggle('scrolled', y > (dive ? run - 60 : 30));
-    nav.classList.toggle('inside', dive > 0 && y > dive * 0.52 && y <= run - 60);
+    nav.classList.toggle('inside', dive > 0 && y > dive * 0.57 && y <= run - 60);
     // Auto-hide only on desktop, never during a link jump, never while the menu is open.
     if (!navLock) nav.classList.toggle('hidden', !compact.matches && y > lastY && y > 600 && !body.classList.contains('menu-open'));
     lastY = y;
@@ -190,7 +192,7 @@
   function setupHero() {
     const hero = $('.hero'), { S, wake, stroke } = scene;
     let touched = false;
-    const free = () => body.classList.contains('entered') && S.burst === 0 && S.zoom === 1;
+    const free = () => body.classList.contains('entered') && S.burst === 0 && S.dive === 0;
     const at = (e) => { if (!free()) return; touched = true; const r = sceneEl.getBoundingClientRect(); stroke(e.clientX - r.left, e.clientY - r.top); };
     hero.addEventListener('pointermove', at, { passive: true });
     hero.addEventListener('touchmove', (e) => at(e.touches[0]), { passive: true });
@@ -211,21 +213,25 @@
     const facts = $$('.hero-in > div');
     gsap.timeline({
       scrollTrigger: { trigger: heroRun, start: 0, end: () => Math.max(1, heroRun.offsetHeight - innerHeight), scrub: true, invalidateOnRefresh: true,
-        onUpdate: (st) => person.classList.toggle('is-code', st.progress > 0.3) },
+        onUpdate: (st) => person.classList.toggle('is-code', st.progress > 0.29) },
       onUpdate: () => wake(),
     })
       // On phones the portrait stands on the black copy band; it steps down as the band clears
-      .to('.hero-art', { y: () => (compact.matches ? $('.hero-copy').offsetHeight : 0), duration: 0.2, ease: 'power1.inOut' }, 0.05)
-      .to(S, { burst: 1.3, duration: 0.3, ease: 'power1.in' }, 0.02)
-      .to('.name', { yPercent: -46, duration: 0.26, ease: 'power1.in' }, 0.04)
-      .to('.name', { opacity: 0, duration: 0.18, ease: 'none' }, 0.12)
-      .to('.hero-copy', { opacity: 0, y: 24, duration: 0.14, ease: 'none' }, 0.04)
-      .to('.orbit', { opacity: 0, scale: 0.8, duration: 0.18, ease: 'none' }, 0.12)
-      .to(S, { real: 0, duration: 0.1, ease: 'none' }, 0.34)
-      .to(S, { zoom: 34, duration: 0.38, ease: 'expo.in' }, 0.32)
-      .to(S, { dark: 1, duration: 0.22, ease: 'none' }, 0.46)
-      .to(S, { drift: 0.5, duration: 0.3, ease: 'none' }, 0.7)
-      .fromTo(facts, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.12, stagger: 0.045, ease: 'power2.out' }, 0.66)
+      .to('.hero-art', { y: () => (compact.matches ? $('.hero-copy').offsetHeight : 0), duration: 0.12, ease: 'sine.inOut' }, 0.02)
+      .to(S, { burst: 1.3, duration: 0.24, ease: 'sine.in' }, 0.02)
+      .to('.name', { yPercent: -30, duration: 0.2, ease: 'power1.in' }, 0.05)
+      .to('.name', { opacity: 0, duration: 0.13, ease: 'none' }, 0.1)
+      .to('.hero-copy > *', { opacity: 0, duration: 0.08, ease: 'none' }, 0.02)
+      .to('.hero-copy', { opacity: 0, duration: 0.04, ease: 'none' }, 0.13)
+      .to('.orbit', { opacity: 0, scale: 0.86, duration: 0.14, ease: 'none' }, 0.1)
+      // in through the eye: even speed all the way, black only once the pupil fills the screen
+      .to(S, { real: 0, duration: 0.05, ease: 'none' }, 0.26)
+      .to(S, { dive: 4.9, duration: 0.4, ease: 'sine.in' }, 0.25)
+      .to(S, { dark: 1, duration: 0.09, ease: 'sine.inOut' }, 0.555)
+      .to(S, { tun: 1, duration: 0.12, ease: 'none' }, 0.62)
+      .to(S, { drift: 0.5, duration: 0.4, ease: 'power2.out' }, 0.6) // a rush at first, almost still once the facts are up
+      .to(S, { tun: 0.34, duration: 0.12, ease: 'none' }, 0.75)
+      .fromTo(facts, { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.12, stagger: 0.05, ease: 'power2.out' }, 0.7)
       .to({}, { duration: 0.08 }, 0.92);
     return () => { person.classList.remove('is-code'); wake(); };
     });

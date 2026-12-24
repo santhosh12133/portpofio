@@ -40,7 +40,11 @@ body.is-loading { overflow: hidden; }
 
 /* ---------- LOADER ---------- */
 /* Five keys light up as five real things finish loading; then they go dark and the page wipes in on a slant */
-.loader { position: fixed; inset: 0; z-index: 200; background: var(--red); color: var(--paper); clip-path: polygon(0 0, 150% 0, 150% 100%, 0 100%); transition: clip-path .85s cubic-bezier(.7, 0, .2, 1), visibility 0s .9s; }
+.loader { position: fixed; inset: 0; z-index: 200; background: var(--red); color: var(--paper); }
+/* the page opens on one fast diagonal; a band of ink follows the red out */
+.loader, .wipe { clip-path: polygon(0 0, 150% 0, 150% 100%, -26% 100%); transition: clip-path .62s cubic-bezier(.62, 0, .18, 1), visibility 0s .8s; }
+.wipe { position: fixed; inset: 0; z-index: 199; background: var(--ink); }
+body.loaded .wipe { transition-delay: .09s, .8s; }
 .loader-logo { position: absolute; left: var(--pad); top: 1.5rem; font-weight: 900; font-size: 1.3rem; letter-spacing: -.05em; }
 .loader-logo i { font-style: normal; opacity: .55; }
 .keys { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); display: flex; gap: clamp(.45rem, 1vw, .9rem); }
@@ -54,7 +58,7 @@ body.is-loading { overflow: hidden; }
 .odo span { display: block; transition: transform .22s cubic-bezier(.3, .7, .3, 1), filter .22s, opacity .15s; }
 .odo b.roll span { filter: blur(5px); }
 .odo i { display: block; height: 1em; font-style: normal; }
-body.loaded .loader { clip-path: polygon(150% 0, 150% 0, 150% 100%, 118% 100%); visibility: hidden; }
+body.loaded .loader, body.loaded .wipe { clip-path: polygon(150% 0, 150% 0, 150% 100%, 124% 100%); visibility: hidden; }
 .progress { position: fixed; top: 0; left: 0; height: 3px; width: 100%; background: var(--red); transform-origin: 0 50%; transform: scaleX(0); z-index: 120; }
 
 /* ---------- NAV ---------- */
@@ -144,7 +148,8 @@ body.entered:not(.settled) .nav { transition: opacity .7s .4s, transform .7s var
 body.entered .disc { transform: scale(1); }
 .person { --h: min(71svh, 45vw, 720px); position: absolute; bottom: 0; height: var(--h); aspect-ratio: 1357 / 1447; left: calc(50% - var(--h) * .469); translate: calc(var(--mx, 0) * 12px) calc(var(--my, 0) * 6px); }
 .person img { width: 100%; height: 100%; filter: contrast(1.04) drop-shadow(0 30px 40px rgba(0,0,0,.12)); }
-.person.is-code img { visibility: hidden; }
+.person img { transition: opacity .3s; }
+.person.is-code img { opacity: 0; }
 .scene { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
 
 .hero-in { position: absolute; z-index: 5; inset: 0; display: none; justify-content: center; align-items: center; gap: clamp(2rem, 9vw, 10rem); color: var(--paper); pointer-events: none; }
