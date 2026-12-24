@@ -300,7 +300,7 @@
     const mm = gsap.matchMedia();
 
     /* Generic reveals */
-    gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .toolkit-head, .tk-tile, .proj-card, .col-k, .tl-item, .edu article, .research-stats, .paper, .cert, .contact-info, .case-bar').forEach((el) => {
+    gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .toolkit-head, .col-k, .research-stats, .contact-info, .case-bar').forEach((el) => {
       gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
 
@@ -387,7 +387,8 @@
           const dist = () => {
             const cs = getComputedStyle(pin);
             const inner = pin.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-            return Math.max(0, track.scrollWidth - inner);
+            const last = panels[panels.length - 1]; // layout sizes only: panels are shifted while they arrive
+            return Math.max(0, last.offsetLeft - panels[0].offsetLeft + last.offsetWidth - inner);
           };
           // Each chapter owns a distinct point on the scroll (0 → first panel, 1 → last panel).
           const stops = () => { const last = panels[panels.length - 1].offsetLeft || 1; return panels.map((p) => p.offsetLeft / last); };
@@ -418,6 +419,8 @@
             scrollToTarget(Math.round(s.start + stops()[k] * (s.end - s.start)) + 2);
           }));
 
+          // Panels lag a little as they enter, then close up, so the row has weight
+          panels.slice(1).forEach((p) => { if (p.getBoundingClientRect().left > innerWidth * 0.85) gsap.fromTo(p, { x: 150 }, { x: 0, ease: 'power1.out', scrollTrigger: { trigger: p, containerAnimation: tween, start: 'left 112%', end: 'left 70%', scrub: true } }); });
           panels.forEach((p) => {
             const kids = $$('.panel-k, .panel-text, .build-list li, .panel-cap', p);
             // Panels already in view when the case arrives start on the way in, so they are never blank.
@@ -442,6 +445,49 @@
       gsap.fromTo(tl, { '--rail': 0 }, { '--rail': 1, ease: 'none', scrollTrigger: { trigger: tl, start: 'top 75%', end: 'bottom 60%', scrub: 0.6 } });
     });
     $$('.edu-bar').forEach((b) => gsap.fromTo(b, { '--fill': 0 }, { '--fill': 1, duration: 1.4, ease: 'power3.inOut', scrollTrigger: { trigger: b, start: 'top 90%', once: true } }));
+
+    /* Section scrolling. Every section arrives in its own way, all of it tied to the scroll so it runs backwards too.
+       Script only moves --p from 0 to 1; what that means for each element is written in the stylesheet, where the resting state is p = 1. */
+    const arrive = (el, trigger, start, end, vars = {}) => {
+      el.classList.add('mv');
+      gsap.fromTo(el, { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger, start, end, scrub: 0.45, invalidateOnRefresh: true }, ...vars });
+    };
+    // The opening's diagonal again: each change of background slides over the last on a slant that levels out as it lands
+    $$('.about, .case--dark, .experience, .research, .certifications, .contact, .footer').forEach((sec) => {
+      const cut = document.createElement('div'), edge = document.createElement('i'), bg = getComputedStyle(sec).backgroundColor;
+      cut.className = 'cut'; cut.setAttribute('aria-hidden', 'true'); edge.style.background = /, 0\)|transparent/.test(bg) ? 'var(--paper)' : bg;
+      cut.append(edge); sec.before(cut);
+      // flat until the section is really moving, so it never sits on top of something you are reading
+      gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: sec.matches('.footer') ? 'bottom bottom' : 'top 14%', scrub: true } })
+        .fromTo(edge, { scaleY: 0 }, { scaleY: sec.matches('.footer') ? 0.4 : 1, duration: 0.34, ease: 'sine.out' }).to(edge, { scaleY: 0, duration: 0.66, ease: 'sine.inOut' });
+    });
+    mm.add({ wide: '(min-width: 961px)', narrow: '(max-width: 960px)' }, (ctx) => {
+      const { wide } = ctx.conditions, undo = [];
+      // Toolkit: the columns come up at different speeds and line up
+      $$('.tk-tile').forEach((t, i) => { t.style.setProperty('--lag', wide ? `${[90, 210, 140, 60, 170, 110][i % 6]}px` : '60px'); arrive(t, wide ? '.tk-grid' : t.parentElement.children[Math.max(0, i - 1)], wide ? 'top 95%' : 'top 80%', wide ? 'top 35%' : 'top 40%'); });
+      // Projects: cut open on the diagonal, one after the other
+      $$('.proj-card').forEach((c, i) => arrive(c, wide ? '.proj-index' : c, `top ${wide ? 92 - i * 14 : 92}%`, `top ${wide ? 52 - i * 14 : 50}%`));
+      // Experience and education: drawn out of the line between them
+      $$('.tl-item').forEach((t) => arrive(t, t, 'top 90%', 'top 58%'));
+      $$('.edu article').forEach((t) => arrive(t, t, 'top 90%', 'top 58%'));
+      // Certificates: dealt from one pile into the grid; on a phone they stack up as you go
+      const certs = $('.certs'), cards = $$('.cert', certs);
+      if (wide) {
+        const deal = () => { const W = certs.offsetWidth / 2, H = certs.offsetHeight / 2; cards.forEach((c, i) => { c.style.setProperty('--dx', `${W - c.offsetLeft - c.offsetWidth / 2}px`); c.style.setProperty('--dy', `${H - c.offsetTop - c.offsetHeight / 2}px`); c.style.setProperty('--dr', `${[-7, 4, -3, 8][i % 4]}deg`); c.style.zIndex = cards.length - i; }); };
+        deal(); ScrollTrigger.addEventListener('refreshInit', deal); undo.push(() => ScrollTrigger.removeEventListener('refreshInit', deal));
+        cards.forEach((c, i) => arrive(c, certs, `top ${78 - i * 5}%`, `top ${30 - i * 5}%`));
+      } else if (cards.every((c) => c.offsetHeight < innerHeight - 170)) { certs.classList.add('pile'); cards.forEach((c, i) => c.style.setProperty('--i', i)); undo.push(() => certs.classList.remove('pile')); }
+      // Papers: the first holds still while the second covers it
+      const papers = $$('.paper');
+      if (wide && papers.every((p) => p.offsetHeight < innerHeight - 90)) {
+        $('.papers').classList.add('hold'); undo.push(() => { $('.papers').classList.remove('hold'); papers.forEach((p) => { p.style.clipPath = ''; }); });
+        papers.slice(0, -1).forEach((p, i) => { const next = papers[i + 1]; ScrollTrigger.create({ trigger: '.papers', start: 'top bottom', end: 'bottom top', onUpdate: () => { const over = p.getBoundingClientRect().bottom - next.getBoundingClientRect().top; p.style.clipPath = over > 1 ? `inset(0 0 ${over}px 0)` : ''; $('.paper-main', p).style.opacity = over > 1 ? Math.max(0.25, 1 - over / p.offsetHeight) : ''; } }); });
+      }
+      // Contact: the red disc grows out of a dot. Footer: uncovered from behind the page
+      gsap.fromTo('.contact-disc', { scale: 0.08 }, { scale: 1, ease: 'power1.out', scrollTrigger: { trigger: '.contact', start: 'top 92%', end: 'top 12%', scrub: 0.5 } });
+      gsap.fromTo('.footer > *', { y: wide ? -110 : -60 }, { y: 0, ease: 'none', scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+      return () => undo.forEach((f) => f());
+    });
 
     /* Contact disc drift */
     gsap.to('.contact-disc', { yPercent: 22, rotate: 25, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom top', scrub: true } });

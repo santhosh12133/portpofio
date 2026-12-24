@@ -389,7 +389,7 @@ body.entered .disc { transform: scale(1); }
 .edu-bar span { display: block; height: 100%; width: 100%; background: var(--red); transform-origin: left; transform: scaleX(var(--fill, 1)); }
 
 /* ---------- RESEARCH (dark) ---------- */
-.research { background: var(--ink); color: var(--paper); position: relative; overflow: hidden; }
+.research { background: var(--ink); color: var(--paper); position: relative; overflow: hidden; overflow: clip; }
 .research::after { content: ""; position: absolute; width: 520px; height: 520px; border-radius: 50%; left: -200px; bottom: -260px; border: 1px solid rgba(229,57,47,.35); box-shadow: 0 0 0 60px transparent, 0 0 0 61px rgba(229,57,47,.18); pointer-events: none; }
 .papers { position: relative; z-index: 1; margin-top: clamp(2.5rem, 5vw, 4rem); border-top: 1px solid #2a2a2a; }
 .paper { display: grid; grid-template-columns: 15rem 1fr; gap: 3rem; padding: clamp(2rem, 4vw, 3rem) 0; border-bottom: 1px solid #2a2a2a; position: relative; }
@@ -581,6 +581,21 @@ body.settled .hero-copy .rise { transition: none; }
   *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- SECTION SCROLLING ---------- */
+/* --p runs 0 to 1 with the scroll (script.js); without script everything simply rests at 1 */
+.cut { position: relative; z-index: 4; height: 0; pointer-events: none; }
+.cut i { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(54px, 12vw, 180px); clip-path: polygon(0 100%, 100% 0, 100% 100%); transform-origin: 50% 100%; }
+.mv { --q: calc(1 - var(--p, 1)); }
+.tk-tile.mv { translate: 0 calc(var(--q) * var(--lag, 0px)); }
+.proj-card.mv { clip-path: polygon(-6% -12%, calc(-6% + var(--p, 1) * 156%) -12%, calc(-36% + var(--p, 1) * 156%) 118%, -36% 118%); }
+.tl-item.mv .tl-card { clip-path: inset(-12% calc(var(--q) * 112% - 12%) -14% -4%); translate: calc(var(--q) * -36px) 0; }
+.tl-item.mv .tl-dot { scale: calc(.2 + min(1, var(--p, 1) * 2.4) * .8); }
+.edu article.mv { clip-path: inset(-12% -4% -14% calc(var(--q) * 112% - 12%)); translate: calc(var(--q) * 36px) 0; }
+.cert.mv { translate: calc(var(--q) * var(--dx, 0px)) calc(var(--q) * var(--dy, 0px)); rotate: calc(var(--q) * var(--dr, 0deg)); }
+.certs.pile .cert { position: sticky; top: calc(84px + var(--i, 0) * 16px); }
+.papers.hold .paper { position: sticky; top: 72px; }
+.footer { overflow: hidden; }
 
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1280px) {
