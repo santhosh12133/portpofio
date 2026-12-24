@@ -1,5 +1,5 @@
 /* Santhosh Kumar N — portfolio interactions
-   Stack: GSAP 3.13 (ScrollTrigger, SplitText, DrawSVG, MotionPath, MorphSVG) + Lenis smooth scroll.
+   Stack: GSAP 3.13 (ScrollTrigger, SplitText, DrawSVG) + Lenis smooth scroll.
    Progressive enhancement: the page is fully usable without any of them. */
 (() => {
   'use strict';
@@ -14,8 +14,7 @@
   const reduce = shot || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
   const G = !reduce && window.gsap && window.ScrollTrigger;
-  if (G) gsap.registerPlugin(...[ScrollTrigger, window.SplitText, window.DrawSVGPlugin, window.MotionPathPlugin, window.MorphSVGPlugin].filter(Boolean));
-  const canMorph = G && window.MorphSVGPlugin, canTravel = G && window.MotionPathPlugin;
+  if (G) gsap.registerPlugin(...[ScrollTrigger, window.SplitText, window.DrawSVGPlugin].filter(Boolean));
 
   /* ---------- Smooth scroll ---------- */
   const nav = $('#nav');
@@ -152,63 +151,6 @@
     return tl;
   };
 
-  /* ---------- Diagram flow: a photo / a claim travels the wires and changes shape where it is judged ---------- */
-  const SHAPE = {
-    photo: 'M-8 -4.5 Q-8 -6 -6.5 -6 L6.5 -6 Q8 -6 8 -4.5 L8 4.5 Q8 6 6.5 6 L-6.5 6 Q-8 6 -8 4.5Z',
-    claim: 'M-5.5 -8 L2 -8 L5.5 -4.5 L5.5 8 L-5.5 8Z',
-    tick: 'M-8 .5 L-5.2 -2.3 L-2 .9 L5.2 -6.3 L8 -3.5 L-2 6.5Z',
-    cross: 'M-7 -4.6 L-4.6 -7 L0 -2.4 L4.6 -7 L7 -4.6 L2.4 0 L7 4.6 L4.6 7 L0 2.4 L-4.6 7 L-7 4.6 L-2.4 0Z',
-    person: 'M-7.5 8 C-7.5 3 -5 .8 -2.2 .2 C-4 -.9 -4.6 -2.6 -4.6 -4 C-4.6 -6.6 -2.6 -8.4 0 -8.4 C2.6 -8.4 4.6 -6.6 4.6 -4 C4.6 -2.6 4 -.9 2.2 .2 C5 .8 7.5 3 7.5 8Z',
-  };
-  // Nodes are drawn above the tokens: each leg covers only the visible wire between two boxes,
-  // and the box a token has just entered lights up while it is inside.
-  const FLOWS = {
-    photo: {
-      start: 'photo',
-      a: { legs: [['M164 105 L174 105 C 205 105, 200 170, 224 172 L236 172', 0.9, 'CivicFix API'], ['M301 155 L301 66', 0.65, 'Evidence check'], ['M301 66 L301 111', 0.5]], to: 'tick', exit: [['M301 111 L301 155', 0.45, 'CivicFix API'], ['M366 185 L430 185', 0.55, 'PostgreSQL']] },
-      b: { legs: [['M164 105 L174 105 C 205 105, 200 170, 224 172 L236 172', 0.9, 'CivicFix API'], ['M301 155 L301 66', 0.65, 'Evidence check'], ['M301 66 L301 111', 0.5]], to: 'cross', red: true },
-    },
-    claim: {
-      start: 'claim',
-      a: { legs: [['M162 60 L213 60', 0.5, 'FastAPI'], ['M347 60 L398 60', 0.5, 'OCR + NLP'], ['M465 80 L465 160', 0.55, 'Hybrid RAG'], ['M398 180 L347 180', 0.5, 'Adjudicator'], ['M213 180 L162 180', 0.5, 'Safety gate'], ['M70 200 L70 239', 0.5]], to: 'tick', exit: [['M70 239 L70 281', 0.45, 'Auto-final']] },
-      b: { legs: [['M162 60 L213 60', 0.5, 'FastAPI'], ['M347 60 L398 60', 0.5, 'OCR + NLP'], ['M465 80 L465 160', 0.55, 'Hybrid RAG'], ['M398 180 L347 180', 0.5, 'Adjudicator'], ['M213 180 L162 180', 0.5, 'Safety gate'], ['M116 200 L120 210 C 130 227.5, 157.5 235, 186.5 241.6', 0.6]], to: 'person', exit: [['M186.5 241.6 C 215.5 248.25, 246 254, 262 268 L270 281', 0.55, 'Human review']] },
-    },
-  };
-  const buildFlow = (svg) => {
-    const f = FLOWS[svg.dataset.flow];
-    if (!f || !canMorph || !canTravel) return null;
-    const box = (name) => $$('.node', svg).find((n) => $('text', n).textContent === name)?.querySelector('rect');
-    const tl = gsap.timeline({ paused: true, repeat: 2, repeatDelay: 1.4 });
-    ['a', 'b'].forEach((k) => {
-      const run = f[k], tok = $('.tok-' + k, svg), shape = $('path', tok), label = $('.verdict-' + k, svg);
-      shape.setAttribute('d', SHAPE[f.start]);
-      const travel = ([path, duration, name]) => {
-        tl.to(tok, { motionPath: { path }, duration, ease: 'sine.inOut' }, '>-0.12');
-        const rect = name && box(name);
-        if (rect) tl.fromTo(rect, { stroke: getComputedStyle(rect).stroke }, { stroke: '#f2efea', duration: 0.2, yoyo: true, repeat: 1, repeatDelay: 0.08, immediateRender: false }, '-=0.12');
-      };
-      const at = run.legs[0][0].match(/M([\d.]+) ([\d.]+)/);
-      tl.set(tok, { x: +at[1], y: +at[2] }).to(tok, { opacity: 1, duration: 0.2 });
-      run.legs.forEach(travel);
-      tl.to(shape, { morphSVG: SHAPE[run.to], fill: run.red ? '#e5392f' : '#f2efea', scale: 1.35, transformOrigin: '50% 50%', duration: 0.55, ease: 'back.out(1.7)' })
-        .to(label, { opacity: 1, duration: 0.3 }, '<0.15')
-        .to({}, { duration: 0.9 })
-        .to(label, { opacity: 0, duration: 0.25 });
-      if (run.exit) { tl.to(shape, { scale: 1, duration: 0.25 }, '<'); run.exit.forEach(travel); tl.to(tok, { opacity: 0, duration: 0.15 }); }
-      else tl.to(tok, { opacity: 0, y: '+=14', duration: 0.4, ease: 'power2.in' }, '<');
-    });
-    return tl;
-  };
-  // Draw the diagram once, then run its flow only while it is on screen (three passes, then it rests).
-  const runDiagram = (svg, drawAt, seenAt) => {
-    const draw = drawDiagram(svg, { paused: true }), flow = buildFlow(svg);
-    let drawn = false, seen = false;
-    const sync = () => { if (!flow || !drawn) return; if (!seen) flow.pause(); else flow.totalProgress() === 1 ? flow.restart() : flow.play(); };
-    draw.eventCallback('onComplete', () => { drawn = true; sync(); });
-    ScrollTrigger.create({ ...drawAt, once: true, onEnter: () => draw.play() });
-    ScrollTrigger.create({ ...seenAt, onToggle: (self) => { seen = self.isActive; sync(); } });
-  };
-
   if (G) {
     /* Split-text headline reveals */
     if (window.SplitText) {
@@ -234,7 +176,7 @@
     });
 
     /* Generic reveals */
-    gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .principles li, .toolkit-head, .proj-card, .col-k, .tl-item, .edu article, .research-stats, .paper, .cert, .contact-grid > *, .case-bar').forEach((el) => {
+    gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .principles li, .toolkit-head, .tk-tile, .proj-card, .col-k, .tl-item, .edu article, .research-stats, .paper, .cert, .contact-grid > *, .case-bar').forEach((el) => {
       gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
 
@@ -257,33 +199,10 @@
       });
     }
 
-    /* Toolkit index: each rule draws across, then its row settles in */
-    $$('.tk-row').forEach((row) => {
-      gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 88%', once: true } })
-        .fromTo(row, { '--rule': 0 }, { '--rule': 1, duration: 1.1, ease: 'power3.inOut' }, 0)
-        .from($$('.tk-n, .tk-area', row), { y: 22, opacity: 0, duration: 0.8, stagger: 0.05, ease: 'power3.out' }, 0.1)
-        .from($$('.tk-list li', row), { opacity: 0, duration: 0.5, stagger: 0.03, ease: 'none', clearProps: 'opacity' }, 0.3);
-    });
-
-    /* Research figures: the scroll moves the ambulance and the response team along their streets */
-    if (canTravel && window.DrawSVGPlugin) $$('.paper-fig').forEach((fig) => {
-      const route = $('.route', fig);
-      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: fig, start: 'top 78%', end: 'center 42%', scrub: 0.6 } });
-      if (fig.dataset.fig === 'corridor') {
-        const unit = $('.unit', fig), lead = 0.2; // the cleared corridor stays ahead of the vehicle
-        gsap.set(unit, { transformOrigin: '50% 50%', motionPath: { path: route, autoRotate: true, start: 0.07, end: 0.07 } });
-        tl.fromTo(route, { drawSVG: '0%' }, { drawSVG: '100%', duration: 1 - lead }, 0)
-          .to(unit, { motionPath: { path: route, autoRotate: true, start: 0.07, end: 0.9 }, duration: 1 - lead }, lead);
-        // share of the route at which each junction is reached
-        [0.13, 0.31, 0.47, 0.66, 0.81].forEach((at, i) => tl.from($$('.signals circle', fig)[i], { fill: '#0e0e0e', stroke: '#6b6862', duration: 0.04 }, at * (1 - lead)));
-      } else if (canMorph) {
-        const pin = $('.issue-pin', fig), pinShape = pin.getAttribute('d'), box = 'M234 24 L278 24 L278 68 L234 68Z';
-        tl.set({}, {}, 0)
-          .fromTo('.hole', { opacity: 1 }, { opacity: 0, duration: 0.12 }, 0.24)
-          .fromTo(pin, { morphSVG: box, fill: 'rgba(229,57,47,0)' }, { morphSVG: pinShape, fill: 'rgba(229,57,47,1)', duration: 0.22, ease: 'power2.inOut' }, 0.2)
-          .fromTo(route, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.25 }, 0.42)
-          .fromTo('.team-go', { x: 313.4, y: 187.8 }, { motionPath: { path: route, start: 0, end: 0.9 }, duration: 0.45, ease: 'power1.inOut' }, 0.55);
-      }
+    /* Toolkit chips pop in per tile */
+    $$('.tk-tile').forEach((tile) => {
+      gsap.fromTo($$('.tk-list li', tile), { y: 16, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, stagger: 0.04, ease: 'back.out(1.8)',
+        clearProps: 'transform,opacity,translate,scale,rotate', scrollTrigger: { trigger: tile, start: 'top 80%', once: true } });
     });
 
     /* About statement lights up word by word */
@@ -337,23 +256,19 @@
           });
           chapters.forEach((li, k) => li.addEventListener('click', () => {
             const s = tween.scrollTrigger;
-            if (!s) return; // left over from before a resize
             scrollToTarget(Math.round(s.start + stops()[k] * (s.end - s.start)) + 2);
           }));
 
           panels.forEach((p) => {
             const kids = $$('.panel-k, .panel-big, .panel-text, .build-list li, .panel-cap', p);
             if (kids.length) gsap.from(kids, { y: 30, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out',
-              // Panels already in view when the case arrives reveal on the way in, so they are never blank.
-              scrollTrigger: p.getBoundingClientRect().left < innerWidth * 0.85
-                ? { trigger: c, start: 'top 60%', once: true }
-                : { trigger: p, containerAnimation: tween, start: 'left 85%', once: true } });
+              scrollTrigger: { trigger: p, containerAnimation: tween, start: 'left 85%', once: true } });
           });
-          if (svg) { const on = { trigger: svg.closest('.panel'), containerAnimation: tween }; runDiagram(svg, { ...on, start: 'left 75%' }, { ...on, start: 'left 60%', end: 'right 25%' }); }
+          if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg.closest('.panel'), containerAnimation: tween, start: 'left 75%', once: true, onEnter: () => tl.play() }); }
           results.forEach((b) => ScrollTrigger.create({ trigger: b.closest('.panel'), containerAnimation: tween, start: 'left 70%', once: true, onEnter: () => countUp(b) }));
         } else {
           panels.forEach((p) => gsap.from(p, { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 88%', once: true } }));
-          if (svg) runDiagram(svg, { trigger: svg, start: 'top 80%' }, { trigger: svg, start: 'top 70%', end: 'bottom 20%' });
+          if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg, start: 'top 80%', once: true, onEnter: () => tl.play() }); }
           results.forEach((b) => ScrollTrigger.create({ trigger: b, start: 'top 90%', once: true, onEnter: () => countUp(b) }));
         }
       });
@@ -382,8 +297,6 @@
       el.addEventListener('mouseleave', () => { xTo(0); yTo(0); });
     });
 
-    // The pinned case studies add thousands of pixels; measure triggers top to bottom so everything after them lands in the right place.
-    ScrollTrigger.addEventListener('refreshInit', () => ScrollTrigger.sort());
     addEventListener('load', () => ScrollTrigger.refresh());
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
   } else {
@@ -521,18 +434,13 @@
     }, reduce ? 0 : 450 + Math.random() * 300);
   };
   SUGGEST.forEach((s) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; b.addEventListener('click', () => answer(s)); sugg.append(b); });
-  // Spark becomes a close mark while the assistant is open (the button closes it again).
-  const spark = $('.ask-spark path'), sparkShape = spark.getAttribute('d');
-  const CLOSE = 'M-7 -5.4 L-5.4 -7 L0 -1.6 L5.4 -7 L7 -5.4 L1.6 0 L7 5.4 L5.4 7 L0 1.6 L-5.4 7 L-7 5.4 L-1.6 0Z';
-  const setSpark = (open) => { const d = open ? CLOSE : sparkShape; canMorph ? gsap.to(spark, { morphSVG: d, duration: 0.45, ease: 'power3.inOut', overwrite: true }) : spark.setAttribute('d', d); };
   let greeted = false;
   const openAsk = () => {
-    setSpark(true);
     ask.hidden = false; askBtn.setAttribute('aria-expanded', 'true');
     if (!greeted) { greeted = true; botSay('Hi! Ask me anything about Santhosh — his projects, experience, skills, research or how to reach him.'); }
     setTimeout(() => askIn.focus(), 50);
   };
-  const closeAsk = () => { setSpark(false); ask.hidden = true; askBtn.setAttribute('aria-expanded', 'false'); };
+  const closeAsk = () => { ask.hidden = true; askBtn.setAttribute('aria-expanded', 'false'); };
   askBtn.addEventListener('click', () => (ask.hidden ? openAsk() : closeAsk()));
   $('.ask-x', ask).addEventListener('click', () => { closeAsk(); askBtn.focus(); });
   askForm.addEventListener('submit', (e) => { e.preventDefault(); const q = askIn.value.trim(); if (!q) return; askIn.value = ''; answer(q.slice(0, 200)); });
@@ -546,7 +454,7 @@
     if (ask.hidden && scrollY > askY + 4) askBtn.classList.add('tuck');
     else if (scrollY < askY - 4) askBtn.classList.remove('tuck');
     askY = scrollY;
-    clearTimeout(askIdle); askIdle = setTimeout(() => { if (!compact.matches) askBtn.classList.remove('tuck'); }, 1200); // small screens have no gutter, so it waits for a scroll up
+    clearTimeout(askIdle); askIdle = setTimeout(() => askBtn.classList.remove('tuck'), 1200);
   };
   addEventListener('scroll', showAsk, { passive: true }); showAsk();
   window.__openAsk = openAsk;
@@ -565,10 +473,10 @@
   });
   window.__openDemo = openDemo;
 
-  /* ---------- Toolkit: live search ---------- */
+  /* ---------- Toolkit: live search + cursor glow ---------- */
   const tk = $('.toolkit'), tkQ = $('#tk-q'), tkHits = $('.tk-hits');
   if (tk && tkQ) {
-    const chips = $$('.tk-list li', tk), rows = $$('.tk-row', tk);
+    const chips = $$('.tk-list li', tk), tiles = $$('.tk-tile', tk);
     tkQ.addEventListener('input', () => {
       const q = tkQ.value.trim().toLowerCase();
       tk.classList.toggle('searching', !!q);
@@ -576,10 +484,14 @@
       // match whole-word prefixes, so "ai" finds "Generative AI" but not "Tailwind"
       const hit = (t) => { t = t.toLowerCase(); return t.startsWith(q) || t.split(/[\s/&.-]+/).some((w) => w && w.startsWith(q)); };
       chips.forEach((li) => { const m = !!q && hit(li.textContent); li.classList.toggle('match', m); if (m) n++; });
-      rows.forEach((r) => r.classList.toggle('has-match', !!$('.match', r)));
+      tiles.forEach((t) => t.classList.toggle('has-match', !!$('.match', t)));
       tkHits.textContent = q ? (n ? `${n} match${n > 1 ? 'es' : ''}` : 'No match') : '';
     });
     tkQ.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tkQ.value = ''; tkQ.dispatchEvent(new Event('input')); } });
+    if (fine) tiles.forEach((t) => t.addEventListener('pointermove', (e) => {
+      const r = t.getBoundingClientRect();
+      t.style.setProperty('--gx', e.clientX - r.left + 'px'); t.style.setProperty('--gy', e.clientY - r.top + 'px');
+    }));
   }
 
   /* ---------- Experience details (accordion) ---------- */
@@ -702,8 +614,6 @@
   /* ---------- Contact form → /api/contact, falls back to mailto ---------- */
   const form = $('#contact-form');
   const status = $('.form-status', form);
-  const sendIc = $('.send-ic path', form), arrow = sendIc.getAttribute('d');
-  const setSent = (sent) => { const d = sent ? SHAPE.tick : arrow; canMorph ? gsap.to(sendIc, { morphSVG: d, duration: 0.5, ease: sent ? 'back.out(1.7)' : 'power2.inOut', overwrite: true }) : sendIc.setAttribute('d', d); };
   const setStatus = (msg, cls = '') => { status.textContent = msg; status.className = 'form-status ' + cls; };
   const mailtoFallback = (d) => {
     const subject = `[${d.topic || 'other'}] Hello from ${d.name}`;
@@ -729,7 +639,7 @@
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(d), signal: AbortSignal.timeout?.(10000),
       });
-      if (res.ok) { form.reset(); updateCount(); setStatus('Thanks — your message is on its way.', 'ok'); setSent(true); setTimeout(() => setSent(false), 5000); }
+      if (res.ok) { form.reset(); setStatus('Thanks — your message is on its way.', 'ok'); }
       else if (res.status === 400) setStatus('Please check the highlighted fields.', 'err');
       else if (res.status === 429) setStatus('Too many messages — please try again later.', 'err');
       else { setStatus('Opening your email app…'); mailtoFallback(d); }
