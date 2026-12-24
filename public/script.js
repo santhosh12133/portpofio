@@ -663,7 +663,9 @@
     setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1800);
   }));
 
-  /* ---------- Contact form → /api/contact, falls back to mailto ---------- */
+  /* ---------- Contact form → Web3Forms (emails Santhosh), falls back to mailto ---------- */
+  const FORM_KEY = 'c0980307-da9e-4da7-bff7-df23d08544ee'; // public by design: it only identifies this form
+  const TOPIC = { role: 'A role', project: 'A project', collaboration: 'Collaboration', other: 'Something else' };
   const form = $('#contact-form');
   const status = $('.form-status', form);
   const setStatus = (msg, cls = '') => { status.textContent = msg; status.className = 'form-status ' + cls; };
@@ -687,12 +689,18 @@
     const btn = $('button[type="submit"]', form);
     btn.disabled = true; setStatus('Sending…');
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(d), signal: AbortSignal.timeout?.(10000),
+      const sent = () => { form.reset(); updateCount(); setStatus('Thanks — your message is on its way.', 'ok'); };
+      if (d.company) { sent(); return; } // only bots fill the hidden field: say thanks, send nothing
+      const topic = TOPIC[d.topic] || TOPIC.other;
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: FORM_KEY, from_name: 'Portfolio contact form', subject: `${topic}: message from ${d.name.replace(/\s+/g, ' ')}`,
+          name: d.name, email: d.email, replyto: d.email, topic, message: d.message,
+        }),
+        signal: AbortSignal.timeout?.(15000),
       });
-      if (res.ok) { form.reset(); setStatus('Thanks — your message is on its way.', 'ok'); }
-      else if (res.status === 400) setStatus('Please check the highlighted fields.', 'err');
+      if (res.ok) sent();
       else if (res.status === 429) setStatus('Too many messages — please try again later.', 'err');
       else { setStatus('Opening your email app…'); mailtoFallback(d); }
     } catch {
