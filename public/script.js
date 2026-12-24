@@ -176,7 +176,7 @@
     });
 
     /* Generic reveals */
-    gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .principles li, .toolkit-head, .tk-tile, .proj-card, .col-k, .tl-item, .edu article, .research-stats, .paper, .cert, .contact-grid > *, .case-bar').forEach((el) => {
+    gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .toolkit-head, .tk-tile, .proj-card, .col-k, .tl-item, .edu article, .research-stats, .paper, .cert, .contact-grid > *, .case-bar').forEach((el) => {
       gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
 
@@ -198,6 +198,40 @@
         },
       });
     }
+
+    /* Principles: the row settles in once; its icon replays each time it comes into view, and on hover */
+    const PR = {
+      // a photo is scanned, then approved
+      verify: (tl, q) => tl.from(q('.pr-frame'), { drawSVG: '0%', duration: 0.6, ease: 'power2.inOut' })
+        .fromTo(q('.pr-photo'), { drawSVG: '0%', opacity: 1 }, { drawSVG: '100%', duration: 0.45, ease: 'power2.out' }, '-=0.15')
+        .fromTo(q('.pr-scan'), { x: -13, opacity: 1 }, { x: 13, duration: 0.55, ease: 'sine.inOut', repeat: 1, yoyo: true })
+        .to(q('.pr-scan'), { opacity: 0, duration: 0.15 })
+        .to(q('.pr-photo'), { opacity: 0, duration: 0.2 }, '<')
+        .from(q('.pr-tick'), { drawSVG: '0%', duration: 0.4, ease: 'power3.out' }, '<0.1'),
+      // run it, clear it, run it again: same result
+      measure: (tl, q) => tl.from(q('.pr-base'), { drawSVG: '0%', duration: 0.45, ease: 'power2.inOut' })
+        .fromTo(q('.pr-bar'), { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.55, stagger: 0.09, ease: 'power3.out' })
+        .to(q('.pr-bar'), { drawSVG: '0%', duration: 0.3, stagger: 0.04, ease: 'power2.in' }, '+=0.35')
+        .to(q('.pr-bar'), { drawSVG: '100%', duration: 0.55, stagger: 0.09, ease: 'power3.out' }, '+=0.1'),
+      // the lock closes
+      secure: (tl, q) => tl.from(q('.pr-body'), { drawSVG: '0%', duration: 0.6, ease: 'power2.inOut' })
+        .from(q('.pr-shackle'), { drawSVG: '50% 50%', duration: 0.45, ease: 'power2.out' }, '-=0.25')
+        .fromTo(q('.pr-shackle'), { y: -7 }, { y: 0, duration: 0.28, ease: 'power3.in' }, '+=0.3')
+        .to(q('.pr-body, .pr-shackle'), { y: 2, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.out' })
+        .from(q('.pr-key'), { drawSVG: '0%', duration: 0.3, ease: 'power3.out' }),
+    };
+    $$('.principles li').forEach((li) => {
+      gsap.timeline({ scrollTrigger: { trigger: li, start: 'top 88%', once: true } })
+        .fromTo(li, { '--rule': 0 }, { '--rule': 1, duration: 1.1, ease: 'power3.inOut' }, 0)
+        .from([$('span', li), $('h3', li), $('p', li)], { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, 0.05);
+      const svg = $('.pr-ic', li);
+      if (!window.DrawSVGPlugin) return;
+      const tl = gsap.timeline({ paused: true });
+      PR[svg.dataset.pr](tl, gsap.utils.selector(svg));
+      const play = () => { if (!tl.isActive()) tl.restart(); };
+      ScrollTrigger.create({ trigger: li, start: 'top 78%', end: 'bottom 12%', onEnter: play, onEnterBack: play });
+      if (fine) li.addEventListener('mouseenter', play);
+    });
 
     /* Toolkit chips pop in per tile */
     $$('.tk-tile').forEach((tile) => {
