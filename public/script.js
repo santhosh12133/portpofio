@@ -194,6 +194,14 @@
   $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
+  // Links come up in order; words on buttons turn over under the pointer
+  $$('nav a', menu).forEach((a, i) => a.style.setProperty('--i', i));
+  if (fine && !reduce) $$('a.btn > span, button.btn[data-demo] > span, .nav-cta').forEach((el) => {
+    if (el.children.length) return;
+    const b = document.createElement('b'); b.textContent = el.textContent.trim();
+    if (el.matches('.nav-cta')) { const r = document.createElement('span'); r.className = 'roll'; r.append(b); el.replaceChildren(r); } else { el.classList.add('roll'); el.replaceChildren(b); }
+  });
+
   /* ---------- Hero mouse parallax ---------- */
   const art = $('.hero-art');
   if (fine && !reduce && art && matchMedia('(min-width: 961px)').matches) {
@@ -273,15 +281,22 @@
   st.innerHTML = st.textContent.trim().split(/\s+/).map((w) => `<span class="w${hl.has(w) ? ' hl' : ''}">${w}</span>`).join(' ');
   const words = $$('.w', st);
 
-  /* ---------- Count-up for strings like "97.5%", "32/32", "24 h" ---------- */
+  /* ---------- Numbers: each digit is a reel that spins to its place, last digit longest ---------- */
   const countUp = (el) => {
     const raw = el.dataset.final ?? el.textContent;
     el.dataset.final = raw;
-    const m = String(raw).match(/^([^\d]*)([\d.]+)(.*)$/);
-    if (!m || !G) { el.textContent = raw; return; }
-    const [, pre, num, post] = m, to = parseFloat(num), dec = (num.split('.')[1] || '').length;
-    const o = { v: 0 };
-    gsap.to(o, { v: to, duration: 1.6, ease: 'power3.out', onUpdate: () => { el.textContent = pre + o.v.toFixed(dec) + post; } });
+    if (!G || !/\d/.test(raw)) { el.textContent = raw; return; }
+    el.replaceChildren(...[...raw].map((ch) => {
+      const cell = document.createElement('bdi');
+      if (!/\d/.test(ch)) { cell.textContent = ch; return cell; }
+      cell.className = 'reel'; cell.style.setProperty('--d', ch);
+      cell.append(Object.assign(document.createElement('bdi'), { textContent: ch }));
+      const strip = document.createElement('bdi'); strip.className = 'strip'; strip.setAttribute('aria-hidden', 'true'); strip.textContent = '0123456789'.repeat(2); cell.append(strip);
+      return cell;
+    }));
+    const strips = $$('.strip', el);
+    gsap.fromTo(strips, { yPercent: 0 }, { yPercent: (i, s) => -5 * (10 + Number(s.parentElement.style.getPropertyValue('--d'))), duration: (i) => 1 + i * 0.22, ease: 'power3.inOut' });
+    gsap.delayedCall(1.1 + strips.length * 0.22, () => { el.textContent = raw; });
   };
 
   /* ---------- Diagram draw ---------- */
@@ -294,21 +309,100 @@
     return tl;
   };
 
-  /* Text animation. Headings: words rise out of a mask one by one, then the split is undone. */
-  let riseWords = () => {};
+  /* Text animation. Every heading moves the way its words mean; TEXT holds the styles, SAY says who gets which.
+     Each one runs once, takes about a second, and ends on the plain text. */
+  let say = () => {};
   // Positions are always measured with moving parts in their final place; otherwise text inside them waits for a spot that is too far down
   const atRest = (fn) => { root.classList.add('measuring'); const r = fn(); root.classList.remove('measuring'); return r; };
+  const WIDE = '112.5%', out = 'power4.out', rnd = (a, b) => gsap.utils.random(a, b);
+  const TEXT = {
+    // words come up from behind a line
+    rise: { type: 'words', mask: 'words', run: (tl, s) => tl.from(s.words, { yPercent: 135, duration: 0.95, stagger: 0.06, ease: out }) },
+    // a tangle of letters is put in order
+    untangle: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { x: () => rnd(-60, 60), y: () => rnd(-46, 46), rotation: () => rnd(-80, 80), opacity: 0, duration: 1.1, stagger: { amount: 0.3, from: 'random' }, ease: 'expo.out' }) },
+    // driven in from the left, leaning into it, braking upright
+    ship: { type: 'words', run: (tl, s) => tl.from(s.words, { x: -160, skewX: 24, opacity: 0, duration: 1, stagger: 0.09, ease: out }) },
+    // a press passes over each line and leaves the ink behind
+    print: { type: 'lines', run: (tl, s) => s.lines.forEach((l, i) => { l.classList.add('press'); tl.fromTo(l, { '--ink': 0 }, { '--ink': 1, duration: 0.95, ease: 'power2.inOut' }, i * 0.22); }) },
+    // stamped on, one word after the other
+    stamp: { type: 'words', run: (tl, s) => tl.from(s.words, { scale: 1.9, opacity: 0, rotation: () => rnd(-5, 5), duration: 0.42, stagger: 0.15, ease: 'power4.in' }).to(s.elements, { y: 3, duration: 0.05, repeat: 1, yoyo: true, ease: 'none' }) },
+    // blocks grow from the ground; the last word is switched on
+    build: { type: 'words,chars', run: (tl, s, el) => {
+      const last = $$('em .tc', el), rest = s.chars.filter((c) => !last.includes(c));
+      tl.from(rest, { scaleY: 0, transformOrigin: '50% 82%', duration: 0.7, stagger: 0.028, ease: 'expo.out' });
+      if (last.length) tl.from(last, { opacity: 0.12, duration: 0.5, ease: 'steps(1)', keyframes: { opacity: [0.12, 1, 0.12, 0.12, 1, 0.3, 1] } }, '-=0.25');
+    } },
+    // the letters themselves open from narrow to wide
+    widen: { type: 'lines', run: (tl, s) => tl.from(s.lines, { fontStretch: '62%', opacity: 0, duration: 1.15, stagger: 0.1, ease: 'expo.out' }) },
+    // typed, with a caret
+    type: { type: 'words,chars', run: (tl, s, el) => { el.classList.add('typing-on'); tl.from(s.chars, { opacity: 0, duration: 0.001, stagger: 0.07, ease: 'none', onUpdate() { const n = Math.min(s.chars.length - 1, Math.floor(this.time() / 0.07)); s.chars.forEach((c, i) => c.classList.toggle('caret', i === n)); } }).add(() => { s.chars.forEach((c) => c.classList.remove('caret')); }, '+=0.7'); } },
+    // a signal runs through the weight of the letters
+    signal: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { fontWeight: 100, opacity: 0.15, duration: 0.8, stagger: { each: 0.06, from: 'center' }, ease: 'sine.inOut' }) },
+    // arrives letter by letter from the right, like a response
+    request: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { x: 90, opacity: 0, duration: 0.7, stagger: 0.028, ease: 'expo.out' }) },
+    // dropped in from above, one row on the last
+    stack: { type: 'words,chars', mask: 'words', run: (tl, s) => tl.from(s.chars, { yPercent: -140, duration: 0.6, stagger: 0.05, ease: 'bounce.out' }) },
+    // checks pass one by one: red until they do
+    pass: { type: 'words,chars', run: (tl, s) => tl.fromTo(s.chars, { opacity: 0.16 }, { opacity: 1, duration: 0.05, stagger: 0.035, ease: 'none' }).fromTo(s.chars, { color: '#c21a1a' }, { color: 'inherit', duration: 0.5, stagger: 0.035, ease: 'none', clearProps: 'color' }, 0.12) },
+    // pulled into focus
+    focus: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { filter: 'blur(14px)', opacity: 0, duration: 0.9, stagger: { amount: 0.35, from: 'edges' }, ease: 'power2.out', clearProps: 'filter' }) },
+    // letters rise like bars on a chart
+    bars: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { scaleY: () => rnd(0.05, 0.5), opacity: 0, transformOrigin: '50% 80%', duration: 0.8, stagger: 0.03, ease: 'back.out(2.2)' }) },
+    // spread apart, then closed tight
+    lock: { type: 'lines', run: (tl, s, el) => tl.from(s.lines, { letterSpacing: parseFloat(getComputedStyle(el).fontSize) * 0.34 + 'px', opacity: 0, duration: 1, ease: 'expo.inOut' }) },
+    // turned over like a card
+    flip: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { rotationX: -95, transformPerspective: 500, transformOrigin: '50% 100%', opacity: 0, duration: 0.8, stagger: 0.045, ease: 'back.out(1.5)' }) },
+    // read from left to right by a scanner
+    scan: { type: 'lines', run: (tl, s) => s.lines.forEach((l, i) => { l.classList.add('scan'); tl.fromTo(l, { '--ink': 0 }, { '--ink': 1, duration: 1.05, ease: 'sine.inOut' }, i * 0.2); }) },
+    // unsteady, then settled
+    doubt: { type: 'words', run: (tl, s) => tl.from(s.words, { opacity: 0, duration: 0.3, stagger: 0.07 }).from(s.words, { rotation: (i) => (i % 2 ? 7 : -6), y: (i) => (i % 2 ? 9 : -7), duration: 1.2, stagger: 0.07, ease: 'elastic.out(1, .45)' }, 0) },
+    // one word leads to the next
+    reason: { type: 'words', run: (tl, s) => tl.from(s.words, { opacity: 0.12, x: -14, duration: 0.45, stagger: 0.13, ease: 'power2.out' }) },
+    // pushed apart from the middle
+    part: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { x: (i, t, all) => ((all.length - 1) / 2 - i) * 13, opacity: 0, duration: 0.85, ease: 'expo.out' }) },
+    // lines slide in from alternate sides
+    weave: { type: 'lines', mask: 'lines', run: (tl, s) => tl.from(s.lines, { xPercent: (i) => (i % 2 ? 104 : -104), duration: 1.05, stagger: 0.08, ease: out }) },
+    // paragraphs: line by line, quietly
+    lines: { type: 'lines', mask: 'lines', run: (tl, s) => tl.from(s.lines, { yPercent: 105, duration: 0.8, stagger: 0.08, ease: 'power3.out' }) },
+    drift: { type: 'words', run: (tl, s) => tl.from(s.words, { opacity: 0, y: 8, duration: 0.5, stagger: 0.022, ease: 'power2.out' }) },
+    ink: { type: 'words', run: (tl, s) => tl.from(s.words, { opacity: 0, filter: 'blur(5px)', duration: 0.55, stagger: 0.02, ease: 'none', clearProps: 'filter' }) },
+  };
   if (G) {
-    riseWords = (el, scrollTrigger, { stagger = 0.06, delay = 0 } = {}) => {
-      if (!window.SplitText) return;
+    say = (el, style, scrollTrigger, delay = 0) => {
+      if (!el || !window.SplitText) return;
+      const { type, mask, run } = TEXT[style], solo = /chars/.test(type);
       SplitText.create(el, {
-        type: 'words', mask: 'words', wordsClass: 'tw', aria: 'none', autoSplit: true,
-        onSplit: (self) => atRest(() => gsap.from(self.words, { yPercent: 135, duration: 0.95, stagger, delay, ease: 'power4.out', scrollTrigger, onComplete: () => self.revert() })),
+        type, mask, wordsClass: 'tw', charsClass: 'tc', linesClass: 'tn', aria: solo && /^H\d$/.test(el.tagName) ? 'auto' : 'none', autoSplit: true,
+        onSplit: (self) => atRest(() => {
+          const tl = gsap.timeline({ scrollTrigger, delay, onComplete: () => { el.classList.remove('typing-on'); self.revert(); } });
+          run(tl, self, el); return tl;
+        }),
       });
     };
-    $$('.split').forEach((el) => riseWords(el, { trigger: el, start: 'top 85%', once: true }, { stagger: 0.08 }));
-    $$('.tk-title, .tk-tile h4, .pc-name, .tl-card h4, .edu h4, .paper-main h3').forEach((el) => riseWords(el, { trigger: el, start: 'top 88%', once: true }, { stagger: 0.035, delay: 0.12 }));
+    const on = (el, at = 88) => ({ trigger: el, start: `top ${at}%`, once: true });
+    const SAY = {
+      '#work-title': 'untangle', '#exp-title': 'ship', '#research-title': 'print', '#cert-title': 'stamp', '#contact-title': 'build',
+      '.tk-title': 'widen', '.tk-lang h4': 'type', '.tk-ai h4': 'signal', '.tk-back h4': 'request', '.tk-front h4': 'part', '.tk-db h4': 'stack', '.tk-ops h4': 'pass',
+      '.principles li:nth-child(1) h3': 'focus', '.principles li:nth-child(2) h3': 'bars', '.principles li:nth-child(3) h3': 'lock',
+      '.proj-card:nth-child(1) .pc-name': 'flip', '.proj-card:nth-child(2) .pc-name': 'scan',
+      '.tl-item:nth-child(1) h4': 'request', '.tl-item:nth-child(2) h4': 'type', '.edu article:nth-child(1) h4': 'widen', '.edu article:nth-child(2) h4': 'part',
+      '.paper:nth-child(1) h3': 'weave', '.paper:nth-child(2) h3': 'focus',
+      '.big-sub': 'lines', '.tk-sub, .tk-desc': 'drift', '.pc-line': 'ink', '.tl-sum, .edu article > p': 'drift', '.paper-main > p:not(.paper-authors)': 'lines', '.paper-authors': 'ink', '.principles p': 'lines',
+    };
+    Object.entries(SAY).forEach(([q, style]) => $$(q).forEach((el) => say(el, style, on(el, el.matches('.big-title, .contact-title') ? 85 : 88), el.matches('p, .pc-line') ? 0.18 : 0.08)));
 
+    /* Section labels come out from behind the start of their line, and the line draws away from them */
+    $$('.sec-head').forEach((h) => gsap.timeline({ scrollTrigger: on(h) })
+      .from($('.sec-title', h), { clipPath: 'inset(0 0 0 100%)', x: 26, duration: 0.7, ease: 'power3.out', clearProps: 'clipPath,transform' })
+      .from($('.sec-line', h), { scaleX: 0, transformOrigin: 'left', duration: 1.2, ease: 'expo.inOut' }, 0.1));
+    /* Dates tick across; big years and degree tags open like the headings */
+    $$('.tl-top time, .edu-top time').forEach((t) => gsap.from(t, { clipPath: 'inset(0 100% 0 0)', duration: 0.8, ease: 'steps(9)', clearProps: 'clipPath', scrollTrigger: on(t) }));
+    $$('.edu-tag, .paper-year').forEach((t) => gsap.from(t, { fontStretch: '62%', opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'fontStretch,opacity', scrollTrigger: on(t) }));
+    /* Tags run in after one another */
+    $$('.tags, .chips').forEach((u) => gsap.from(u.children, { x: -18, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: on(u, 92) }));
+    $$('.pc-stats b, .research-stats dt').forEach((el) => ScrollTrigger.create({ ...on(el, 92), onEnter: () => countUp(el) }));
+    /* Footer: columns fill from the top */
+    $$('.foot-col').forEach((c, i) => gsap.from(c.children, { y: 18, opacity: 0, duration: 0.55, delay: i * 0.08, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.footer', start: 'top 72%', once: true } }));
 
     /* Company names wipe in like a signature */
     $$('.company').forEach((el) => gsap.fromTo(el, { clipPath: 'inset(-10% 100% -20% 0%)' }, { clipPath: 'inset(-10% -5% -20% 0%)', duration: 0.9, delay: 0.35, ease: 'power2.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
@@ -322,7 +416,7 @@
     const mm = gsap.matchMedia();
 
     /* Generic reveals */
-    gsap.utils.toArray('.sec-head, .big-sub, .toolkit-head, .col-k, .research-stats, .contact-info, .case-bar').forEach((el) => {
+    gsap.utils.toArray('.tk-search, .col-k, .contact-info, .case-bar').forEach((el) => {
       gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
 
@@ -350,8 +444,7 @@
     };
     $$('.principles li').forEach((li) => {
       gsap.timeline({ scrollTrigger: { trigger: li, start: 'top 88%', once: true } })
-        .fromTo(li, { '--rule': 0 }, { '--rule': 1, duration: 1.1, ease: 'power3.inOut' }, 0)
-        .from([$('h3', li), $('p', li)], { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, 0.05);
+        .fromTo(li, { '--rule': 0 }, { '--rule': 1, duration: 1.1, ease: 'power3.inOut' }, 0);
       const svg = $('.pr-ic', li);
       if (!window.DrawSVGPlugin) return;
       const tl = gsap.timeline({ paused: true });
@@ -380,6 +473,12 @@
       const { desk } = ctx.conditions;
       if (desk) root.classList.add('pin');
 
+      const HOW = { civicfix: ['part', 'doubt', 'focus', 'rise'], 'medical-claim-ai': ['widen', 'untangle', 'reason', 'scan'] };
+      const told = (p, when, only) => $$('.case-name, .panel-big, .case-line', p).forEach((el) => {
+        if (only && el !== only) return;
+        const c = el.closest('.case'), k = $$('.case-name, .panel-big', c).indexOf(el);
+        say(el, k < 0 ? 'lines' : HOW[c.id][k], when, 0.05);
+      });
       $$('.case').forEach((c) => {
         const pin = $('.case-pin', c), track = $('.track', c), panels = $$('.panel', c);
         const chapters = $$('.chapters li', c), now = $('.cc-now', c), prog = $('.case-progress span', c);
@@ -427,13 +526,13 @@
             const kids = $$('.panel-k, .fig, .panel-text, .build-list li, .panel-cap', p);
             // Panels already in view when the case arrives start on the way in, so they are never blank.
             const when = p.getBoundingClientRect().left < innerWidth * 0.85 ? { trigger: c, start: 'top 60%', once: true } : { trigger: p, containerAnimation: tween, start: 'left 85%', once: true };
-            $$('.case-name, .panel-big', p).forEach((el) => riseWords(el, when));
+            told(p, when.containerAnimation ? { ...when, start: 'left 72%' } : when);
             if (kids.length) gsap.from(kids, { y: 30, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out', scrollTrigger: when });
           });
           if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg.closest('.panel'), containerAnimation: tween, start: 'left 75%', once: true, onEnter: () => tl.play() }); }
           results.forEach((b) => ScrollTrigger.create({ trigger: b.closest('.panel'), containerAnimation: tween, start: 'left 70%', once: true, onEnter: () => countUp(b) }));
         } else {
-          $$('.case-name, .panel-big', c).forEach((el) => riseWords(el, { trigger: el, start: 'top 88%', once: true }));
+          $$('.case-name, .panel-big, .case-line', c).forEach((el) => told(el.parentElement, { trigger: el, start: 'top 88%', once: true }, el));
           panels.forEach((p) => gsap.from(p, { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 88%', once: true } }));
           if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg, start: 'top 80%', once: true, onEnter: () => tl.play() }); }
           results.forEach((b) => ScrollTrigger.create({ trigger: b, start: 'top 90%', once: true, onEnter: () => countUp(b) }));
@@ -722,8 +821,8 @@
   $$('.tl-more').forEach((btn) => btn.addEventListener('click', () => {
     const panel = btn.nextElementSibling, open = btn.getAttribute('aria-expanded') !== 'true';
     btn.setAttribute('aria-expanded', String(open));
-    btn.firstChild.textContent = open ? 'Hide ' : 'Details ';
-    if (!G) { panel.hidden = !open; return; }
+        if (!G || reduce) { panel.hidden = !open; return; }
+    if (open) gsap.fromTo($$('li', panel), { x: -16, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, delay: 0.1, stagger: 0.07, ease: 'power3.out', overwrite: true, clearProps: 'transform,opacity' });
     // Interruptible: a second click turns it round from wherever it is, instead of jumping.
     if (panel.hidden) { panel.hidden = false; gsap.set(panel, { height: 0, opacity: 0 }); }
     gsap.to(panel, { height: open ? 'auto' : 0, opacity: open ? 1 : 0, duration: open ? 0.5 : 0.35, ease: 'power3.out', overwrite: true, onComplete: () => {
@@ -915,7 +1014,7 @@
       .to(q('.env'), { opacity: 0, duration: 0.2 }, '-=0.2')
       .set(q('.sent-text'), { opacity: 1 }, '-=0.25')
       .add(settle, '<')
-      .add(() => riseWords(sentTitle, null, { stagger: 0.09 }), '<')
+      .add(() => say(sentTitle, 'stamp', null), '<')
       .from(q('.sent-note, .sent-again'), { y: 18, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out', clearProps: 'transform,opacity' }, '<0.25');
   };
   $('.sent-again', sentBox).addEventListener('click', () => {

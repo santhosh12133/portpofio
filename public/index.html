@@ -176,12 +176,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:wght@400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/portrait.webp?v=2" fetchpriority="high" />
   <link rel="preload" as="image" href="assets/portrait-code.webp?v=2" media="(prefers-reduced-motion: no-preference)" />
   <link rel="preload" as="image" href="assets/portrait-map.png?v=2" media="(prefers-reduced-motion: no-preference)" />
   <link rel="preload" as="image" href="assets/portrait-mesh.png?v=2" media="(prefers-reduced-motion: no-preference)" />
-  <link rel="stylesheet" href="style.css?v=1.0.23" />
+  <link rel="stylesheet" href="style.css?v=1.0.24" />
 </head>
 <body class="is-loading">
   <a class="skip" href="#about">Skip to content</a>
@@ -209,7 +209,7 @@
     <div class="nav-right">
       <button class="nav-find" type="button" data-palette aria-label="Search this site" title="Search (Ctrl K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.4 15.4 21 21" /></svg></button>
       <a href="#contact" class="nav-cta">Let’s talk</a>
-      <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+      <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span class="flap" aria-hidden="true"><b>Menu</b><b>Close</b></span><span class="bars" aria-hidden="true"><i></i><i></i></span></button>
     </div>
   </header>
 
@@ -288,7 +288,7 @@
   </dialog>
 
   <!-- ASK ASSISTANT -->
-  <button class="ask-btn" type="button" aria-controls="ask" aria-expanded="false"><span class="ask-spark" aria-hidden="true">✦</span><span>Ask about Santhosh</span></button>
+  <button class="ask-btn" type="button" aria-controls="ask" aria-expanded="false"><span class="ask-spark" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="ask-say" d="M5 5.5h14v10h-7.5L7.5 19v-3.5H5z" /><path class="ask-shut" d="M7 7l10 10M17 7L7 17" /></svg></span><span>Ask about Santhosh</span></button>
   <section class="ask" id="ask" role="dialog" aria-modal="false" aria-labelledby="ask-title" hidden>
     <header class="ask-head">
       <div>
@@ -551,7 +551,7 @@
         <div class="track">
           <section class="panel panel--intro">
             <span class="panel-k">Case study 02</span>
-            <h3 class="case-name">Medical Claim&nbsp;AI</h3>
+            <h3 class="case-name">Medical <br>Claim AI</h3>
             <p class="case-line">Turns medical bills into policy-aware reimbursement decisions, and sends anything uncertain to a human.</p>
             <dl class="case-meta">
               <div><dt>Platform</dt><dd>AI document pipeline, employee and admin web apps</dd></div>
@@ -650,7 +650,7 @@
                 <h4>Software Developer Intern</h4>
                 <p class="company">Truyon Technologies</p>
                 <p class="tl-sum">Backend services, secure REST APIs and relational data design.</p>
-                <button class="tl-more" type="button" aria-expanded="false">Details <i aria-hidden="true">+</i></button>
+                <button class="tl-more" type="button" aria-expanded="false" aria-label="Show details"><i class="knob" aria-hidden="true"></i><span class="flap" aria-hidden="true"><b>Show details</b><b>Hide details</b></span></button>
                 <div class="tl-detail" hidden>
                   <ul>
                     <li>Built highly available backend services for data throughput.</li>
@@ -668,7 +668,7 @@
                 <h4>Junior Web Developer Intern</h4>
                 <p class="company">Rats Technologies</p>
                 <p class="tl-sum">Python REST services and SQL performance work.</p>
-                <button class="tl-more" type="button" aria-expanded="false">Details <i aria-hidden="true">+</i></button>
+                <button class="tl-more" type="button" aria-expanded="false" aria-label="Show details"><i class="knob" aria-hidden="true"></i><span class="flap" aria-hidden="true"><b>Show details</b><b>Hide details</b></span></button>
                 <div class="tl-detail" hidden>
                   <ul>
                     <li>Developed Python REST services for data pipelines.</li>
@@ -902,8 +902,8 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js" integrity="sha384-xb96EMJeax+NLXMC88ZBa1xAeAW+kn+horHh/zFlbMLG2UPWhMJJSlv7fi57hS+Q" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js" integrity="sha384-hk4mr+NXgJSfCJFF+LKzt26e6ZekZmmXAesF9r58nbaoAqB/VAlvY4T8k2plkXf+" crossorigin="anonymous" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" integrity="sha384-RQrdVij4tV17GVCNldm7ZbzebBRU7iihAQXwoA4F85FcNnzI8ONL7CQz4U/GWj1D" crossorigin="anonymous" defer></script>
-  <script src="hairline.js?v=1.0.23" defer></script>
-  <script src="hero.js?v=1.0.23" defer></script>
-  <script src="script.js?v=1.0.23" defer></script>
+  <script src="hairline.js?v=1.0.24" defer></script>
+  <script src="hero.js?v=1.0.24" defer></script>
+  <script src="script.js?v=1.0.24" defer></script>
 </body>
 </html>
