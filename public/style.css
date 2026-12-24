@@ -571,6 +571,7 @@ body.settled .hero-copy .rise { transition: none; }
   .exp-grid { grid-template-columns: 1fr; }
   .tk-grid { grid-template-columns: 1fr 1fr; grid-template-areas: "ai ai" "lang back" "front db" "ops ops"; }
   .tk-ai h4 { margin-top: 4.6rem; }
+  .tk-ai::after { width: 220px; height: 220px; right: -90px; top: -90px; }
   .chapters { display: none; }
   .case-count { margin-left: auto; }
   .job { grid-template-columns: 9rem 1fr; }
