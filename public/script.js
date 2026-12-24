@@ -50,35 +50,97 @@
     if (el) { e.preventDefault(); scrollToTarget(el); }
   }));
 
-  /* ---------- Preloader ---------- */
-  const countEl = $('#count');
-  let finished = false;
+  /* ---------- Opening: loader, then the hero arrives ---------- */
+  const compact = matchMedia('(max-width: 960px)');
+  const heroRun = $('.hero-run'), person = $('.person'), sceneEl = $('.scene');
+  let scene = null, finished = false, intro = null;
+
+  // The name comes up letter by letter; screen readers still get it as one word
+  const nameEl = $('.name');
+  if (!reduce && nameEl) {
+    nameEl.setAttribute('aria-label', nameEl.textContent.trim().replace(/\s+/g, ' '));
+    $$('.line > span', nameEl).forEach((el, l) => { el.setAttribute('aria-hidden', 'true'); el.innerHTML = [...el.textContent].map((c, i) => `<span class="ch" style="--i:${i + l * 5}">${c}</span>`).join(''); });
+  }
+
+  let heading = false; // the visitor has already started scrolling
+  ['wheel', 'touchmove'].forEach((t) => addEventListener(t, () => { heading = true; }, { passive: true, once: true }));
+  const enter = () => {
+    if (body.classList.contains('entered')) return;
+    body.classList.add('entered');
+    body.classList.remove('is-loading');
+    lenis?.start(); if (G) ScrollTrigger.refresh();
+    // Opened on a section link: land on that section now that every height is final
+    const goal = !heading && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (goal) lenis ? lenis.scrollTo(goal, { immediate: true, force: true }) : goal.scrollIntoView({ behavior: 'instant' });
+    setTimeout(() => body.classList.add('settled'), 1700);
+  };
   const finish = () => {
     if (finished) return;
     finished = true;
-    countEl.textContent = 100;
-    body.classList.add('loaded');
-    setTimeout(() => { body.classList.remove('is-loading'); lenis?.start(); G && ScrollTrigger.refresh(); }, 700);
-    setTimeout(() => body.classList.add('settled'), 2200);
+    if (!scene || !G || scrollY > 80 || location.hash) { body.classList.add('loaded'); person?.classList.remove('is-code'); setTimeout(enter, reduce ? 0 : 350); return; }
+    // Head down, in code. It lifts, holds a beat, dries into the photo; only then does the rest of the page come in.
+    const { S, wake } = scene;
+    Object.assign(S, { pitch: 0.98, hole: 0, real: 0 }); person.classList.add('is-code'); wake(400);
+    const done = () => { S.hole = -1; S.pitch = 0; S.real = 1; person.classList.remove('is-code'); wake(); enter(); };
+    intro = gsap.timeline({ onUpdate: () => wake(), onComplete: done })
+      .add(() => body.classList.add('loaded'), 0.05)
+      .to(S, { pitch: -0.05, duration: 1.05, ease: 'power2.inOut' }, 0.62)
+      .to(S, { pitch: 0, duration: 0.45, ease: 'sine.inOut' }, 1.67)
+      .to(S, { real: 1, duration: 0.35, ease: 'none' }, 1.75)
+      .add(() => person.classList.remove('is-code'), 2.12)
+      .to(S, { hole: 1.25, duration: 0.95, ease: 'power2.in' }, 2.14)
+      .add(enter, 2.5);
+    // Nobody has to wait for it: any scroll, tap or key hurries it along
+    ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((t) => addEventListener(t, () => intro.timeScale(3.5), { passive: true, once: true }));
+    setTimeout(() => { if (!body.classList.contains('entered')) { intro.kill(); done(); } }, 6000); // safety net for throttled tabs
+  };
+
+  const keys = $$('.keys kbd'), dials = $$('.odo b');
+  const showCount = (n) => {
+    const s = String(n).padStart(3, '0');
+    dials.forEach((d, i) => {
+      const off = (i === 0 && n < 100) || (i === 1 && n < 10);
+      d.classList.toggle('off', off);
+      if (d.dataset.v === s[i]) { d.classList.remove('roll'); return; }
+      if (d.dataset.v !== undefined) d.classList.add('roll');
+      d.dataset.v = s[i]; d.firstElementChild.style.transform = `translateY(-${s[i]}em)`;
+    });
   };
   if (reduce) finish();
   else {
-    const t0 = performance.now(), dur = 900;
+    const at = new Set(), mark = (k) => () => at.add(k);
+    const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
+    const photo = $('.person img');
+    within(document.fonts?.ready, 3000).then(mark('type'));
+    within(photo?.decode?.(), 3000).then(mark('photo'));
+    const wantScene = G && window.heroScene && sceneEl;
+    const building = wantScene ? heroScene(sceneEl, person, { codeSrc: sceneEl.dataset.code, mapSrc: sceneEl.dataset.map, onStep: mark('code') }).then((s) => { scene = s; heroRun.classList.add('dive'); setupHero(); }) : null;
+    within(building, 4500).then(() => { at.add('code'); at.add('scene'); });
+    within(document.readyState === 'complete' ? null : new Promise((r) => addEventListener('load', r, { once: true })), 4000).then(mark('page'));
+    let quick = false; try { quick = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch { /* private mode */ }
+    const t0 = performance.now(), dur = quick ? 900 : 1900; // the full count on the first visit, a short one when coming back
+    let shown = 0, over = false;
     const tick = (t) => {
-      const p = Math.min(1, (t - t0) / dur);
-      countEl.textContent = Math.round(100 * (1 - Math.pow(1 - p, 3)));
-      p < 1 ? requestAnimationFrame(tick) : setTimeout(finish, 100);
+      if (over) return;
+      const pace = Math.min(1, (t - t0) / dur), goal = Math.min(at.size * 20 + (at.size < 5 ? 14 : 0), 100 * (1 - Math.pow(1 - pace, 1.7)));
+      shown += (goal - shown) * 0.22; if (goal >= 99.9 && shown > 98.6) shown = 100;
+      const n = Math.floor(shown); showCount(n); keys.forEach((k, i) => k.classList.toggle('on', n >= (i + 1) * 19));
+      if (n < 100) return requestAnimationFrame(tick);
+      over = true; setTimeout(() => showCount(100), 120);
+      setTimeout(() => keys.forEach((k) => k.classList.remove('on')), 330); // lights out...
+      setTimeout(finish, 560);                                             // ...and go
     };
     requestAnimationFrame(tick);
-    setTimeout(finish, 2500); // safety net if frames are throttled (background tab)
+    setTimeout(finish, 6500); // safety net if frames are throttled (background tab)
   }
 
   /* ---------- Nav + progress ---------- */
   const bar = $('.progress');
-  const compact = matchMedia('(max-width: 960px)');
   const onScroll = () => {
     const y = scrollY;
-    nav.classList.toggle('scrolled', y > 30);
+    const run = heroRun.offsetHeight, dive = run - innerHeight > 200 ? run - innerHeight : 0; // scroll length of the hero dive
+    nav.classList.toggle('scrolled', y > (dive ? run - 60 : 30));
+    nav.classList.toggle('inside', dive > 0 && y > dive * 0.52 && y <= run - 60);
     // Auto-hide only on desktop, never during a link jump, never while the menu is open.
     if (!navLock) nav.classList.toggle('hidden', !compact.matches && y > lastY && y > 600 && !body.classList.contains('menu-open'));
     lastY = y;
@@ -124,78 +186,49 @@
     loop();
   }
 
-  /* ---------- Portrait: a liquid trail uncovers the same photo made of this site's own code ---------- */
-  const face = $('.code-face');
-  const startFace = (img) => {
-    const gl = face.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-    if (!gl) return;
-    const N = 26, LIFE = 1150;
-    const frag = `precision highp float;
-      uniform sampler2D tex; uniform vec2 res; uniform float t; uniform vec3 p[${N}];
-      void main() {
-        vec2 q = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y), uv = q / res;
-        float s = res.x / 600.0;
-        q += 7.0 * s * vec2(sin(q.y / (26.0 * s) + t * 3.1), cos(q.x / (30.0 * s) + t * 2.7)); // wobbling edge
-        float f = 0.0;
-        for (int i = 0; i < ${N}; i++) { vec2 d = q - p[i].xy; f += p[i].z * p[i].z / (dot(d, d) + 1.0); }
-        vec4 c = texture2D(tex, uv);
-        float inside = smoothstep(0.96, 1.05, f), rim = smoothstep(0.86, 0.90, f) * (1.0 - inside);
-float m = c.a * max(inside, rim);
-        gl_FragColor = vec4(mix(vec3(0.76, 0.10, 0.10), c.rgb, inside) * m, m); // premultiplied
-      }`;
-    const prog = gl.createProgram();
-    [[gl.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }'], [gl.FRAGMENT_SHADER, frag]].forEach(([type, src]) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh); });
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return; // the plain photo stays
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    const U = (n) => gl.getUniformLocation(prog, n), uRes = U('res'), uT = U('t'), uP = U('p');
-
-    const drops = [], buf = new Float32Array(N * 3);
-    let raf = 0, last = null;
-    const fit = () => { const k = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(face.clientWidth * k), h = Math.round(face.clientHeight * k); if (face.width !== w || face.height !== h) { face.width = w; face.height = h; } };
-    const frame = (now) => {
-      while (drops.length && now - drops[0].at > LIFE) drops.shift();
-      gl.viewport(0, 0, face.width, face.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      if (!drops.length) { raf = 0; last = null; return; } // sleeps until the next movement
-      buf.fill(0);
-      drops.forEach((d, i) => { const g = Math.min(1, Math.max(0, (now - d.at) / LIFE)), grow = Math.min(1, g / 0.14); buf.set([d.x * face.width, d.y * face.height, d.r * face.width * grow * Math.pow(1 - g, 0.7)], i * 3); });
-      gl.uniform2f(uRes, face.width, face.height); gl.uniform1f(uT, now / 1000); gl.uniform3fv(uP, buf);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      raf = requestAnimationFrame(frame);
-    };
-    // x and y run 0 to 1 across the portrait
-    const drop = (x, y) => {
-      const gap = last ? Math.hypot(x - last.x, y - last.y) : 1;
-      if (gap < 0.028) return;
-      last = { x, y };
-      if (x < -0.1 || x > 1.1 || y < -0.1 || y > 1.1) return;
-      drops.push({ x, y, at: performance.now(), r: 0.062 + Math.min(gap, 0.12) * 0.22 }); // faster strokes splash wider
-      if (drops.length > N) drops.shift();
-      if (!raf) { fit(); raf = requestAnimationFrame(frame); }
-    };
-    const hero = $('.hero');
-    const at = (e) => { const r = face.getBoundingClientRect(); drop((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
+  /* ---------- Hero scene: liquid trail and the scroll dive (drawing lives in hero.js) ---------- */
+  function setupHero() {
+    const hero = $('.hero'), { S, wake, stroke } = scene;
     let touched = false;
-    hero.addEventListener('pointermove', (e) => { touched = true; at(e); }, { passive: true });
-    hero.addEventListener('pointerdown', at, { passive: true });
-    hero.addEventListener('touchmove', (e) => { touched = true; at(e.touches[0]); }, { passive: true }); // scrolling over the photo leaves a trail too
-    // One sweep across the face on arrival, so people know it is there
-    setTimeout(() => {
-      if (touched || scrollY > innerHeight * 0.4) return;
-      const t0 = performance.now();
-      const sweep = (now) => { const g = (now - t0) / 1500; if (g > 1 || touched) return; drop(0.22 + 0.56 * g, 0.27 + 0.11 * Math.sin(g * 7)); requestAnimationFrame(sweep); };
-      requestAnimationFrame(sweep);
-    }, 1300);
-  };
-  if (face && !reduce) {
-    const load = () => { const img = new Image(); img.onload = () => startFace(img); img.src = face.dataset.src; };
-    document.readyState === 'complete' ? load() : addEventListener('load', load);
+    const free = () => body.classList.contains('entered') && S.burst === 0 && S.zoom === 1;
+    const at = (e) => { if (!free()) return; touched = true; const r = sceneEl.getBoundingClientRect(); stroke(e.clientX - r.left, e.clientY - r.top); };
+    hero.addEventListener('pointermove', at, { passive: true });
+    hero.addEventListener('touchmove', (e) => at(e.touches[0]), { passive: true });
+    // One stroke across the face on arrival, so people know it is there
+    const hint = new MutationObserver(() => {
+      if (!body.classList.contains('settled')) return;
+      hint.disconnect();
+      if (touched || scrollY > 40) return;
+      const p = person.getBoundingClientRect(), c = sceneEl.getBoundingClientRect(), t0 = performance.now();
+      const go = (now) => { const g = (now - t0) / 1100; if (g > 1 || touched || !free()) return; stroke(p.left - c.left + p.width * (-0.05 + 1.0 * g), p.top - c.top + p.height * (0.40 - 0.30 * g + 0.07 * Math.sin(g * 6.3))); requestAnimationFrame(go); };
+      requestAnimationFrame(go);
+    });
+    hint.observe(body, { attributes: true, attributeFilter: ['class'] });
+
+    // The dive needs a full-height screen; phones held sideways just scroll on
+    gsap.matchMedia().add('(min-height: 540px)', () => {
+    // Scroll: the code spreads from the face, the name lifts away, and the page goes in between the characters
+    const facts = $$('.hero-in > div');
+    gsap.timeline({
+      scrollTrigger: { trigger: heroRun, start: 0, end: () => Math.max(1, heroRun.offsetHeight - innerHeight), scrub: true, invalidateOnRefresh: true,
+        onUpdate: (st) => person.classList.toggle('is-code', st.progress > 0.3) },
+      onUpdate: () => wake(),
+    })
+      // On phones the portrait stands on the black copy band; it steps down as the band clears
+      .to('.hero-art', { y: () => (compact.matches ? $('.hero-copy').offsetHeight : 0), duration: 0.2, ease: 'power1.inOut' }, 0.05)
+      .to(S, { burst: 1.3, duration: 0.3, ease: 'power1.in' }, 0.02)
+      .to('.name', { yPercent: -46, duration: 0.26, ease: 'power1.in' }, 0.04)
+      .to('.name', { opacity: 0, duration: 0.18, ease: 'none' }, 0.12)
+      .to('.hero-copy', { opacity: 0, y: 24, duration: 0.14, ease: 'none' }, 0.04)
+      .to('.orbit', { opacity: 0, scale: 0.8, duration: 0.18, ease: 'none' }, 0.12)
+      .to(S, { real: 0, duration: 0.1, ease: 'none' }, 0.34)
+      .to(S, { zoom: 34, duration: 0.38, ease: 'expo.in' }, 0.32)
+      .to(S, { dark: 1, duration: 0.22, ease: 'none' }, 0.46)
+      .to(S, { drift: 0.5, duration: 0.3, ease: 'none' }, 0.7)
+      .fromTo(facts, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.12, stagger: 0.045, ease: 'power2.out' }, 0.66)
+      .to({}, { duration: 0.08 }, 0.92);
+    return () => { person.classList.remove('is-code'); wake(); };
+    });
   }
 
   /* ---------- Statement words ---------- */
@@ -252,15 +285,7 @@ float m = c.a * max(inside, rim);
       onSplit: (self) => gsap.fromTo(self.words, { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 68%', scrub: 0.4 } }),
     }));
 
-    /* Hero scroll-out parallax (desktop) */
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 961px)', () => {
-      gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-        .to('.name', { yPercent: -14, ease: 'none' }, 0)
-        .to('.hero-copy', { y: -60, opacity: 0, ease: 'none' }, 0)
-        .to('.person', { yPercent: 8, scale: 1.04, transformOrigin: '50% 100%', ease: 'none' }, 0)
-        .to('.orbit', { yPercent: 20, rotate: 14, ease: 'none' }, 0);
-    });
 
     /* Generic reveals */
     gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .toolkit-head, .tk-tile, .proj-card, .col-k, .tl-item, .edu article, .research-stats, .paper, .cert, .contact-info, .case-bar').forEach((el) => {
@@ -435,7 +460,9 @@ float m = c.a * max(inside, rim);
     });
 
     // The pinned case studies add thousands of pixels; measure top to bottom so text below them animates when it is seen, not before.
-    ScrollTrigger.addEventListener('refreshInit', () => ScrollTrigger.sort());
+    // Measuring needs instant scroll jumps; the stylesheet's smooth scrolling made it measure mid-glide after a direct section link
+    ScrollTrigger.addEventListener('refreshInit', () => { root.style.scrollBehavior = 'auto'; ScrollTrigger.sort(); });
+    ScrollTrigger.addEventListener('refresh', () => { root.style.scrollBehavior = ''; });
     addEventListener('load', () => ScrollTrigger.refresh());
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
   } else {
