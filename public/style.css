@@ -845,3 +845,6 @@ body.settled .person, body.settled .hero-text .rise { transition: none; }
 .pr-ic .pr-tick, .pr-ic .pr-key { stroke-width: 3; }
 .pr-ic .pr-bar { stroke-width: 4; stroke-linecap: butt; }
 .pr-ic .pr-photo, .pr-ic .pr-scan { opacity: 0; }
+
+/* Text animation: room inside each word's mask for descenders and italic overhang (no layout change) */
+.tw-mask { padding: .14em .1em; margin: -.14em -.1em; }
