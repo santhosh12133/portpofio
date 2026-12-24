@@ -832,3 +832,8 @@ body.settled .person, body.settled .hero-text .rise { transition: none; }
 .foot-col .foot-icons a { display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 1px solid #3a3a3a; border-radius: 50%; color: var(--paper); transition: background .3s, border-color .3s, color .3s; }
 .foot-icons svg { width: 19px; height: 19px; fill: currentColor; }
 .foot-col .foot-icons a:hover, .foot-col .foot-icons a:focus-visible { background: var(--red); border-color: var(--red); color: #fff; transform: none; }
+
+/* Footer: Projects links (live dot + Android mark) */
+.foot-col .foot-live, .foot-col .foot-app { display: inline-flex; align-items: center; gap: .55rem; }
+.foot-live::after { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #1f9d55; animation: pulse 2s infinite; }
+.foot-app svg { flex: none; width: 17px; height: 17px; fill: #1f9d55; }
