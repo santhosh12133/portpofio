@@ -432,10 +432,14 @@ body.loaded .note-arrow path { stroke-dashoffset: 0; }
 .form { display: grid; gap: 1.3rem; align-content: start; }
 .form label { display: grid; gap: .4rem; }
 .form label span { font-family: var(--mono); font-size: .66rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-.form input, .form textarea { font: inherit; font-size: 1.05rem; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid #bdb7ad; padding: .55rem 0 .75rem; resize: vertical; transition: border-color .3s; border-radius: 0; }
+.form input, .form textarea { font: inherit; font-size: 1.05rem; color: var(--ink); border: 0; padding: .55rem 0 .8rem; resize: vertical; border-radius: 0;
+  /* two lines: the grey rule (drawn in by --line-in) and the red one that sweeps across on focus */
+  background: linear-gradient(var(--red), var(--red)) 0 100% / var(--sweep, 0%) 2px no-repeat, linear-gradient(var(--rule-c, #bdb7ad), var(--rule-c, #bdb7ad)) 0 100% / calc(var(--line-in, 1) * 100%) 1px no-repeat; transition: background-size .55s var(--ease); }
 .form input::placeholder, .form textarea::placeholder { color: #a5a097; }
-.form input:focus, .form textarea:focus { outline: none; border-bottom-color: var(--red); }
-.form .invalid { border-bottom-color: var(--red-glow); }
+.form input:focus, .form textarea:focus { outline: none; --sweep: 100%; }
+.form > label > span { transition: color .3s; }
+.form > label:focus-within > span { color: var(--red); }
+.form .invalid { --rule-c: var(--red-glow); }
 .form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form-row { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; margin-top: .4rem; }
 .form .btn-light { background: var(--ink); color: var(--paper); }
@@ -848,3 +852,12 @@ body.settled .person, body.settled .hero-text .rise { transition: none; }
 
 /* Text animation: room inside each word's mask for descenders and italic overhang (no layout change) */
 .tw-mask { padding: .14em .1em; margin: -.14em -.1em; }
+
+/* Contact form motion: the black pill slides between topics, and the send icon shows what is happening */
+.topics.slides { position: relative; }
+.topics.slides label { position: relative; z-index: 1; }
+.topics.slides input:checked + span { background: transparent; border-color: transparent; }
+.topic-pill { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 99px; background: var(--ink); pointer-events: none; }
+.btn .send-ic { position: relative; display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; overflow: clip; overflow-clip-margin: 2px; }
+.send-ic > * { grid-area: 1 / 1; font-style: normal; }
+.send-ic svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }

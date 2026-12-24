@@ -56,6 +56,8 @@ get the new files, and run `pm2 restart portfolio`.
   The page works without them.
 - **Security:** Content-Security-Policy, `frame-ancestors 'none'`, Permissions-Policy, strict referrer policy,
   HSTS (with HTTPS), no `X-Powered-By`, `npm audit` clean.
-- **Contact API** `POST /api/contact`: Zod validation, 10 KB body limit, 5 requests / 15 min per IP, honeypot.
+- **Contact form:** sent from the browser with Web3Forms (free plan, public access key in `script.js`). If that fails,
+  the visitor's email app opens instead.
+- **Contact API** `POST /api/contact` (Express server only, not used by the form): Zod validation, 10 KB body limit, 5 requests / 15 min per IP, honeypot.
 - **GitHub API** `GET /api/github`: live commit counts, cached 30 min server-side.
 - **SEO:** meta + Open Graph tags, JSON-LD (Person, credentials), `robots.txt`.

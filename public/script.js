@@ -188,7 +188,7 @@
     });
 
     /* Generic reveals */
-    gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .toolkit-head, .tk-tile, .proj-card, .col-k, .tl-item, .edu article, .research-stats, .paper, .cert, .contact-grid > *, .case-bar').forEach((el) => {
+    gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .toolkit-head, .tk-tile, .proj-card, .col-k, .tl-item, .edu article, .research-stats, .paper, .cert, .contact-info, .case-bar').forEach((el) => {
       gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
 
@@ -333,6 +333,18 @@
 
     /* Contact disc drift */
     gsap.to('.contact-disc', { yPercent: 22, rotate: 25, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+    /* Contact form: topics pop in, then each field's label rises as its line draws across */
+    const cf = $('#contact-form');
+    gsap.from($$('.topics legend, .topics label', cf), { y: 16, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: cf, start: 'top 88%', once: true } });
+    $$(':scope > label:not(.hp)', cf).forEach((l) => {
+      const field = $('input, textarea', l);
+      gsap.timeline({ scrollTrigger: { trigger: l, start: 'top 90%', once: true } })
+        .from($('span', l), { y: 14, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.1)
+        .fromTo(field, { '--line-in': 0 }, { '--line-in': 1, duration: 1, ease: 'power3.inOut' }, 0.1)
+        .from(field, { opacity: 0, duration: 0.5, clearProps: 'opacity' }, 0.45);
+    });
+    gsap.from('#contact-form .form-row', { y: 18, opacity: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '#contact-form .form-row', start: 'top 95%', once: true } });
 
     /* Magnetic buttons */
     if (fine) $$('.btn, .nav-cta, .to-top, .copy').forEach((el) => {
@@ -663,10 +675,53 @@
     setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1800);
   }));
 
-  /* ---------- Contact form → /api/contact, falls back to mailto ---------- */
+  /* ---------- Contact form → Web3Forms (emails Santhosh), falls back to mailto ---------- */
+  const FORM_KEY = 'c0980307-da9e-4da7-bff7-df23d08544ee'; // public by design: it only identifies this form
+  const TOPIC = { role: 'A role', project: 'A project', collaboration: 'Collaboration', other: 'Something else' };
   const form = $('#contact-form');
   const status = $('.form-status', form);
-  const setStatus = (msg, cls = '') => { status.textContent = msg; status.className = 'form-status ' + cls; };
+  const setStatus = (msg, cls = '') => { status.textContent = msg; status.className = 'form-status ' + cls; if (G && msg) gsap.fromTo(status, { x: -10, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'power3.out', overwrite: true }); };
+
+  /* The chosen topic is one black pill that slides to the next choice */
+  const topics = $('.topics', form);
+  if (G) {
+    const pill = Object.assign(document.createElement('i'), { className: 'topic-pill' });
+    pill.setAttribute('aria-hidden', 'true');
+    topics.append(pill); topics.classList.add('slides');
+    const slide = (duration) => {
+      const l = $('input:checked', topics)?.parentElement;
+      if (!l) return;
+      // browsers start absolute children below the legend, so measure where the pill's own zero really is
+      const box = topics.getBoundingClientRect(), me = pill.getBoundingClientRect();
+      const x0 = me.left - box.left - gsap.getProperty(pill, 'x'), y0 = me.top - box.top - gsap.getProperty(pill, 'y');
+      gsap.to(pill, { x: l.offsetLeft - x0, y: l.offsetTop - y0, width: l.offsetWidth, height: l.offsetHeight, duration, ease: 'power3.inOut', overwrite: true });
+    };
+    slide(0);
+    topics.addEventListener('change', () => slide(0.45));
+    form.addEventListener('reset', () => setTimeout(() => slide(0.45)));
+    new ResizeObserver(() => slide(0)).observe(topics); // also covers fonts loading and wrapping on phones
+    document.fonts?.ready.then(() => slide(0));
+  }
+
+  /* Send icon: the arrow flies through while sending, then a tick draws once the message has really gone */
+  const icArrow = $('.send-ic i', form), icTick = $('.send-ic svg', form), icPath = $('path', icTick);
+  let flight = null, backTimer;
+  const setSend = (state) => {
+    clearTimeout(backTimer); flight?.kill(); flight = null;
+    if (!G) { icArrow.style.opacity = state === 'sent' ? 0 : 1; icTick.style.opacity = state === 'sent' ? 1 : 0; }
+    else if (state === 'sending') {
+      gsap.set(icTick, { opacity: 0 });
+      flight = gsap.timeline({ repeat: -1 }).fromTo(icArrow, { xPercent: 0, opacity: 1 }, { xPercent: 150, duration: 0.35, ease: 'power2.in' }).fromTo(icArrow, { xPercent: -150 }, { xPercent: 0, duration: 0.45, ease: 'power2.out', immediateRender: false });
+    } else if (state === 'sent') {
+      gsap.to(icArrow, { xPercent: 150, opacity: 0, duration: 0.3, ease: 'power2.in' });
+      gsap.set(icTick, { opacity: 1 });
+      if (window.DrawSVGPlugin) gsap.fromTo(icPath, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.5, delay: 0.25, ease: 'power3.out' });
+    } else {
+      gsap.to(icTick, { opacity: 0, duration: 0.25 });
+      gsap.fromTo(icArrow, { xPercent: gsap.getProperty(icArrow, 'opacity') < 1 ? -150 : 0 }, { xPercent: 0, opacity: 1, duration: 0.45, ease: 'power3.out' });
+    }
+    if (state === 'sent') backTimer = setTimeout(() => setSend('idle'), 5000);
+  };
   const mailtoFallback = (d) => {
     const subject = `[${d.topic || 'other'}] Hello from ${d.name}`;
     const text = `${d.message}\n\n— ${d.name} (${d.email})`;
@@ -682,22 +737,34 @@
       message: d.message.length < 10 || d.message.length > 2000,
     };
     Object.entries(bad).forEach(([k, v]) => form.elements[k].classList.toggle('invalid', v));
-    if (Object.values(bad).some(Boolean)) { setStatus('Please check the highlighted fields.', 'err'); return; }
+    if (Object.values(bad).some(Boolean)) {
+      const wrong = Object.keys(bad).filter((k) => bad[k]).map((k) => form.elements[k]);
+      if (G) gsap.fromTo(wrong, { x: 0 }, { keyframes: { x: [0, -7, 6, -4, 2, 0] }, duration: 0.45, ease: 'none', clearProps: 'transform' });
+      wrong[0].focus({ preventScroll: true });
+      setStatus('Please check the highlighted fields.', 'err'); return;
+    }
 
     const btn = $('button[type="submit"]', form);
-    btn.disabled = true; setStatus('Sending…');
+    let done = false;
+    btn.disabled = true; setStatus('Sending…'); setSend('sending');
     try {
-      const res = await fetch('/api/contact', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(d), signal: AbortSignal.timeout?.(10000),
+      const sent = () => { form.reset(); updateCount(); setSend('sent'); done = true; setStatus('Thanks — your message is on its way.', 'ok'); };
+      if (d.company) { sent(); return; } // only bots fill the hidden field: say thanks, send nothing
+      const topic = TOPIC[d.topic] || TOPIC.other;
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: FORM_KEY, from_name: 'Portfolio contact form', subject: `${topic}: message from ${d.name.replace(/\s+/g, ' ')}`,
+          name: d.name, email: d.email, replyto: d.email, topic, message: d.message,
+        }),
+        signal: AbortSignal.timeout?.(15000),
       });
-      if (res.ok) { form.reset(); setStatus('Thanks — your message is on its way.', 'ok'); }
-      else if (res.status === 400) setStatus('Please check the highlighted fields.', 'err');
+      if (res.ok) sent();
       else if (res.status === 429) setStatus('Too many messages — please try again later.', 'err');
       else { setStatus('Opening your email app…'); mailtoFallback(d); }
     } catch {
       setStatus('Opening your email app…'); mailtoFallback(d);
-    } finally { btn.disabled = false; }
+    } finally { btn.disabled = false; if (!done) setSend('idle'); }
   });
 
   $('#year').textContent = new Date().getFullYear();
