@@ -291,16 +291,18 @@
 
   /* Text animation. Headings: words rise out of a mask one by one, then the split is undone. */
   let riseWords = () => {};
+  // Positions are always measured with moving parts in their final place; otherwise text inside them waits for a spot that is too far down
+  const atRest = (fn) => { root.classList.add('measuring'); const r = fn(); root.classList.remove('measuring'); return r; };
   if (G) {
     riseWords = (el, scrollTrigger, { stagger = 0.06, delay = 0 } = {}) => {
       if (!window.SplitText) return;
       SplitText.create(el, {
         type: 'words', mask: 'words', wordsClass: 'tw', aria: 'none', autoSplit: true,
-        onSplit: (self) => gsap.from(self.words, { yPercent: 135, duration: 0.95, stagger, delay, ease: 'power4.out', scrollTrigger, onComplete: () => self.revert() }),
+        onSplit: (self) => atRest(() => gsap.from(self.words, { yPercent: 135, duration: 0.95, stagger, delay, ease: 'power4.out', scrollTrigger, onComplete: () => self.revert() })),
       });
     };
     $$('.split').forEach((el) => riseWords(el, { trigger: el, start: 'top 85%', once: true }, { stagger: 0.08 }));
-    $$('.tk-title, .tk-tile h4, .pc-name, .tl-card h4, .edu h4, .paper-main h3, .cert-issuer').forEach((el) => riseWords(el, { trigger: el, start: 'top 88%', once: true }, { stagger: 0.035, delay: 0.12 }));
+    $$('.tk-title, .tk-tile h4, .pc-name, .tl-card h4, .edu h4, .paper-main h3').forEach((el) => riseWords(el, { trigger: el, start: 'top 88%', once: true }, { stagger: 0.035, delay: 0.12 }));
 
     /* Small mono labels decode into place */
     if (window.ScrambleTextPlugin) $$('.sec-title, .col-k, .tl-top time, .edu-top time, .foot-col h4').forEach((el) => {
@@ -419,7 +421,7 @@
           }));
 
           // Panels lag a little as they enter, then close up, so the row has weight
-          panels.slice(1).forEach((p) => { if (p.getBoundingClientRect().left > innerWidth * 0.85) gsap.fromTo(p, { x: 150 }, { x: 0, ease: 'power1.out', scrollTrigger: { trigger: p, containerAnimation: tween, start: 'left 112%', end: 'left 70%', scrub: true } }); });
+          panels.slice(1).forEach((p) => { if (p.getBoundingClientRect().left > innerWidth * 0.85) { p.classList.add('mv'); gsap.fromTo(p, { '--p': 0 }, { '--p': 1, ease: 'power1.out', scrollTrigger: { trigger: p, containerAnimation: tween, start: 'left 112%', end: 'left 70%', scrub: true } }); } });
           panels.forEach((p) => {
             const kids = $$('.panel-k, .panel-text, .build-list li, .panel-cap', p);
             // Panels already in view when the case arrives start on the way in, so they are never blank.
@@ -520,8 +522,8 @@
 
     // The pinned case studies add thousands of pixels; measure top to bottom so text below them animates when it is seen, not before.
     // Measuring needs instant scroll jumps; the stylesheet's smooth scrolling made it measure mid-glide after a direct section link
-    ScrollTrigger.addEventListener('refreshInit', () => { root.style.scrollBehavior = 'auto'; ScrollTrigger.sort(); });
-    ScrollTrigger.addEventListener('refresh', () => { root.style.scrollBehavior = ''; });
+    ScrollTrigger.addEventListener('refreshInit', () => { root.style.scrollBehavior = 'auto'; root.classList.add('measuring'); ScrollTrigger.sort(); });
+    ScrollTrigger.addEventListener('refresh', () => { root.style.scrollBehavior = ''; root.classList.remove('measuring'); });
     addEventListener('load', () => ScrollTrigger.refresh());
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
   } else {

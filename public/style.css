@@ -597,6 +597,8 @@ body.settled .hero-copy .rise { transition: none; }
 .tl-item.mv .tl-dot { scale: calc(.2 + min(1, var(--p, 1) * 2.4) * .8); }
 .edu article.mv { clip-path: inset(-12% -4% -14% calc(var(--q) * 112% - 12%)); translate: calc(var(--q) * 36px) 0; }
 .cert.mv { translate: calc(var(--q) * var(--dx, 0px)) calc(var(--q) * var(--dy, 0px)); rotate: calc(var(--q) * var(--dr, 0deg)); }
+.panel.mv { translate: calc(var(--q) * 150px) 0; }
+.measuring .mv, .measuring .mv * { translate: none !important; rotate: none !important; }
 .certs.pile .cert { position: sticky; top: calc(84px + var(--i, 0) * 16px); }
 .papers.hold .paper { position: sticky; top: 72px; }
 .footer { overflow: hidden; }
