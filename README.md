@@ -52,7 +52,7 @@ get the new files, and run `pm2 restart portfolio`.
 
 ## What's inside
 
-- **Frontend:** GSAP 3.13 (ScrollTrigger, SplitText, DrawSVG, ScrambleText) and Lenis from jsDelivr, pinned with Subresource Integrity.
+- **Frontend:** GSAP 3.13 (ScrollTrigger, SplitText, DrawSVG) and Lenis from jsDelivr, pinned with Subresource Integrity.
   The page works without them.
 - **Security:** Content-Security-Policy, `frame-ancestors 'none'`, Permissions-Policy, strict referrer policy,
   HSTS (with HTTPS), no `X-Powered-By`, `npm audit` clean.

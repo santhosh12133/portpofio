@@ -1,5 +1,5 @@
 /* Santhosh Kumar N — portfolio interactions
-   Stack: GSAP 3.13 (ScrollTrigger, SplitText, DrawSVG, ScrambleText) + Lenis smooth scroll.
+   Stack: GSAP 3.13 (ScrollTrigger, SplitText, DrawSVG) + Lenis smooth scroll.
    Progressive enhancement: the page is fully usable without any of them. */
 (() => {
   'use strict';
@@ -14,7 +14,7 @@
   const reduce = shot || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
   const G = !reduce && window.gsap && window.ScrollTrigger;
-  if (G) gsap.registerPlugin(...[ScrollTrigger, window.SplitText, window.DrawSVGPlugin, window.ScrambleTextPlugin].filter(Boolean));
+  if (G) gsap.registerPlugin(...[ScrollTrigger, window.SplitText, window.DrawSVGPlugin].filter(Boolean));
 
   /* ---------- Smooth scroll ---------- */
   const nav = $('#nav');
@@ -162,21 +162,7 @@
       });
     };
     $$('.split').forEach((el) => riseWords(el, { trigger: el, start: 'top 85%', once: true }, { stagger: 0.08 }));
-    $$('.tk-title, .tk-tile h4, .pc-name, .tl-card h4, .edu h4, .paper-main h3, .cert-issuer').forEach((el) => riseWords(el, { trigger: el, start: 'top 88%', once: true }, { stagger: 0.035, delay: 0.12 }));
-
-    /* Small mono labels decode into place */
-    if (window.ScrambleTextPlugin) $$('.sec-title, .col-k, .tl-top time, .edu-top time, .foot-col h4').forEach((el) => {
-      gsap.to(el, { scrambleText: { text: el.textContent, chars: 'ABCDEFGHKLMNPRSTUVXYZ0123456789', speed: 0.6 }, duration: 0.9, ease: 'none', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
-    });
-
-    /* Company names wipe in like a signature */
-    $$('.company').forEach((el) => gsap.fromTo(el, { clipPath: 'inset(-10% 100% -20% 0%)' }, { clipPath: 'inset(-10% -5% -20% 0%)', duration: 0.9, delay: 0.35, ease: 'power2.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
-
-    /* Contact intro lights up with the scroll, echoing the About statement */
-    if (window.SplitText) $$('.contact-lead').forEach((el) => SplitText.create(el, {
-      type: 'words', aria: 'none', autoSplit: true,
-      onSplit: (self) => gsap.fromTo(self.words, { opacity: 0.18 }, { opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 68%', scrub: 0.4 } }),
-    }));
+    $$('.tk-title, .tk-area h4, .pc-name, .tl-card h4, .edu h4, .paper-main h3, .cert-issuer').forEach((el) => riseWords(el, { trigger: el, start: 'top 88%', once: true }, { stagger: 0.035, delay: 0.12 }));
 
     /* Hero scroll-out parallax (desktop) */
     const mm = gsap.matchMedia();
@@ -184,13 +170,7 @@
       gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
         .to('.hero-text', { yPercent: -16, opacity: 0.15, ease: 'none' }, 0)
         .to('.person', { yPercent: 8, scale: 1.04, transformOrigin: '50% 100%', ease: 'none' }, 0)
-        .to('.orbit', { yPercent: 20, rotate: 14, ease: 'none' }, 0)
-        .to('.note', { yPercent: -60, opacity: 0, ease: 'none' }, 0);
-    });
-
-    /* Generic reveals */
-    gsap.utils.toArray('.sec-head, .big-sub, .stats > div, .toolkit-head, .tk-tile, .proj-card, .col-k, .tl-item, .edu article, .research-stats, .paper, .cert, .contact-info, .case-bar').forEach((el) => {
-      gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+        .to('.orbit', { yPercent: 20, rotate: 14, ease: 'none' }, 0);
     });
 
     /* Marquee: steady glide that speeds up and skews with scroll velocity, reverses when scrolling up */
@@ -212,7 +192,7 @@
       });
     }
 
-    /* Principles: the row settles in once; its icon replays each time it comes into view, and on hover */
+    /* Principles: the rule draws in once; each icon replays each time it comes into view, and on hover */
     const PR = {
       // a photo is scanned, then approved
       verify: (tl, q) => tl.from(q('.pr-frame'), { drawSVG: '0%', duration: 0.6, ease: 'power2.inOut' })
@@ -236,8 +216,7 @@
     };
     $$('.principles li').forEach((li) => {
       gsap.timeline({ scrollTrigger: { trigger: li, start: 'top 88%', once: true } })
-        .fromTo(li, { '--rule': 0 }, { '--rule': 1, duration: 1.1, ease: 'power3.inOut' }, 0)
-        .from([$('span', li), $('h3', li), $('p', li)], { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, 0.05);
+        .fromTo(li, { '--rule': 0 }, { '--rule': 1, duration: 1.1, ease: 'power3.inOut' }, 0);
       const svg = $('.pr-ic', li);
       if (!window.DrawSVGPlugin) return;
       const tl = gsap.timeline({ paused: true });
@@ -245,12 +224,6 @@
       const play = () => { if (!tl.isActive()) tl.restart(); };
       ScrollTrigger.create({ trigger: li, start: 'top 78%', end: 'bottom 12%', onEnter: play, onEnterBack: play });
       if (fine) li.addEventListener('mouseenter', play);
-    });
-
-    /* Toolkit chips pop in per tile */
-    $$('.tk-tile').forEach((tile) => {
-      gsap.fromTo($$('.tk-list li', tile), { y: 16, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, stagger: 0.04, ease: 'back.out(1.8)',
-        clearProps: 'transform,opacity,translate,scale,rotate', scrollTrigger: { trigger: tile, start: 'top 80%', once: true } });
     });
 
     /* About statement lights up word by word */
@@ -308,17 +281,14 @@
           }));
 
           panels.forEach((p) => {
-            const kids = $$('.panel-k, .panel-text, .build-list li, .panel-cap', p);
             // Panels already in view when the case arrives start on the way in, so they are never blank.
             const when = p.getBoundingClientRect().left < innerWidth * 0.85 ? { trigger: c, start: 'top 60%', once: true } : { trigger: p, containerAnimation: tween, start: 'left 85%', once: true };
             $$('.case-name, .panel-big', p).forEach((el) => riseWords(el, when));
-            if (kids.length) gsap.from(kids, { y: 30, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out', scrollTrigger: when });
           });
           if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg.closest('.panel'), containerAnimation: tween, start: 'left 75%', once: true, onEnter: () => tl.play() }); }
           results.forEach((b) => ScrollTrigger.create({ trigger: b.closest('.panel'), containerAnimation: tween, start: 'left 70%', once: true, onEnter: () => countUp(b) }));
         } else {
           $$('.case-name, .panel-big', c).forEach((el) => riseWords(el, { trigger: el, start: 'top 88%', once: true }));
-          panels.forEach((p) => gsap.from(p, { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 88%', once: true } }));
           if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg, start: 'top 80%', once: true, onEnter: () => tl.play() }); }
           results.forEach((b) => ScrollTrigger.create({ trigger: b, start: 'top 90%', once: true, onEnter: () => countUp(b) }));
         }
@@ -326,26 +296,21 @@
       return () => root.classList.remove('pin');
     });
 
-    /* Experience rail draws with scroll; education bars fill on enter */
+    /* Experience rail draws with scroll */
     $$('[data-rail]').forEach((tl) => {
       gsap.fromTo(tl, { '--rail': 0 }, { '--rail': 1, ease: 'none', scrollTrigger: { trigger: tl, start: 'top 75%', end: 'bottom 60%', scrub: 0.6 } });
     });
-    $$('.edu-bar').forEach((b) => gsap.fromTo(b, { '--fill': 0 }, { '--fill': 1, duration: 1.4, ease: 'power3.inOut', scrollTrigger: { trigger: b, start: 'top 90%', once: true } }));
 
     /* Contact disc drift */
     gsap.to('.contact-disc', { yPercent: 22, rotate: 25, ease: 'none', scrollTrigger: { trigger: '.contact', start: 'top bottom', end: 'bottom top', scrub: true } });
 
-    /* Contact form: topics pop in, then each field's label rises as its line draws across */
+    /* Contact form: each field's line draws across */
     const cf = $('#contact-form');
-    gsap.from($$('.topics legend, .topics label', cf), { y: 16, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: cf, start: 'top 88%', once: true } });
     $$(':scope > label:not(.hp)', cf).forEach((l) => {
       const field = $('input, textarea', l);
       gsap.timeline({ scrollTrigger: { trigger: l, start: 'top 90%', once: true } })
-        .from($('span', l), { y: 14, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.1)
-        .fromTo(field, { '--line-in': 0 }, { '--line-in': 1, duration: 1, ease: 'power3.inOut' }, 0.1)
-        .from(field, { opacity: 0, duration: 0.5, clearProps: 'opacity' }, 0.45);
+        .fromTo(field, { '--line-in': 0 }, { '--line-in': 1, duration: 1, ease: 'power3.inOut' }, 0.1);
     });
-    gsap.from('#contact-form .form-row', { y: 18, opacity: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '#contact-form .form-row', start: 'top 95%', once: true } });
 
     /* Magnetic buttons */
     if (fine) $$('.btn, .nav-cta, .to-top, .copy').forEach((el) => {
@@ -367,12 +332,6 @@
   } else {
     /* No-GSAP / reduced-motion fallback: everything visible, simple reveals */
     words.forEach((w) => w.classList.add('on'));
-    if (!reduce) {
-      const els = $$('.sec-head, .big-title, .panel, .job, .edu article, .paper, .cert, .contact-grid > *');
-      els.forEach((el) => el.classList.add('reveal'));
-      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.1 });
-      els.forEach((el) => io.observe(el));
-    }
   }
 
   /* ---------- Live GitHub stats (via /api/github) ---------- */
@@ -392,7 +351,7 @@
         const v = $('.gh-v', row);
         v.replaceChildren();
         const add = (bold, rest) => { const b = document.createElement('b'); b.textContent = bold; v.append(b, document.createTextNode(rest)); };
-        if (repo.commits) add(String(repo.commits), ' commits · ');
+        if (repo.commits) add(String(repo.commits), ' commits, ');
         v.append(document.createTextNode(`last push ${ago(repo.pushedAt)}`));
         row.hidden = false;
         if (G) gsap.from(row, { opacity: 0, y: 8, duration: 0.6, ease: 'power3.out' });
@@ -405,7 +364,7 @@
     { src: 'About', go: '#about', tags: 'who is santhosh about introduce summary profile engineer background yourself',
       a: 'Santhosh Kumar N is a <b>software engineer</b> who builds robust backend systems, clean APIs and AI-powered applications. He cares about maintainable code, trustworthy data, and products people enjoy using.' },
     { src: 'Contact', go: '#contact', tags: 'available hire hiring open job role opportunity opportunities recruit work join',
-      a: 'Yes — Santhosh is <b>open to software engineering roles</b>, technical conversations and projects with real impact. The fastest way to reach him is email: <b>santhoshkumarn.ai21@gmail.com</b>.' },
+      a: 'Yes — Santhosh is <b>open to software engineering roles</b>, technical conversations and projects. The fastest way to reach him is email: <b>santhoshkumarn.ai21@gmail.com</b>.' },
     { src: 'Contact', go: '#contact', tags: 'contact email mail reach phone whatsapp linkedin message call number',
       a: 'Email <b>santhoshkumarn.ai21@gmail.com</b>, WhatsApp <b>+91 84959 00723</b>, or connect on LinkedIn and GitHub (links in the Contact section). You can also send a message through the form.' },
     { src: 'Education', go: '#experience', tags: 'education degree college university study studied mca masters nmit qualification graduate',
@@ -416,23 +375,23 @@
       a: 'In 2024 he was a <b>Junior Web Developer Intern at Rats Technologies</b> (May–Jun), building Python REST services for data pipelines and optimising SQL queries.' },
     { src: 'Experience', go: '#experience', tags: 'how many internships experience total years count',
       a: 'He has completed <b>two industry internships</b>: Truyon Technologies (2026) and Rats Technologies (2024).' },
-    { src: 'Projects · CivicFix', go: '#civicfix', tags: 'civicfix civic issue report pothole city municipal android app project platform',
+    { src: 'CivicFix', go: '#civicfix', tags: 'civicfix civic issue report pothole city municipal android app project platform',
       a: '<b>CivicFix</b> lets citizens report potholes, broken streetlights or drainage issues with one photo. Staff triage reports in a web portal, and each report has a public timeline. It has an Android app, a staff portal and a Node.js API on PostgreSQL, deployed on Oracle Cloud.' },
-    { src: 'Projects · CivicFix', go: '#civicfix', tags: 'civicfix evidence verification fake photo gps exif duplicate check validate trust',
+    { src: 'CivicFix', go: '#civicfix', tags: 'civicfix evidence verification fake photo gps exif duplicate check validate trust',
       a: 'Every CivicFix photo is checked <b>on the server</b>: captured within <b>24 hours</b>, GPS within <b>200 m</b> of the reporter, camera metadata present, and perceptual-hash duplicate detection — so fake, stale and duplicate photos never reach staff.' },
-    { src: 'Projects · CivicFix', go: '#civicfix', tags: 'security auth authentication tokens jwt refresh session login lockout secure',
+    { src: 'CivicFix', go: '#civicfix', tags: 'security auth authentication tokens jwt refresh session login lockout secure',
       a: 'CivicFix uses <b>15-minute access tokens</b>, rotating refresh tokens with reuse detection, “sign out everywhere” and account lockout. Sign-in works with email, phone OTP or Google.' },
-    { src: 'Projects · CivicFix', go: '#civicfix', tags: 'testing tests ci cd playwright maestro e2e quality pipeline github actions deploy oracle cloud',
+    { src: 'CivicFix', go: '#civicfix', tags: 'testing tests ci cd playwright maestro e2e quality pipeline github actions deploy oracle cloud',
       a: 'CivicFix runs <b>end-to-end tests on every pull request</b> — API integration tests, Playwright for the web portal and Maestro on an Android emulator — via GitHub Actions. It is deployed on <b>Oracle Cloud</b>.' },
-    { src: 'Projects · Medical Claim AI', go: '#medical-claim-ai', tags: 'medical claim ai reimbursement insurance bill invoice project health',
+    { src: 'Medical Claim AI', go: '#medical-claim-ai', tags: 'medical claim ai reimbursement insurance bill invoice project health',
       a: '<b>Medical Claim AI</b> turns medical bills into policy-aware reimbursement decisions. It combines OCR, NLP, hybrid RAG over policy documents and a deterministic adjudicator — and sends anything uncertain to a human reviewer.' },
-    { src: 'Projects · Medical Claim AI', go: '#medical-claim-ai', tags: 'rag retrieval hybrid embeddings vector bm25 minilm policy search llm generative',
+    { src: 'Medical Claim AI', go: '#medical-claim-ai', tags: 'rag retrieval hybrid embeddings vector bm25 minilm policy search llm generative',
       a: 'He built <b>hybrid RAG</b> over policy PDFs: dense MiniLM embeddings plus BM25, reciprocal-rank fusion, reranking and date filters. An optional PII-redacted LLM cross-check must cite its evidence.' },
-    { src: 'Projects · Medical Claim AI', go: '#medical-claim-ai', tags: 'results accuracy metrics numbers performance benchmark impact throughput',
+    { src: 'Medical Claim AI', go: '#medical-claim-ai', tags: 'results accuracy metrics numbers performance benchmark impact throughput',
       a: 'Measured with re-runnable scripts on synthetic data: <b>97.5% field accuracy</b> (from 90.3%), <b>32/32 correct policy decisions</b> (original pipeline 1/32), <b>0 wrong</b> among 19 auto-finalised claims, and up to <b>132 claims per minute</b>.' },
-    { src: 'Projects · Medical Claim AI', go: '#medical-claim-ai', tags: 'ocr nlp tesseract document extraction safety gate human review human-in-the-loop',
+    { src: 'Medical Claim AI', go: '#medical-claim-ai', tags: 'ocr nlp tesseract document extraction safety gate human review human-in-the-loop',
       a: 'Extraction uses <b>multi-pass Tesseract OCR</b> (deskew, despeckle) with rule-based NLP and per-field voting. A <b>safety gate</b> routes low-confidence or high-value claims to an admin review queue with cited evidence.' },
-    { src: 'Projects · Live demos', go: '#work', tags: 'live demo deployed url link try website online hosted running production apk download android install login credentials password account demo access sign in',
+    { src: 'Live demos', go: '#work', tags: 'live demo deployed url link try website online hosted running production apk download android install login credentials password account demo access sign in',
       a: 'Both projects are live. <b>CivicFix</b>: click <b>“Try live demo”</b> in its case study for the staff-portal login and the Android APK. <b>Medical Claim AI</b>: click <b>“Try live demo”</b> in its case study for the employee app and reviewer portal, with ready-to-copy demo logins (employee@demo.local and admin@demo.local).' },
     { src: 'Projects', go: '#work', tags: 'projects built portfolio work featured best',
       a: 'Two featured projects: <b>CivicFix</b> — verified civic-issue reporting (Android, web, API) — and <b>Medical Claim AI</b> — a policy-grounded claims pipeline with OCR, hybrid RAG and human review.' },
@@ -443,7 +402,7 @@
     { src: 'Research', go: '#research', tags: 'digital twin mixed reality ambulance emergency corridor falcon navigation',
       a: '<b>DT-MR-FALCON</b> (IEEE ICECCC 2026, co-authored with P. Sathish) uses a digital twin of the road network with mixed reality to plan and clear emergency corridors so ambulances reach patients faster. DOI: 10.1109/ICECCC70334.2026.11633037.' },
     { src: 'Certifications', go: '#certifications', tags: 'certification certifications certified certificate oracle sap qualcomm agentic verify credential credly badge valid cisco networking network',
-      a: 'Four certifications: <b>Oracle Certified Foundations Associate — Agentic AI</b> (issued Jul 2026, valid until Jul 2028), <b>SAP Certified — Generative AI Developer</b>, <b>Qualcomm — Artificial Intelligence</b>, and <b>Cisco — Networking Basics</b>. The Oracle, SAP and Cisco credentials can be verified with the links on their cards.' },
+      a: 'Four certifications: <b>Oracle Certified Foundations Associate — Agentic AI</b> (issued Jul 2026, valid until Jul 2028), <b>SAP Certified — Generative AI Developer</b>, <b>Qualcomm — Artificial Intelligence</b>, and <b>Cisco — Networking Basics</b>. The Oracle, SAP and Cisco credentials can be verified with the links beside them.' },
     { src: 'Toolkit', go: '.toolkit', tags: 'ai ml machine learning skills llm genai nlp vision models artificial intelligence',
       a: 'AI & ML: <b>Generative AI, Agentic AI, RAG, LLMs, embeddings, vector search, NLP, OCR, computer vision, YOLOv8</b> and Scikit-learn.' },
     { src: 'Toolkit', go: '.toolkit', tags: 'skills tech stack languages backend tools technologies java python node express fastapi',
@@ -477,7 +436,7 @@
     if (src) {
       const f = document.createElement('div'); f.className = 'msg-src';
       const lbl = document.createElement('span'); lbl.textContent = 'Source: ' + src.src;
-      const jump = document.createElement('button'); jump.type = 'button'; jump.textContent = 'Jump there →';
+      const jump = document.createElement('button'); jump.type = 'button'; jump.textContent = 'Go to section';
       jump.addEventListener('click', () => { closeAsk(); const t = $(src.go); if (t) scrollToTarget(t); });
       f.append(lbl, jump); el.append(f);
     }
@@ -538,10 +497,10 @@
   });
   window.__openDemo = openDemo;
 
-  /* ---------- Toolkit: live search + cursor glow ---------- */
+  /* ---------- Toolkit: live search ---------- */
   const tk = $('.toolkit'), tkQ = $('#tk-q'), tkHits = $('.tk-hits');
   if (tk && tkQ) {
-    const chips = $$('.tk-list li', tk), tiles = $$('.tk-tile', tk);
+    const chips = $$('.tk-list li', tk), rows = $$('.tk-row', tk);
     tkQ.addEventListener('input', () => {
       const q = tkQ.value.trim().toLowerCase();
       tk.classList.toggle('searching', !!q);
@@ -549,14 +508,10 @@
       // match whole-word prefixes, so "ai" finds "Generative AI" but not "Tailwind"
       const hit = (t) => { t = t.toLowerCase(); return t.startsWith(q) || t.split(/[\s/&.-]+/).some((w) => w && w.startsWith(q)); };
       chips.forEach((li) => { const m = !!q && hit(li.textContent); li.classList.toggle('match', m); if (m) n++; });
-      tiles.forEach((t) => t.classList.toggle('has-match', !!$('.match', t)));
+      rows.forEach((r) => r.classList.toggle('has-match', !!$('.match', r)));
       tkHits.textContent = q ? (n ? `${n} match${n > 1 ? 'es' : ''}` : 'No match') : '';
     });
     tkQ.addEventListener('keydown', (e) => { if (e.key === 'Escape') { tkQ.value = ''; tkQ.dispatchEvent(new Event('input')); } });
-    if (fine) tiles.forEach((t) => t.addEventListener('pointermove', (e) => {
-      const r = t.getBoundingClientRect();
-      t.style.setProperty('--gx', e.clientX - r.left + 'px'); t.style.setProperty('--gy', e.clientY - r.top + 'px');
-    }));
   }
 
   /* ---------- Experience details (accordion) ---------- */
@@ -582,18 +537,6 @@
     b.classList.add('done');
     setTimeout(() => { b.textContent = label; b.classList.remove('done'); }, 1800);
   }));
-
-  /* ---------- Certifications: 3D tilt + cursor spotlight ---------- */
-  if (fine && !reduce && G) $$('[data-tilt]').forEach((card) => {
-    const rx = gsap.quickTo(card, 'rotationX', { duration: 0.6, ease: 'power3' });
-    const ry = gsap.quickTo(card, 'rotationY', { duration: 0.6, ease: 'power3' });
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      card.style.setProperty('--gx', px * 100 + '%'); card.style.setProperty('--gy', py * 100 + '%');
-      ry((px - 0.5) * 12); rx((0.5 - py) * 10);
-    });
-    card.addEventListener('pointerleave', () => { rx(0); ry(0); });
-  });
 
   /* ---------- Contact: message counter + vCard download ---------- */
   const msg = $('textarea[name="message"]'), counter = $('.counter');
