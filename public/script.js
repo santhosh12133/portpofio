@@ -62,12 +62,42 @@
   const DIVE = 1.56; // length of the scroll timeline; the first 0.6 of it is the way in through the eye
   let scene = null, finished = false, intro = null;
 
-  // The name comes up letter by letter; screen readers still get it as one word
-  const nameEl = $('.name');
+  /* The name. "Santhosh" drops in as columns the height of the screen, behind the portrait, and shrinks to size from left to right; "Kumar" follows.
+     The columns are drawn on a canvas from the letters' own outlines: text stretched this far turns soft on some phones. At rest it is plain text again. */
+  const nameEl = $('.name'), OUTLINES = {'S':'M416 -12Q339 -12 272 -1Q205 9 154 35Q103 60 74 105Q45 150 45 217Q45 219 46 223Q46 227 46 231H253Q251 227 251 224Q251 220 251 215Q251 185 269 167Q287 150 321 144Q355 138 398 138Q418 138 437 138Q456 139 474 143Q492 147 505 152Q519 158 527 168Q535 178 535 191Q535 212 515 224Q495 236 461 244Q427 251 385 258Q343 265 297 274Q252 283 209 297Q167 312 133 336Q99 360 79 397Q58 433 58 485Q58 543 85 583Q112 624 159 650Q206 676 268 688Q330 701 399 701Q469 701 529 688Q590 675 635 650Q681 625 706 586Q732 546 732 491V478H529V485Q529 504 515 521Q502 538 475 547Q448 557 407 557Q363 557 334 551Q305 545 291 533Q277 521 277 506Q277 487 297 475Q317 463 351 455Q385 448 427 442Q470 435 515 426Q561 417 603 403Q645 390 679 366Q714 343 733 308Q753 274 753 224Q753 139 710 88Q666 36 589 12Q513 -12 416 -12Z','a':'M241 -12Q199 -12 161 -5Q123 3 94 20Q65 37 49 67Q33 96 33 142Q33 202 62 238Q92 275 145 294Q199 312 275 318Q351 324 444 324V347Q444 372 433 387Q421 403 398 411Q376 418 343 418Q319 418 296 414Q272 410 257 399Q242 389 242 371V365H50Q49 369 49 372Q49 376 49 380Q49 428 84 464Q118 500 185 520Q252 541 349 541Q436 541 501 523Q566 506 602 468Q638 431 638 367V158Q638 141 646 130Q654 119 670 119H714V8Q701 2 672 -5Q643 -11 607 -11Q563 -11 533 -2Q503 6 486 22Q469 38 462 59H455Q431 37 399 22Q367 6 329 -3Q290 -12 241 -12ZM307 109Q327 109 351 114Q374 120 396 130Q417 140 431 156Q444 173 444 194V229Q370 229 321 221Q272 213 248 197Q224 181 224 158Q224 138 236 127Q248 116 267 113Q285 109 307 109Z','n':'M62 0V529H220L233 446H241Q265 478 297 499Q329 521 366 531Q403 541 442 541Q511 541 557 517Q603 493 627 447Q650 400 650 331V0H458V306Q458 327 451 345Q445 362 434 373Q423 385 406 391Q389 398 366 398Q335 398 309 384Q284 370 270 346Q255 322 255 291V0Z','t':'M307 -12Q245 -12 202 3Q159 17 136 51Q113 85 113 142V398H25V529H121L160 685H306V529H434V398H306V190Q306 155 320 137Q334 119 375 119H434V7Q420 2 396 -3Q372 -7 348 -10Q324 -12 307 -12Z','h':'M62 0V726H255V468H262Q285 492 314 508Q343 524 376 532Q409 541 442 541Q511 541 557 517Q603 493 627 447Q650 400 650 331V0H458V306Q458 327 451 345Q445 362 434 373Q423 385 406 391Q389 398 366 398Q335 398 309 384Q284 370 270 346Q255 322 255 291V0Z','o':'M361 -12Q264 -12 191 19Q118 50 78 111Q39 172 39 265Q39 357 78 418Q118 480 191 510Q264 541 361 541Q460 541 533 510Q606 480 646 418Q686 357 686 265Q686 172 646 111Q606 50 533 19Q460 -12 361 -12ZM361 119Q406 119 434 135Q463 151 476 180Q489 209 489 247V280Q489 320 476 349Q463 378 434 394Q406 410 361 410Q317 410 289 394Q261 378 248 349Q235 320 235 280V247Q235 209 248 180Q261 151 289 135Q317 119 361 119Z','s':'M330 -12Q275 -12 222 -2Q170 8 128 28Q86 48 61 79Q36 111 36 155Q36 159 36 162Q36 166 36 170H228Q227 166 226 163Q226 161 226 159Q228 139 241 127Q255 115 279 108Q303 102 331 102Q351 102 376 105Q401 108 419 117Q438 126 438 146Q438 166 414 175Q390 183 350 189Q311 195 265 201Q225 208 187 218Q149 228 118 247Q87 265 69 293Q50 322 50 365Q50 415 72 448Q95 482 136 503Q176 523 228 532Q280 540 337 540Q389 540 437 532Q486 524 525 505Q564 486 587 457Q611 429 611 388Q611 384 611 380Q611 375 610 372H421V381Q421 395 409 406Q396 416 377 421Q357 426 334 426Q325 426 308 425Q292 424 276 420Q260 416 249 409Q238 402 238 388Q238 373 257 365Q275 357 306 353Q337 348 373 342Q415 337 460 329Q505 321 543 304Q580 287 604 256Q627 225 627 172Q627 119 604 83Q580 48 540 27Q499 6 445 -3Q391 -12 330 -12Z'};
+  let nameDone = Promise.resolve();
   if (!reduce && nameEl) {
     nameEl.setAttribute('aria-label', nameEl.textContent.trim().replace(/\s+/g, ' '));
-    $$('.line > span', nameEl).forEach((el, l) => { el.setAttribute('aria-hidden', 'true'); el.innerHTML = [...el.textContent].map((c, i) => `<span class="ch" style="--i:${i + l * 5}">${c}</span>`).join(''); });
+    $$('.line > span', nameEl).forEach((el) => { el.setAttribute('aria-hidden', 'true'); el.replaceChildren(...[...el.textContent].map((t) => Object.assign(document.createElement('span'), { className: 'ch', textContent: t }))); });
   }
+  const dropName = () => {
+    const hero = $('.hero'), big = $$('.name-big .ch', nameEl), sub = $$('.name-sub .ch', nameEl);
+    if (reduce || !big.length || !sub[0].animate || !window.Path2D || scrollY > 30 || location.hash) return;
+    const cv = document.createElement('canvas'), x = cv.getContext('2d'), W = hero.clientWidth, H = hero.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2), top0 = hero.getBoundingClientRect().top;
+    const css = getComputedStyle(big[0]), fs = parseFloat(css.fontSize) / 1000, ink = css.color; // the outlines are drawn on a 1000-unit em
+    cv.className = 'columns'; cv.setAttribute('aria-hidden', 'true'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); hero.append(cv);
+    // Browsers round where a line of text sits, so its baseline is measured, not worked out
+    const foot = document.createElement('i'); foot.style.cssText = 'display:inline-block;width:0;height:0'; big[0].append(foot); const line = foot.getBoundingClientRect().bottom - big[0].getBoundingClientRect().top; foot.remove();
+    const L = big.map((c) => { const b = c.getBoundingClientRect(); return { path: new Path2D(OUTLINES[c.textContent]), x: b.left, y: b.top - top0, h: b.height, base: line, k: H / b.height * 1.08 }; });
+    const EACH = 58, DROP = 600, SHRINK = 820, END = EACH * (L.length - 1) + DROP + SHRINK, soft = (t) => 1 - Math.pow(1 - t, 3.4), firm = (t) => (t < 0.5 ? 8 * t ** 4 : 1 - 8 * (1 - t) ** 4), mix = (a, b, t) => a + (b - a) * t, unit = (t) => Math.min(1, Math.max(0, t));
+    nameEl.classList.add('dropping');
+    const late = sub.map((c, i) => c.animate([{ clipPath: 'inset(-8% -6% 104% -6%)', transform: 'translateY(-55%)' }, { clipPath: 'inset(-8% -6% -14% -6%)', transform: 'none' }], { duration: 620, delay: END - 520 + i * 55, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' }));
+    nameDone = new Promise((ok) => {
+      let t0 = 0, over = false;
+      const end = () => { if (over) return; over = true; nameEl.classList.remove('dropping'); cv.remove(); ['resize', 'scroll'].forEach((e) => removeEventListener(e, stop)); ok(); };
+      const stop = (e) => { if (e.type === 'resize' ? hero.clientWidth === W : scrollY < 30) return; late.forEach((a) => a.finish()); end(); };
+      ['resize', 'scroll'].forEach((e) => addEventListener(e, stop, { passive: true }));
+      const frame = (now) => {
+        if (over) return; t0 ||= now; const t = now - t0; if (t >= END) return end();
+        x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.fillStyle = ink;
+        L.forEach((l, i) => { const u = t - i * EACH; if (u <= 0) return; const a = soft(unit(u / DROP)), b = firm(unit((u - DROP * 0.92) / SHRINK));
+          const s = mix(l.k, 1, b), y = mix(mix(-H * 1.2, -H * 0.03, a), l.y, b); // top edge and height of the letter's box
+          x.setTransform(dpr * fs, 0, 0, -dpr * fs * s, dpr * l.x, dpr * (y + l.base * s)); x.fill(l.path); });
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame); setTimeout(end, END + 2500); // never left waiting in a sleeping tab
+    });
+  };
 
   let live = false, measured = false; const onLive = []; // text further down is only prepared once the page is open
   let heading = false; // the visitor has already started scrolling
@@ -80,7 +110,8 @@
     // Opened on a section link: land on that section now that every height is final
     const goal = !heading && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (goal) lenis ? lenis.scrollTo(goal, { immediate: true, force: true }) : goal.scrollIntoView({ behavior: 'instant' });
-    setTimeout(() => body.classList.add('settled'), 1700);
+    dropName();
+    setTimeout(() => body.classList.add('settled'), 2300);
     setTimeout(() => { live = true; onLive.splice(0).forEach((f) => f()); }, 0);
   };
   const finish = () => {
@@ -128,10 +159,10 @@
     within(photo?.decode?.(), 2000).then(mark('photo'));
     const wantScene = G && window.heroScene && sceneEl;
     const building = wantScene ? heroScene(sceneEl, person, { codeSrc: compact.matches ? sceneEl.dataset.codeSmall : sceneEl.dataset.code, mapSrc: sceneEl.dataset.map, meshSrc: sceneEl.dataset.mesh, words: sceneEl.dataset.words.split(' '), onStep: mark('code') }).then((s) => {
-      if (!finished) { scene = s; heroRun.classList.add('dive'); setupHero(); onLive.push(() => setTimeout(s.ready, 900)); return; }
+      if (!finished) { scene = s; heroRun.classList.add('dive'); setupHero(); onLive.push(() => setTimeout(s.ready, 2700)); return; }
       // Ready only after the page opened: join in while the reader is still at the top, where the extra scroll length moves nothing they can see
       const join = () => { if (scrollY > 4 || navLock || location.hash) return; scene = s; heroRun.classList.add('dive'); setupHero(); ScrollTrigger.refresh(); setTimeout(s.ready, 900); };
-      live ? join() : onLive.push(join);
+      live ? nameDone.then(join) : onLive.push(() => nameDone.then(join));
     }) : null;
     within(building, 2000).then(() => { at.add('code'); at.add('scene'); });
     within(document.readyState === 'complete' ? null : new Promise((r) => addEventListener('load', r, { once: true })), 2000).then(mark('page'));
@@ -289,7 +320,7 @@
   { const figs = $$('.fig'), draw = () => figs.forEach((el) => { try { window.hairline[el.dataset.fig](el, { intensity: 0.7 }); el.setAttribute('aria-hidden', 'true'); } catch (err) { el.textContent = ''; } });
     root.classList.add('figs'); // their space is kept from the start, so nothing shifts when they arrive
     const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect();
-      const s = document.createElement('script'); s.src = 'hairline.js?v=1.0.29'; s.onload = draw; s.onerror = () => { root.classList.remove('figs'); if (G) ScrollTrigger.refresh(); }; document.head.append(s); }, { rootMargin: '200% 0px' });
+      const s = document.createElement('script'); s.src = 'hairline.js?v=1.0.31'; s.onload = draw; s.onerror = () => { root.classList.remove('figs'); if (G) ScrollTrigger.refresh(); }; document.head.append(s); }, { rootMargin: '200% 0px' });
     onLive.push(() => $$('.case').forEach((c) => io.observe(c))); if (live) onLive.splice(0).forEach((f) => f()); }
 
   /* ---------- About statement: held on screen while the scroll reads it out ----------
