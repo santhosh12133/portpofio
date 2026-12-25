@@ -326,6 +326,75 @@
   const holdSay = () => { root.classList.add('say-held'); root.classList.toggle('say-held', say1.scrollHeight <= say1.clientHeight + 1); };
   if (G) { holdSay(); document.fonts?.ready.then(() => { const was = root.classList.contains('say-held'); holdSay(); if (was !== root.classList.contains('say-held')) ScrollTrigger.refresh(); }); }
 
+  /* ---------- Certifications: one engraved seal that is re-cut for each certificate ----------
+     The pattern is guilloche, the woven line work printed on certificates: families of waves between two moving edges.
+     Each issuer has its own wave numbers; going from one to the next blends them, so the lines never jump. */
+  const sealRun = $('.seal-run'), sealStage = $('.seal-stage'), certEls = $$('.cert');
+  const seal = (() => {
+    const box = $('.seal'), cv = $('canvas', box), x = cv.getContext('2d'), words = $('textPath', box), ring = $('.seal-words', box);
+    // n: waves in the outer band, m: petals on its edge, i: waves in the inner band, d: how deep the petals are
+    const CUT = { oracle: { n: 18, m: 12, i: 9, d: 0.075 }, sap: { n: 10, m: 5, i: 15, d: 0.11 }, cisco: { n: 24, m: 8, i: 6, d: 0.05 }, qualcomm: { n: 14, m: 7, i: 21, d: 0.09 } };
+    const keys = certEls.map((c) => c.dataset.seal), N = 720, TAU = Math.PI * 2, OUT = 20, IN = 12;
+    const wave = {}; Object.values(CUT).flatMap((k) => [k.n, k.m, k.i]).forEach((n) => { if (wave[n]) return; const co = new Float32Array(N + 1), si = new Float32Array(N + 1); for (let t = 0; t <= N; t++) { co[t] = Math.cos(n * t / N * TAU); si[t] = Math.sin(n * t / N * TAU); } wave[n] = [co, si]; });
+    const s = { w: keys.map((_, i) => (i ? 0 : 1)), cut: 1, turn: 0, px: 0, py: 0, near: 0 };
+    const cosT = wave[1] || (() => { const co = new Float32Array(N + 1), si = new Float32Array(N + 1); for (let t = 0; t <= N; t++) { co[t] = Math.cos(t / N * TAU); si[t] = Math.sin(t / N * TAU); } return [co, si]; })();
+    let S = 0, INK = '#0e0e0e', RED = '#a01010', queued = false;
+    const band = (count, key, lo, hi, petals, colour, width, from) => {
+      x.strokeStyle = colour; x.lineWidth = width; const R = S * 0.418, end = Math.round(N * Math.min(1, Math.max(0, (s.cut - from) / (1 - from)))); if (!end) return;
+      const at = Math.atan2(s.py, s.px), rr = Math.hypot(s.px, s.py);
+      for (let k = 0; k < count; k++) {
+        const ph = k / count * TAU, cp = Math.cos(ph), sp = Math.sin(ph); x.beginPath();
+        for (let t = 0; t <= end; t += 2) {
+          let v = 0, e = 0;
+          for (let q = 0; q < keys.length; q++) { const w = s.w[q]; if (w < 0.002) continue; const u = CUT[keys[q]], W1 = wave[u[key]]; v += w * (W1[0][t] * cp - W1[1][t] * sp); e += w * u.d * wave[u.m][0][t]; }
+          let r = lo + (hi - lo) * (0.5 + 0.5 * v) + e * petals;
+          if (s.near > 0.01) { let da = Math.abs(t / N * TAU + s.turn - at) % TAU; if (da > Math.PI) da = TAU - da; const g = Math.exp(-(da * da) / 0.07) * s.near; r += (rr - r) * g * 0.34; } // the lines lean towards the pointer
+          const X = cosT[0][t] * r * R, Y = cosT[1][t] * r * R; t ? x.lineTo(X, Y) : x.moveTo(X, Y);
+        }
+        x.stroke();
+      }
+    };
+    const draw = () => {
+      queued = false; if (!S) return; const dpr = cv.width / S;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, S, S); x.translate(S / 2, S / 2); x.rotate(s.turn); x.lineJoin = 'round';
+      const thin = Math.max(0.55, S / 760);
+      band(OUT, 'n', 0.56, 0.93, 1, INK, thin, 0); band(IN, 'i', 0.3, 0.56, 0.45, RED, thin, 0.15);
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    const fit = () => { S = cv.clientWidth; const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(S * dpr); draw(); };
+    // The words go round as many times as fit, sized so they close up exactly
+    const LONG = TAU * 279, say = (i) => { const c = certEls[i], text = words.parentNode, line = `${$('.cert-what', c).textContent.trim()}, ${$('.cert-date', c).textContent.trim().replace(/^Issued/, 'issued')}`.replace(/ /g, '\u00a0') + '\u00a0'.repeat(6);
+      text.style.fontSize = '17px'; words.removeAttribute('textLength'); words.textContent = line; const one = words.getComputedTextLength() || line.length * 8.6, times = Math.max(1, Math.round(LONG / one));
+      text.style.fontSize = `${Math.min(22, 17 * LONG / (one * times)).toFixed(2)}px`; words.textContent = line.repeat(times); words.setAttribute('textLength', (LONG - 1).toFixed(0));
+      box.classList.toggle('open', !$('.cert-verify', c)); };
+    new ResizeObserver(fit).observe(cv); say(0); fit(); document.fonts?.ready.then(() => say(Math.max(0, certEls.findIndex((c) => c.classList.contains('now')))));
+    return { s, ask, say, box, ring };
+  })();
+  const holdSeal = () => { root.classList.add('seal-held'); root.classList.toggle('seal-held', sealStage.scrollHeight <= sealStage.clientHeight + 1 && $('.seal').offsetHeight > 150); };
+  let showCert = null;
+  if (G) {
+    root.classList.add('seal-on'); holdSeal(); document.fonts?.ready.then(() => { const was = root.classList.contains('seal-held'); holdSeal(); if (was !== root.classList.contains('seal-held')) ScrollTrigger.refresh(); });
+    let now = -1;
+    showCert = (i) => {
+      if (i === now) return; const first = now < 0; now = i;
+      certEls.forEach((c, k) => { c.classList.toggle('now', k === i); $('button', c)?.setAttribute('aria-expanded', String(k === i)); });
+      if (first) return;
+      gsap.to(seal.s.w, { ...Object.fromEntries(certEls.map((_, k) => [k, k === i ? 1 : 0])), duration: 1.1, ease: 'power3.inOut', overwrite: true, onUpdate: seal.ask });
+      gsap.timeline({ overwrite: true }).to(seal.ring, { opacity: 0, rotation: '+=24', svgOrigin: '300 300', duration: 0.3, ease: 'power2.in', overwrite: true }).add(() => seal.say(now)).to(seal.ring, { opacity: 1, rotation: '+=40', svgOrigin: '300 300', duration: 0.8, ease: 'power3.out' });
+      gsap.fromTo($$('.seal-core, .seal-tick', seal.box), { scale: 0.82, transformOrigin: '50% 50%', svgOrigin: '300 300' }, { scale: 1, duration: 0.7, delay: 0.35, ease: 'back.out(2.6)', overwrite: 'auto' }); // pressed again
+    };
+    // Each name is also a button: it brings its certificate up
+    certEls.forEach((c, i) => {
+      const h = $('.cert-name', c), more = $('.cert-more', c), btn = document.createElement('button'); more.id = `cert-${c.dataset.seal}`;
+      btn.type = 'button'; btn.textContent = h.textContent; btn.setAttribute('aria-controls', more.id); h.replaceChildren(btn);
+      btn.addEventListener('click', () => { if (!root.classList.contains('seal-held')) { showCert(i); return; } const top = sealRun.getBoundingClientRect().top + scrollY, len = sealRun.offsetHeight - innerHeight; scrollToTarget(top + len * ((i + 0.5) / certEls.length)); });
+    });
+    showCert(0);
+    if (fine) { const near = (v) => gsap.to(seal.s, { near: v, duration: 0.6, ease: 'power2.out', overwrite: 'auto', onUpdate: seal.ask });
+      seal.box.addEventListener('pointermove', (e) => { const r = seal.box.getBoundingClientRect(), k = r.width * 0.418; gsap.to(seal.s, { px: (e.clientX - r.left - r.width / 2) / k, py: (e.clientY - r.top - r.height / 2) / k, duration: 0.35, ease: 'power2.out', overwrite: 'auto', onUpdate: seal.ask }); if (seal.s.near < 1) near(1); });
+      seal.box.addEventListener('pointerleave', () => near(0)); }
+  }
+
   /* ---------- Numbers: each digit is a reel that spins to its place, last digit longest ---------- */
   const countUp = (el) => {
     const raw = el.dataset.final ?? el.textContent;
@@ -573,6 +642,10 @@
       gsap.to(s, { p: 1, ease: 'none', onUpdate: () => draw(s.p), scrollTrigger: { trigger: run, start: 'top top', end: () => `bottom ${innerHeight * 1.2}px`, scrub: 0.4, onRefresh: () => draw(s.p) } });
       draw(0);
     }
+    /* Certifications: the seal is cut as the section arrives, then the scroll steps through the four */
+    ScrollTrigger.addEventListener('refreshInit', holdSeal);
+    gsap.fromTo(seal.s, { cut: 0, turn: -0.9 }, { cut: 1, turn: 0, ease: 'none', onUpdate: seal.ask, scrollTrigger: { trigger: sealRun, start: 'top 85%', end: 'top 12%', scrub: 0.5 } });
+    ScrollTrigger.create({ trigger: sealRun, start: 'top top', end: 'bottom bottom', onUpdate: (t) => { if (!root.classList.contains('seal-held')) return; showCert(Math.min(certEls.length - 1, Math.floor(t.progress * certEls.length))); seal.s.turn = t.progress * 0.8; seal.ask(); } });
     /* Into Research: the word comes at you until you pass through its ink, and the ink is the next section */
     { const run = $('.fly-run'), cv = $('.fly'), x = cv.getContext('2d'), WORD = 'Research', s = { p: 0 };
       const css = getComputedStyle(root), PAPER = css.getPropertyValue('--paper').trim(), INK = getComputedStyle($('.research')).backgroundColor, face = css.getPropertyValue('--display').trim();
@@ -697,20 +770,13 @@
       // Experience and education: drawn out of the line between them
       $$('.tl-item').forEach((t) => arrive(t, t, 'top 90%', 'top 58%'));
       $$('.edu article').forEach((t) => arrive(t, t, 'top 90%', 'top 58%'));
-      // Certificates: dealt from one pile into the grid; on a phone they stack up as you go
-      const certs = $('.certs'), cards = $$('.cert', certs);
-      if (wide) {
-        const deal = () => { const W = certs.offsetWidth / 2, H = certs.offsetHeight / 2; cards.forEach((c, i) => { c.style.setProperty('--dx', `${W - c.offsetLeft - c.offsetWidth / 2}px`); c.style.setProperty('--dy', `${H - c.offsetTop - c.offsetHeight / 2}px`); c.style.setProperty('--dr', `${[-7, 4, -3, 8][i % 4]}deg`); c.style.zIndex = cards.length - i; }); };
-        deal(); ScrollTrigger.addEventListener('refreshInit', deal); undo.push(() => ScrollTrigger.removeEventListener('refreshInit', deal));
-        // all in place by the time a menu jump comes to rest, whatever the screen height
-        const rest = () => Math.min(80, Math.max(48, (certs.getBoundingClientRect().top - $('#certifications').getBoundingClientRect().top + 62) / innerHeight * 100 + 2));
-        cards.forEach((c, i) => arrive(c, certs, `top ${100 - i * 2}%`, () => `top ${rest() + (cards.length - 1 - i) * 3}%`));
-      } else if (cards.every((c) => c.offsetHeight < innerHeight - 170)) { certs.classList.add('pile'); cards.forEach((c, i) => c.style.setProperty('--i', i)); undo.push(() => certs.classList.remove('pile')); }
       // Papers: the first holds still while the second covers it
       const papers = $$('.paper');
       if (wide && papers.every((p) => p.offsetHeight < innerHeight - 90)) {
         $('.papers').classList.add('hold'); undo.push(() => { $('.papers').classList.remove('hold'); papers.forEach((p) => { p.style.clipPath = ''; }); });
-        papers.slice(0, -1).forEach((p, i) => { const next = papers[i + 1]; ScrollTrigger.create({ trigger: '.papers', start: 'top bottom', end: 'bottom top', onUpdate: () => { const over = p.getBoundingClientRect().bottom - next.getBoundingClientRect().top; p.style.clipPath = over > 1 ? `inset(0 0 ${over}px 0)` : ''; $('.paper-main', p).style.opacity = over > 1 ? Math.max(0.25, 1 - over / p.offsetHeight) : ''; } }); });
+        papers.slice(0, -1).forEach((p, i) => { const next = papers[i + 1], cover = () => { const over = p.getBoundingClientRect().bottom - next.getBoundingClientRect().top; p.style.clipPath = over > 1 ? `inset(0 0 ${over}px 0)` : ''; $('.paper-main', p).style.opacity = over > 1 ? Math.max(0.25, 1 - over / p.offsetHeight) : ''; };
+          ScrollTrigger.create({ trigger: '.papers', start: 'top bottom', end: 'bottom top', onUpdate: cover, onLeave: cover, onRefresh: cover });
+          ScrollTrigger.addEventListener('scrollEnd', cover); undo.push(() => ScrollTrigger.removeEventListener('scrollEnd', cover)); }); // a jump can land before its last update
       }
       // Contact: the red disc grows out of a dot. Footer: uncovered from behind the page
       gsap.fromTo('.contact-disc', { scale: 0.08 }, { scale: 1, ease: 'power1.out', scrollTrigger: { trigger: '.contact', start: 'top 92%', end: 'top 12%', scrub: 0.5 } });
@@ -830,7 +896,7 @@
     { src: 'Research', go: '#research', tags: 'digital twin mixed reality ambulance emergency corridor falcon navigation',
       a: '<b>DT-MR-FALCON</b> (IEEE ICECCC 2026, co-authored with P. Sathish) uses a digital twin of the road network with mixed reality to plan and clear emergency corridors so ambulances reach patients faster. DOI: 10.1109/ICECCC70334.2026.11633037.' },
     { src: 'Certifications', go: '#certifications', tags: 'certification certifications certified certificate oracle sap qualcomm agentic verify credential credly badge valid cisco networking network',
-      a: 'Four certifications: <b>Oracle Agentic AI Certified Foundations Associate</b> (issued Jul 2026, valid until Jul 2028), <b>SAP Certified Generative AI Developer</b> (issued Jun 2026, valid until Jun 2027), <b>Qualcomm — Artificial Intelligence</b>, and <b>Cisco — Networking Basics</b> (issued Oct 2026). The Oracle, SAP and Cisco credentials can be verified with the links on their cards.' },
+      a: 'Four certifications: <b>Oracle Agentic AI Certified Foundations Associate</b> (issued Jul 2026, valid until Jul 2028), <b>SAP Certified Generative AI Developer</b> (issued Jun 2026, valid until Jun 2027), <b>Qualcomm — Artificial Intelligence</b>, and <b>Cisco — Networking Basics</b> (issued Oct 2026). The Oracle, SAP and Cisco credentials can be verified with the links in that section.' },
     { src: 'Toolkit', go: '.toolkit', tags: 'ai ml machine learning skills llm genai nlp vision models artificial intelligence',
       a: 'AI & ML: <b>Generative AI, Agentic AI, RAG, LLMs, embeddings, vector search, NLP, OCR, computer vision, YOLOv8</b> and Scikit-learn.' },
     { src: 'Toolkit', go: '.toolkit', tags: 'skills tech stack languages backend tools technologies java python node express fastapi',
