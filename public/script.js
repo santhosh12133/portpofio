@@ -20,13 +20,21 @@
   const nav = $('#nav');
   let lenis = null, navLock = false, lockTimer = 0, lastY = 0;
   if (!reduce && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.12 }); // wheel only; link jumps below keep their timed glide and use scroll-padding-top for the nav
+    const GLIDE = 0.078; let speed = 0, then = 0;
+    lenis = new Lenis({ lerp: GLIDE }); // wheel only; link jumps below keep their timed glide and use scroll-padding-top for the nav
+    // A wheel notch would throw the page to full speed in one frame, and every further notch would jolt it. Here the speed itself is eased, so it can only build up and die away
+    const glide = (now) => {
+      const a = lenis.animate, dt = Math.min(0.05, (now - then) / 1000); then = now;
+      if (!a?.isRunning || !a.lerp) { speed = 0; return; }
+      const want = GLIDE * 60 * (a.to - a.value); if (Math.abs(want) < 1) return;
+      speed += (want - speed) * (1 - Math.exp(-dt / 0.085)); a.lerp = GLIDE * Math.min(1.5, Math.max(0.03, speed / want));
+    };
     if (G) {
       lenis.on('scroll', ScrollTrigger.update);
-      gsap.ticker.add((t) => lenis.raf(t * 1000));
+      gsap.ticker.add((t) => { glide(t * 1000); lenis.raf(t * 1000); });
       gsap.ticker.lagSmoothing(0);
     } else {
-      const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+      const raf = (t) => { glide(t); lenis.raf(t); requestAnimationFrame(raf); };
       requestAnimationFrame(raf);
     }
     lenis.stop();
@@ -38,7 +46,9 @@
     if (body.classList.contains('menu-open')) setMenu(false);
     clearTimeout(lockTimer); navLock = true; nav.classList.remove('hidden');
     const unlock = () => { clearTimeout(lockTimer); navLock = false; lastY = scrollY; };
-    if (lenis) { lenis.start(); lenis.scrollTo(target, { duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), onComplete: () => {
+    if (lenis) { lenis.start(); 
+      const far = Math.abs((target.nodeType ? target.getBoundingClientRect().top + scrollY : target) - scrollY);
+      lenis.scrollTo(target, { duration: Math.min(1.7, 1 + far / 16000), easing: (t) => (t < 0.3 ? 0.34 * Math.pow(t / 0.3, 3) : 1 - 0.66 * Math.pow((1 - t) / 0.7, 3.6)), onComplete: () => {
       // Text on the way can change height during the glide; close any gap that leaves
       const off = target.nodeType ? target.getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollPaddingTop) - parseFloat(getComputedStyle(target).scrollMarginTop) : 0;
       if (Math.abs(off) > 4 && scrollY + innerHeight < root.scrollHeight - 4) lenis.scrollTo(target, { duration: 0.35, onComplete: unlock }); else unlock();
@@ -287,9 +297,8 @@
     gsap.matchMedia().add('(min-height: 540px)', () => {
     // Scroll: the code spreads from the face, the name lifts away, and the page goes in between the characters
     gsap.timeline({
-      scrollTrigger: { trigger: heroRun, start: 0, end: () => Math.max(1, heroRun.offsetHeight - innerHeight), scrub: true, invalidateOnRefresh: true,
-        onUpdate: (st) => person.classList.toggle('is-code', st.progress > 0.29 / DIVE) },
-      onUpdate: () => wake(),
+      scrollTrigger: { trigger: heroRun, start: 0, end: () => Math.max(1, heroRun.offsetHeight - innerHeight), scrub: fine ? true : 0.3, invalidateOnRefresh: true },
+      onUpdate() { person.classList.toggle('is-code', this.progress() > 0.29 / DIVE); wake(); },
     })
       // On phones the portrait stands on the black copy band; it steps down as the band clears
       .to('.hero-art', { y: () => (compact.matches ? $('.hero-copy').offsetHeight : 0), duration: 0.12, ease: 'sine.inOut' }, 0.02)
@@ -320,7 +329,7 @@
   { const figs = $$('.fig'), draw = () => figs.forEach((el) => { try { window.hairline[el.dataset.fig](el, { intensity: 0.7 }); el.setAttribute('aria-hidden', 'true'); } catch (err) { el.textContent = ''; } });
     root.classList.add('figs'); // their space is kept from the start, so nothing shifts when they arrive
     const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect();
-      const s = document.createElement('script'); s.src = 'hairline.js?v=1.0.32'; s.onload = draw; s.onerror = () => { root.classList.remove('figs'); if (G) ScrollTrigger.refresh(); }; document.head.append(s); }, { rootMargin: '200% 0px' });
+      const s = document.createElement('script'); s.src = 'hairline.js?v=1.0.33'; s.onload = draw; s.onerror = () => { root.classList.remove('figs'); if (G) ScrollTrigger.refresh(); }; document.head.append(s); }, { rootMargin: '200% 0px' });
     onLive.push(() => $$('.case').forEach((c) => io.observe(c))); if (live) onLive.splice(0).forEach((f) => f()); }
 
   /* ---------- About statement: held on screen while the scroll reads it out ----------
@@ -807,7 +816,7 @@
           const deck = panels.slice(1), tall = Math.max(...deck.map((p) => p.offsetHeight));
           if (tall < innerHeight - 92) {
             track.classList.add('deck'); decks.push(track);
-            deck.slice(0, -1).forEach((p, i) => gsap.to(p, { scale: 0.93, ease: 'none', scrollTrigger: { trigger: deck[i + 1], start: 'top 85%', end: () => `top ${76 + (i + 1) * 6}px`, scrub: true, invalidateOnRefresh: true } }));
+            deck.slice(0, -1).forEach((p, i) => gsap.to(p, { scale: 0.93, ease: 'none', scrollTrigger: { trigger: deck[i + 1], start: 'top 85%', end: () => `top ${76 + (i + 1) * 6}px`, scrub: fine ? true : 0.25, invalidateOnRefresh: true } }));
           } else deck.forEach((p) => appear(p, p, { transform: 'translateY(40px)', opacity: 0 }, { d: 0.9 }));
           $$('.panel-k, .case-meta > div, .case-links', panels[0]).forEach((el) => appear(el, el, { transform: 'translateY(26px)', opacity: 0 }, { d: 0.8 }));
           if (svg) { const tl = drawDiagram(svg, { paused: true }); when(svg, () => tl.play(), 80); }
@@ -827,7 +836,7 @@
        Script only moves --p from 0 to 1; what that means for each element is written in the stylesheet, where the resting state is p = 1. */
     const arrive = (el, trigger, start, end, vars = {}) => {
       el.classList.add('mv');
-      gsap.fromTo(el, { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger, start, end, scrub: 0.45, invalidateOnRefresh: true }, ...vars });
+      gsap.fromTo(el, { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger, start, end, scrub: 0.45, invalidateOnRefresh: true, onToggle: (s) => { clearTimeout(el.landing); if (s.isActive) el.classList.add('flying'); else el.landing = setTimeout(() => el.classList.remove('flying'), 700); } }, ...vars });
     };
     // The opening's diagonal again: each change of background slides over the last on a slant that levels out as it lands
     $$('.about, .case--dark, .experience, .certifications, .contact, .footer').forEach((sec) => {
@@ -835,7 +844,7 @@
       cut.className = 'cut'; cut.setAttribute('aria-hidden', 'true'); edge.style.background = /, 0\)|transparent/.test(bg) ? 'var(--paper)' : bg;
       cut.append(edge); sec.before(cut);
       // flat until the section is really moving, so it never sits on top of something you are reading
-      gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: sec.matches('.footer') ? 'bottom bottom' : 'top 14%', scrub: true } })
+      gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top bottom', end: sec.matches('.footer') ? 'bottom bottom' : 'top 14%', scrub: fine ? true : 0.25 } })
         .fromTo(edge, { scaleY: 0 }, { scaleY: sec.matches('.footer') ? 0.4 : 1, duration: 0.34, ease: 'sine.out' }).to(edge, { scaleY: 0, duration: 0.66, ease: 'sine.inOut' });
     });
     mm.add({ wide: '(min-width: 961px)', narrow: '(max-width: 960px)' }, (ctx) => {

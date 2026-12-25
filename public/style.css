@@ -1067,3 +1067,12 @@ a, button, label, input, textarea { -webkit-tap-highlight-color: transparent; to
 @media (pointer: coarse) { input, textarea, select, .tk-search input, .ask-form input { font-size: max(16px, 1rem); } .form input, .form textarea { font-size: 1.05rem; } }
 /* When a phone's address bar slides away the screen grows by its height; the strip below a held scene carries on in its colour */
 @media (max-width: 960px) { .hero-run.dive { background: var(--ink); } .hero-run.dive .hero { background: var(--paper); } }
+
+/* On their way in, parts ride on their own layer: moving them costs no repainting */
+.mv.flying, .tl-item.flying .tl-card { will-change: translate, clip-path; }
+@media (max-width: 960px) {
+  /* phones: these cards slide and fade instead of being cut open, which a phone would have to redraw every frame */
+  .tl-item.mv .tl-card { clip-path: none; opacity: calc(var(--p, 1) * 1.6); translate: calc(var(--q) * -44px) calc(var(--q) * 18px); }
+  .edu article.mv { clip-path: none; opacity: calc(var(--p, 1) * 1.6); translate: calc(var(--q) * 44px) calc(var(--q) * 18px); }
+  .tl-item.flying .tl-card, .edu article.flying { will-change: translate, opacity; }
+}
