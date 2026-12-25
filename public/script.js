@@ -320,7 +320,7 @@
   { const figs = $$('.fig'), draw = () => figs.forEach((el) => { try { window.hairline[el.dataset.fig](el, { intensity: 0.7 }); el.setAttribute('aria-hidden', 'true'); } catch (err) { el.textContent = ''; } });
     root.classList.add('figs'); // their space is kept from the start, so nothing shifts when they arrive
     const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect();
-      const s = document.createElement('script'); s.src = 'hairline.js?v=1.0.31'; s.onload = draw; s.onerror = () => { root.classList.remove('figs'); if (G) ScrollTrigger.refresh(); }; document.head.append(s); }, { rootMargin: '200% 0px' });
+      const s = document.createElement('script'); s.src = 'hairline.js?v=1.0.32'; s.onload = draw; s.onerror = () => { root.classList.remove('figs'); if (G) ScrollTrigger.refresh(); }; document.head.append(s); }, { rootMargin: '200% 0px' });
     onLive.push(() => $$('.case').forEach((c) => io.observe(c))); if (live) onLive.splice(0).forEach((f) => f()); }
 
   /* ---------- About statement: held on screen while the scroll reads it out ----------
@@ -903,31 +903,6 @@
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.1 });
       els.forEach((el) => io.observe(el));
     }
-  }
-
-  /* ---------- Live GitHub stats (via /api/github) ---------- */
-  const ghRows = $$('.pc-gh[data-repo]');
-  if (ghRows.length) {
-    const ago = (iso) => {
-      const s = (Date.now() - new Date(iso)) / 1000;
-      const units = [[31536000, 'year'], [2592000, 'month'], [86400, 'day'], [3600, 'hour'], [60, 'minute']];
-      for (const [sec, u] of units) if (s >= sec) { const n = Math.floor(s / sec); return `${n} ${u}${n > 1 ? 's' : ''} ago`; }
-      return 'just now';
-    };
-    fetch('/api/github', { signal: AbortSignal.timeout?.(10000) })
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(({ repos }) => repos.forEach((repo) => {
-        const row = ghRows.find((r) => r.dataset.repo === repo.name);
-        if (!row) return;
-        const v = $('.gh-v', row);
-        v.replaceChildren();
-        const add = (bold, rest) => { const b = document.createElement('b'); b.textContent = bold; v.append(b, document.createTextNode(rest)); };
-        if (repo.commits) add(String(repo.commits), ' commits, ');
-        v.append(document.createTextNode(`last push ${ago(repo.pushedAt)}`));
-        row.hidden = false;
-        if (G) gsap.from(row, { opacity: 0, y: 8, duration: 0.6, ease: 'power3.out' });
-      }))
-      .catch(() => { /* stays hidden when offline or served without the Node server */ });
   }
 
   /* ---------- "Ask about Santhosh": BM25 retrieval over portfolio content ---------- */
