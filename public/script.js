@@ -698,14 +698,12 @@
       $$('.tl-item').forEach((t) => arrive(t, t, 'top 90%', 'top 58%'));
       $$('.edu article').forEach((t) => arrive(t, t, 'top 90%', 'top 58%'));
       // Certificates: dealt from one pile into the grid; on a phone they stack up as you go
-      const certs = $('.certs'), cards = $$('.cert', certs);
+      const certs = $('.certs'), rows = $$('.cert', certs);
       if (wide) {
-        const deal = () => { const W = certs.offsetWidth / 2, H = certs.offsetHeight / 2; cards.forEach((c, i) => { c.style.setProperty('--dx', `${W - c.offsetLeft - c.offsetWidth / 2}px`); c.style.setProperty('--dy', `${H - c.offsetTop - c.offsetHeight / 2}px`); c.style.setProperty('--dr', `${[-7, 4, -3, 8][i % 4]}deg`); c.style.zIndex = cards.length - i; }); };
-        deal(); ScrollTrigger.addEventListener('refreshInit', deal); undo.push(() => ScrollTrigger.removeEventListener('refreshInit', deal));
-        // all in place by the time a menu jump comes to rest, whatever the screen height
+        // Settled by the time a jump to this section lands
         const rest = () => Math.min(80, Math.max(48, (certs.getBoundingClientRect().top - $('#certifications').getBoundingClientRect().top + 62) / innerHeight * 100 + 2));
-        cards.forEach((c, i) => arrive(c, certs, `top ${100 - i * 2}%`, () => `top ${rest() + (cards.length - 1 - i) * 3}%`));
-      } else if (cards.every((c) => c.offsetHeight < innerHeight - 170)) { certs.classList.add('pile'); cards.forEach((c, i) => c.style.setProperty('--i', i)); undo.push(() => certs.classList.remove('pile')); }
+        rows.forEach((c, i) => arrive(c, certs, `top ${100 - i * 3}%`, () => `top ${rest() + (rows.length - 1 - i) * 3}%`));
+      } else rows.forEach((c) => arrive(c, c, 'top 98%', 'top 72%'));
       // Papers: the first holds still while the second covers it
       const papers = $$('.paper');
       if (wide && papers.every((p) => p.offsetHeight < innerHeight - 90)) {
@@ -830,7 +828,7 @@
     { src: 'Research', go: '#research', tags: 'digital twin mixed reality ambulance emergency corridor falcon navigation',
       a: '<b>DT-MR-FALCON</b> (IEEE ICECCC 2026, co-authored with P. Sathish) uses a digital twin of the road network with mixed reality to plan and clear emergency corridors so ambulances reach patients faster. DOI: 10.1109/ICECCC70334.2026.11633037.' },
     { src: 'Certifications', go: '#certifications', tags: 'certification certifications certified certificate oracle sap qualcomm agentic verify credential credly badge valid cisco networking network',
-      a: 'Four certifications: <b>Oracle Agentic AI Certified Foundations Associate</b> (issued Jul 2026, valid until Jul 2028), <b>SAP Certified Generative AI Developer</b> (issued Jun 2026, valid until Jun 2027), <b>Qualcomm — Artificial Intelligence</b>, and <b>Cisco — Networking Basics</b> (issued Oct 2026). The Oracle, SAP and Cisco credentials can be verified with the links on their cards.' },
+      a: 'Four certifications: <b>Oracle Agentic AI Certified Foundations Associate</b> (issued Jul 2026, valid until Jul 2028), <b>SAP Certified Generative AI Developer</b> (issued Jun 2026, valid until Jun 2027), <b>Qualcomm — Artificial Intelligence</b>, and <b>Cisco — Networking Basics</b> (issued Oct 2026). The Oracle, SAP and Cisco credentials can be verified with the links beside them.' },
     { src: 'Toolkit', go: '.toolkit', tags: 'ai ml machine learning skills llm genai nlp vision models artificial intelligence',
       a: 'AI & ML: <b>Generative AI, Agentic AI, RAG, LLMs, embeddings, vector search, NLP, OCR, computer vision, YOLOv8</b> and Scikit-learn.' },
     { src: 'Toolkit', go: '.toolkit', tags: 'skills tech stack languages backend tools technologies java python node express fastapi',
