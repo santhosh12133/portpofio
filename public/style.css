@@ -950,11 +950,6 @@ html:not(.pass-on) #work-title em { display: block; }
 .reel { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; line-height: inherit; }
 .reel > bdi { visibility: hidden; }
 .reel > .strip { visibility: visible; position: absolute; left: 0; top: 0; width: 100%; font: inherit; color: inherit; letter-spacing: 0; word-break: break-all; white-space: normal; text-align: center; }
-/* Certificates: each issuer's name opens as its card is dealt */
-.cert.mv:nth-child(1) .cert-issuer { font-stretch: calc(62% + var(--p, 1) * 50.5%); }
-.cert.mv:nth-child(2) .cert-issuer { letter-spacing: calc(var(--q) * .5em - .04em); }
-.cert.mv:nth-child(3) .cert-issuer { font-weight: calc(100 + var(--p, 1) * 750); }
-.cert.mv:nth-child(4) .cert-issuer { transform: skewX(calc(var(--q) * -28deg)); transform-origin: 0 100%; }
 /* "Kumar" opens from narrow to wide while the letters above it come up */
 @media (prefers-reduced-motion: no-preference) {
   body:not(.entered) .name-sub { font-stretch: 62%; }
@@ -1014,33 +1009,47 @@ html:not(.pass-on) #work-title em { display: block; }
 .edu-tag > span { display: inline-block; position: relative; z-index: 2; }
 :has(> .reel) { white-space: nowrap; }
 
-/* ---------- CERTIFICATIONS: one list beside the title, all four in view ---------- */
-.cert-lay { display: grid; grid-template-columns: minmax(0, 4.6fr) minmax(0, 8.4fr); gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
-.certifications .big-title { font-size: clamp(2.5rem, 4.7vw, 5rem); max-width: 9ch; }
-.certifications .big-title em { white-space: nowrap; }
-.certifications .big-sub { margin-top: 1.4rem; max-width: 30ch; }
-.cert { position: relative; display: grid; grid-template-columns: clamp(10.6rem, 14vw, 13.6rem) minmax(0, 1fr) auto; gap: .5rem clamp(1rem, 1.8vw, 1.8rem); align-items: center; padding: clamp(1.35rem, 3.1svh, 2rem) 1.4rem; isolation: isolate; transition: color .4s var(--ease); }
-/* the rules between rows draw themselves as the rows arrive; ink floods the row you point at */
-.cert::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: #bdb6a9; transform: scaleX(var(--p, 1)); transform-origin: 0 50%; }
-.cert:first-child::before { height: 2px; background: var(--ink); }
-.cert::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--ink); transform: scaleY(0); transform-origin: 50% 100%; transition: transform .45s var(--ease); }
-.certs { border-bottom: 1px solid #bdb6a9; }
-.cert.mv > * { translate: calc(var(--q) * 90px) 0; clip-path: inset(-10% calc(var(--q) * 130% - 30%) -20% -2%); }
-.cert-issuer { font-family: var(--display); font-stretch: 112.5%; font-weight: 850; font-size: clamp(1.75rem, 2.15vw, 2.25rem); letter-spacing: -.04em; line-height: 1.05; }
-.cert h3 { font-size: 1.18rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; text-wrap: balance; }
-.cert-date { margin-top: .25rem; font-size: .9rem; color: var(--muted); transition: color .4s; }
-.cert-verify { padding: .6rem 1.05rem; border: 1px solid var(--ink); border-radius: 99px; font-size: .86rem; font-weight: 600; white-space: nowrap; transition: background .3s, color .3s, border-color .3s; }
-.cert-verify::after { content: ""; position: absolute; inset: 0; } /* the whole row opens the record */
-.cert:has(.cert-verify:focus-visible) { outline: 3px solid var(--red); outline-offset: 3px; }
-@media (hover: hover) {
-  .cert:has(.cert-verify):hover { color: var(--paper); }
-  .cert:has(.cert-verify):hover::after { transform: none; }
-  .cert:hover .cert-verify { background: var(--red); border-color: var(--red); color: #fff; }
-  .cert:has(.cert-verify):hover .cert-date { color: #b5afa5; }
-}
-@media (max-width: 1100px) { .cert-lay { grid-template-columns: 1fr; } .certifications .big-title { max-width: 16ch; } }
-@media (max-width: 640px) {
-  .cert { grid-template-columns: minmax(0, 1fr) auto; padding: 1.3rem 0; }
-  .cert-what { grid-column: 1 / -1; grid-row: 2; }
-  .cert-issuer { font-size: 1.9rem; }
+/* ---------- CERTIFICATIONS: four names, one engraved seal ---------- */
+.seal-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, clamp(300px, 43vw, 760px)); grid-template-rows: auto auto minmax(0, 1fr); column-gap: clamp(1.5rem, 4vw, 5rem); align-content: center; }
+.seal-stage .sec-head { grid-column: 1 / -1; }
+.certifications .big-title { grid-column: 1; font-size: clamp(1.6rem, 2.7vw, 2.9rem); max-width: none; line-height: 1.05; }
+.certs { grid-column: 1; align-self: center; margin-top: 1.6rem; }
+.seal { grid-column: 2; grid-row: 2 / 4; position: relative; align-self: center; justify-self: center; width: 100%; max-width: 72svh; aspect-ratio: 1; }
+.seal canvas, .seal svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seal svg { overflow: visible; pointer-events: none; }
+.seal-words text { font-family: var(--sans); font-weight: 600; font-size: 17px; fill: var(--ink); }
+.seal-core { fill: var(--red); stroke: var(--red); stroke-width: 2; transition: fill .4s; }
+.seal-tick { fill: none; stroke: #fff; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; transition: stroke-dashoffset .5s var(--ease) .25s; }
+/* no public record, no tick: the centre stays open */
+.seal.open .seal-core { fill: var(--paper); }
+.seal.open .seal-tick { stroke-dashoffset: 1; opacity: 0; }
+.cert { padding: .7rem 0; border-top: 1px solid #c9c2b5; }
+.cert-name { font-family: var(--display); font-stretch: 112.5%; font-weight: 850; font-size: clamp(2.2rem, min(4.9vw, 9.4svh), 5.4rem); letter-spacing: -.045em; line-height: 1; }
+.cert-what { font-size: clamp(1.1rem, 1.45vw, 1.45rem); font-weight: 600; letter-spacing: -.015em; line-height: 1.3; }
+.cert-date { margin-top: .2rem; color: var(--muted); }
+.cert-verify { display: inline-block; margin: .9rem 0 .3rem; padding: .7rem 1.25rem; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: .92rem; font-weight: 600; transition: background .3s; }
+.cert-verify:hover { background: var(--red); }
+/* with script: names are narrow and quiet until it is their turn, then they open to full width */
+.seal-on .cert { padding: 0; border: 0; }
+.cert-name button { display: block; width: 100%; padding: .07em 0; text-align: left; font: inherit; font-stretch: 62%; font-weight: 700; letter-spacing: -.02em; color: #8d8579; transition: font-stretch .7s var(--ease), color .35s, letter-spacing .7s var(--ease); }
+.cert-name button:hover { color: var(--ink); font-stretch: 74%; }
+.cert.now .cert-name button { font-stretch: 112.5%; font-weight: 850; letter-spacing: -.045em; color: var(--ink); }
+.seal-on .cert-more { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .6s var(--ease), opacity .3s, visibility 0s .4s; }
+.seal-on .cert-more > div { overflow: hidden; min-height: 0; }
+.seal-on .cert.now .cert-more { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows .6s var(--ease), opacity .45s .2s, visibility 0s; }
+.seal-on .cert-more > div > * { transition: transform .6s var(--ease); transform: translateY(18px); }
+.seal-on .cert.now .cert-more > div > * { transform: none; }
+.seal-on .cert-more > div > :first-child { padding-top: .5rem; } .seal-on .cert-more > div > :last-child { margin-bottom: .8rem; }
+/* held on screen while the scroll steps through them */
+.seal-held .certifications { padding-top: 0; padding-bottom: 0; }
+.seal-held .seal-run { height: 290svh; }
+.seal-held .seal-stage { position: sticky; top: 0; height: 100svh; padding: 84px 0 1.6rem; }
+.seal-held .seal-stage .sec-head { margin-bottom: clamp(1rem, 3svh, 2rem); }
+@media (max-width: 960px) {
+  .seal-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .seal { grid-column: 1; grid-row: auto; max-width: min(100%, 29svh, 340px); margin: .9rem 0 0; }
+  .certs { grid-row: 4; margin-top: .7rem; align-self: start; }
+  .certifications .big-title { font-size: clamp(1.7rem, 7vw, 2.6rem); }
+  .cert-name { font-size: clamp(2rem, min(11vw, 5.8svh), 4rem); }
+  .seal-held .seal-stage { padding: 82px 0 74px; align-content: start; }
 }
