@@ -2,6 +2,11 @@
    Santhosh Kumar N — Portfolio
    Palette: paper / ink / crimson   Type: Archivo (wide) for display, Instrument Sans and Serif for text, JetBrains Mono for code
    ========================================================= */
+/* Fonts live on the site itself, cut down to the characters and widths it uses (licences: fonts/OFL.txt) */
+@font-face { font-family: "Archivo"; src: url("/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 112.5%; font-display: swap; }
+@font-face { font-family: "Instrument Sans"; src: url("/fonts/instrument-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-500.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
 :root {
   --paper: #f2efea;
   --paper-2: #e9e5de;
@@ -68,8 +73,8 @@ body.loaded .loader, body.loaded .wipe { clip-path: polygon(150% 0, 150% 0, 150%
 /* The bar takes its colours from the section beneath it, so it is always a clean light or a clean dark, never grey */
 .nav { --bar: 242, 239, 234; --on: var(--ink); --dim: #5f5b54; --track: rgba(14, 14, 14, .16); color: var(--on); }
 .nav.dark, .nav.inside, .menu-open .nav { --bar: 14, 14, 14; --on: var(--paper); --dim: #a8a299; --track: rgba(242, 239, 234, .22); }
-.nav.scrolled { background: rgba(var(--bar), .92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 1px 0 var(--track); padding-block: .7rem; }
-.nav.inside { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.nav.scrolled { background: rgba(var(--bar), .97); box-shadow: 0 1px 0 var(--track); padding-block: .7rem; }
+.nav.inside { background: transparent; box-shadow: none; }
 .nav-links { position: relative; display: flex; gap: clamp(1.5rem, 2.5vw, 2.4rem); }
 .nav-links a { padding: .7rem 0; font-size: .95rem; font-weight: 500; letter-spacing: -.008em; color: var(--dim); transition: color .25s; }
 .nav-links a:hover, .nav-links a.active { color: var(--on); }
@@ -111,7 +116,7 @@ body.loaded .loader, body.loaded .wipe { clip-path: polygon(150% 0, 150% 0, 150%
 .menu nav a.active { color: var(--red-glow); }
 .menu nav a { font-size: clamp(2.4rem, 10vw, 4.2rem); font-family: var(--display); font-stretch: 112.5%; font-weight: 800; letter-spacing: -.029em; line-height: 1.08; }
 .menu-foot { font-family: var(--mono); font-size: .78rem; display: grid; gap: .6rem; color: #b8b3aa; }
-.menu-open .nav { background: transparent; box-shadow: none; color: var(--paper); backdrop-filter: none; }
+.menu-open .nav { background: transparent; box-shadow: none; color: var(--paper); }
 
 /* ---------- BUTTONS ---------- */
 .btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .8rem; padding: 1.05rem 1.8rem; border-radius: 99px; font-size: .95rem; font-weight: 700; isolation: isolate; transition: color .4s var(--ease), border-color .4s; }
@@ -909,6 +914,7 @@ body.settled .hero-copy .rise { transition: none; }
 /* ---------- LINE FIGURES (Hairline): one per opening panel, each about what the panel says ---------- */
 .fig { flex: none; height: clamp(190px, 52vw, 300px); min-height: 0; margin: 1.2rem 0 .4rem; aspect-ratio: auto; --hairline-plate: #fff; --hairline-hi: var(--red); --hairline-edge: #6d675e; --hairline-mid: #b0a99e; --hairline-lo: #ded8ce; --hairline-stroke: 1.15; }
 .fig:empty { display: none; }
+.figs .fig:empty { display: block; }
 .case--dark .fig { --hairline-plate: var(--ink-2); --hairline-hi: var(--red-glow); --hairline-edge: #8f897f; --hairline-mid: #4d4943; --hairline-lo: #2b2926; }
 .fig + .panel-big { margin-top: 0; padding-top: 0; }
 .pin .fig { flex: 1 1 0; height: auto; }
@@ -984,7 +990,7 @@ html:not(.pass-on) #work-title em { display: block; }
 /* ---------- THROUGH THE WORD (into Research) ---------- */
 .fly-run { display: none; }
 .fly-on .fly-run { display: block; position: relative; height: 230svh; background: var(--ink); }
-.fly { position: sticky; top: 0; display: block; width: 100%; height: 100svh; }
+.fly { position: sticky; top: 0; display: block; width: 100%; height: 100svh; height: 100lvh; } /* tall enough for when a phone's address bar slides away */
 .fly-on .research { margin-top: -1px; padding-top: clamp(3rem, 6vw, 5rem); }
 
 /* Marker flare on the contact title */
@@ -999,7 +1005,6 @@ html:not(.pass-on) #work-title em { display: block; }
 .fold > span { position: relative; display: inline-block; font-kerning: none; }
 .fold .gap { width: .26em; }
 .edu-tag > span { display: inline-block; position: relative; z-index: 2; }
-:has(> .reel) { white-space: nowrap; }
 
 /* ---------- CERTIFICATIONS: four panels, one open ----------
    Plain blocks without script. With it (.doors-on) they stand side by side, or on a phone lie on top of each other,
@@ -1040,3 +1045,34 @@ html:not(.pass-on) #work-title em { display: block; }
 .doors-held .cert-stage { position: sticky; top: 0; height: 100svh; padding-top: 78px; overflow: clip; }
 .doors-held .doors { flex: 1; height: auto; min-height: 0; }
 @media (max-width: 960px) { .doors-held .cert-run { height: 350svh; } #cert-title { font-size: clamp(2.1rem, min(9.4vw, 11svh), 4rem); } }
+
+/* =========================================================
+   SMOOTHNESS: less for the browser to redo on every frame
+   ========================================================= */
+/* The scroll progress of an element is its own business: without this, moving it restyles everything inside */
+@property --p { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --q { syntax: "<number>"; inherits: false; initial-value: 0; }
+.tl-item.mv :is(.tl-card, .tl-dot) { --p: inherit; --q: inherit; }
+@property --rail { syntax: "<number>"; inherits: false; initial-value: 1; }
+.tl::after { --rail: inherit; }
+
+/* Phones: case study cards as a deck */
+.deck { grid-template-rows: auto; grid-auto-rows: 1fr; }
+.deck .panel:not(.panel--intro) { position: sticky; top: 76px; transform-origin: 50% 0; }
+.deck .panel:nth-child(3) { top: 82px; } .deck .panel:nth-child(4) { top: 88px; } .deck .panel:nth-child(5) { top: 94px; } .deck .panel:nth-child(6) { top: 100px; }
+
+/* Fingers: answer the press at once, and don't leave hover states behind */
+a, button, label, input, textarea { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+@media (hover: none) {
+  .tk-tile:hover, .tl-card:hover, .edu article:hover, .proj-card:hover, .apk:hover { transform: none; box-shadow: none; }
+  .btn, .proj-card, .apk, .door-verify, .foot-icons a, .burger, .ask-btn, .topics span { transition-property: color, background-color, border-color, opacity, transform, scale; }
+  .btn:active, .apk:active, .foot-icons a:active, .burger:active, .ask-btn:active, .topics label:active span { scale: .955; }
+  .proj-card:active { scale: .985; }
+  body::before { display: none; } /* paper grain is finer than a phone's pixels; it only cost a full-screen layer */
+  .person img { filter: contrast(1.04); }
+}
+
+/* iPhones zoom the whole page in when a text box smaller than 16px is tapped */
+@media (pointer: coarse) { input, textarea, select, .tk-search input, .ask-form input { font-size: max(16px, 1rem); } .form input, .form textarea { font-size: 1.05rem; } }
+/* When a phone's address bar slides away the screen grows by its height; the strip below a held scene carries on in its colour */
+@media (max-width: 960px) { .hero-run.dive { background: var(--ink); } .hero-run.dive .hero { background: var(--paper); } }
