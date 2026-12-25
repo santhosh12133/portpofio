@@ -147,8 +147,11 @@ a[data-live][href=""] { display: none; }
 .name { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); top: 5.2rem; font-family: var(--display); font-stretch: 112.5%; font-weight: 850; letter-spacing: -.042em; }
 .name .line { display: block; overflow: hidden; }
 .name .line > span { display: inline-block; }
-.name .ch { display: inline-block; transform: translateY(108%); transition: transform .8s var(--ease); transition-delay: calc(var(--i) * 48ms); }
-body.entered .name .ch { transform: none; }
+.name .ch { display: inline-block; opacity: 0; }
+body.entered .name .ch { opacity: 1; }
+.dropping .line { overflow: visible; }
+body.entered .dropping .name-big .ch { opacity: 0; } /* the canvas has them until they land */
+.columns { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 /* --fit is the font size at which "Santhosh" spans the column; capped so it leaves room on short screens */
 .name-big { --fit: calc((100vw - 2 * var(--pad)) / 5.42); font-size: min(var(--fit), 52svh); line-height: .84; margin-left: -.045em; padding-bottom: .02em; white-space: nowrap; }
 .name-sub { font-size: clamp(2.8rem, 6.4vw, 6.6rem); line-height: 1; margin-top: .12em; padding-bottom: .06em; }
@@ -161,10 +164,11 @@ body.entered .name .ch { transform: none; }
 
 .rise { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 body.entered .rise { opacity: 1; transform: none; }
-body.entered .tagline { transition-delay: .62s; }
-body.entered .hero-actions { transition-delay: .52s; }
+body.entered .tagline { transition-delay: 1.35s; }
+body.entered .hero-actions { transition-delay: 1s; } /* once the columns above them have gone up */
+@media (max-width: 960px) { body.entered .tagline { transition-delay: .3s; } body.entered .hero-actions { transition-delay: .4s; } }
 body:not(.entered) .nav { opacity: 0; transform: translateY(-14px); pointer-events: none; }
-body.entered:not(.settled) .nav { transition: opacity .7s .4s, transform .7s var(--ease) .4s; }
+body.entered:not(.settled) .nav { transition: opacity .6s 1.2s, transform .6s var(--ease) 1.2s; }
 
 .hero-art { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .orbit { --d: min(42vw, 62svh, 660px); position: absolute; width: var(--d); aspect-ratio: 1; left: calc(50% - var(--d) / 2); bottom: calc(var(--d) * -.26); translate: calc(var(--mx, 0) * -26px) calc(var(--my, 0) * -16px); }
@@ -948,11 +952,6 @@ html:not(.pass-on) #work-title em { display: block; }
 .reel { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; line-height: inherit; }
 .reel > bdi { visibility: hidden; }
 .reel > .strip { visibility: visible; position: absolute; left: 0; top: 0; width: 100%; font: inherit; color: inherit; letter-spacing: 0; word-break: break-all; white-space: normal; text-align: center; }
-/* "Kumar" opens from narrow to wide while the letters above it come up */
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.entered) .name-sub { font-stretch: 62%; }
-  .name-sub { transition: font-stretch 1.1s var(--ease) .35s; }
-}
 /* Words on buttons turn over under the pointer */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .nav-cta { display: inline-grid; place-items: center; }
