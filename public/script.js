@@ -124,12 +124,17 @@
     const at = new Set(), mark = (k) => () => at.add(k);
     const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), new Promise((r) => setTimeout(r, ms))]);
     const photo = $('.person img');
-    within(document.fonts?.ready, 3000).then(mark('type'));
-    within(photo?.decode?.(), 3000).then(mark('photo'));
+    within(document.fonts?.ready, 2000).then(mark('type'));
+    within(photo?.decode?.(), 2000).then(mark('photo'));
     const wantScene = G && window.heroScene && sceneEl;
-    const building = wantScene ? heroScene(sceneEl, person, { codeSrc: compact.matches ? sceneEl.dataset.codeSmall : sceneEl.dataset.code, mapSrc: sceneEl.dataset.map, meshSrc: sceneEl.dataset.mesh, words: sceneEl.dataset.words.split(' '), onStep: mark('code') }).then((s) => { scene = s; heroRun.classList.add('dive'); setupHero(); onLive.push(() => setTimeout(s.ready, 900)); }) : null;
-    within(building, 4500).then(() => { at.add('code'); at.add('scene'); });
-    within(document.readyState === 'complete' ? null : new Promise((r) => addEventListener('load', r, { once: true })), 4000).then(mark('page'));
+    const building = wantScene ? heroScene(sceneEl, person, { codeSrc: compact.matches ? sceneEl.dataset.codeSmall : sceneEl.dataset.code, mapSrc: sceneEl.dataset.map, meshSrc: sceneEl.dataset.mesh, words: sceneEl.dataset.words.split(' '), onStep: mark('code') }).then((s) => {
+      if (!finished) { scene = s; heroRun.classList.add('dive'); setupHero(); onLive.push(() => setTimeout(s.ready, 900)); return; }
+      // Ready only after the page opened: join in while the reader is still at the top, where the extra scroll length moves nothing they can see
+      const join = () => { if (scrollY > 4 || navLock || location.hash) return; scene = s; heroRun.classList.add('dive'); setupHero(); ScrollTrigger.refresh(); setTimeout(s.ready, 900); };
+      live ? join() : onLive.push(join);
+    }) : null;
+    within(building, 2000).then(() => { at.add('code'); at.add('scene'); });
+    within(document.readyState === 'complete' ? null : new Promise((r) => addEventListener('load', r, { once: true })), 2000).then(mark('page'));
     let quick = false; try { quick = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch { /* private mode */ }
     const t0 = performance.now(), dur = quick ? 350 : 800; // never longer than the page itself needs
     let shown = 0, over = false;
