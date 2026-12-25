@@ -14,13 +14,13 @@
   const reduce = shot || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;
   const G = !reduce && window.gsap && window.ScrollTrigger;
-  if (G) gsap.registerPlugin(...[ScrollTrigger, window.SplitText, window.DrawSVGPlugin].filter(Boolean));
+  if (G) { gsap.registerPlugin(...[ScrollTrigger, window.SplitText, window.DrawSVGPlugin].filter(Boolean)); ScrollTrigger.config({ autoRefreshEvents: 'resize', ignoreMobileResize: true }); } // measured once behind the loader, not over and over
 
   /* ---------- Smooth scroll ---------- */
   const nav = $('#nav');
   let lenis = null, navLock = false, lockTimer = 0, lastY = 0;
   if (!reduce && window.Lenis) {
-    lenis = new Lenis({ lerp: 0.15 }); // wheel only; link jumps below keep their timed glide and use scroll-padding-top for the nav
+    lenis = new Lenis({ lerp: 0.12 }); // wheel only; link jumps below keep their timed glide and use scroll-padding-top for the nav
     if (G) {
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -69,22 +69,25 @@
     $$('.line > span', nameEl).forEach((el, l) => { el.setAttribute('aria-hidden', 'true'); el.innerHTML = [...el.textContent].map((c, i) => `<span class="ch" style="--i:${i + l * 5}">${c}</span>`).join(''); });
   }
 
+  let live = false, measured = false; const onLive = []; // text further down is only prepared once the page is open
   let heading = false; // the visitor has already started scrolling
   ['wheel', 'touchmove'].forEach((t) => addEventListener(t, () => { heading = true; }, { passive: true, once: true }));
   const enter = () => {
     if (body.classList.contains('entered')) return;
     body.classList.add('entered');
     body.classList.remove('is-loading');
-    lenis?.start(); if (G) ScrollTrigger.refresh();
+    lenis?.start(); if (G && !measured) ScrollTrigger.refresh();
     // Opened on a section link: land on that section now that every height is final
     const goal = !heading && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (goal) lenis ? lenis.scrollTo(goal, { immediate: true, force: true }) : goal.scrollIntoView({ behavior: 'instant' });
     setTimeout(() => body.classList.add('settled'), 1700);
+    setTimeout(() => { live = true; onLive.splice(0).forEach((f) => f()); }, 0);
   };
   const finish = () => {
     if (finished) return;
     finished = true;
-    if (!scene || !G || scrollY > 80 || location.hash) { body.classList.add('loaded'); person?.classList.remove('is-code'); setTimeout(enter, reduce ? 0 : 350); return; }
+    body.classList.remove('is-loading'); if (G) { ScrollTrigger.refresh(); measured = true; } // all measuring happens before anything moves
+    if (!scene || !G || scrollY > 80 || location.hash) { body.classList.add('loaded'); person?.classList.remove('is-code'); setTimeout(enter, reduce ? 0 : 200); return; }
     // Head down, in code. It lifts, holds a beat, dries into the photo; only then does the rest of the page come in.
     const { S, wake } = scene;
     Object.assign(S, { pitch: 0.72, hole: 0, real: 0 }); person.classList.add('is-code'); wake(400);
@@ -98,7 +101,8 @@
       .to(S, { real: 1, duration: 0.22, ease: 'none' }, 1.62)
       .add(() => person.classList.remove('is-code'), 1.72)
       .to(S, { hole: 1.3, duration: 1, ease: 'power1.in' }, 1.74)
-      .add(enter, 2.1);
+      .add(enter, 1.2).timeScale(1.2);
+    addEventListener('scroll', () => { if (intro.isActive() && scrollY > 30) intro.progress(1); }, { passive: true });
     // Nobody has to wait for it: any scroll, tap or key hurries it along
     ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((t) => addEventListener(t, () => intro.timeScale(3.5), { passive: true, once: true }));
     setTimeout(() => { if (!body.classList.contains('entered')) { intro.kill(); done(); } }, 6000); // safety net for throttled tabs
@@ -123,21 +127,21 @@
     within(document.fonts?.ready, 3000).then(mark('type'));
     within(photo?.decode?.(), 3000).then(mark('photo'));
     const wantScene = G && window.heroScene && sceneEl;
-    const building = wantScene ? heroScene(sceneEl, person, { codeSrc: sceneEl.dataset.code, mapSrc: sceneEl.dataset.map, meshSrc: sceneEl.dataset.mesh, words: sceneEl.dataset.words.split(' '), onStep: mark('code') }).then((s) => { scene = s; heroRun.classList.add('dive'); setupHero(); }) : null;
+    const building = wantScene ? heroScene(sceneEl, person, { codeSrc: compact.matches ? sceneEl.dataset.codeSmall : sceneEl.dataset.code, mapSrc: sceneEl.dataset.map, meshSrc: sceneEl.dataset.mesh, words: sceneEl.dataset.words.split(' '), onStep: mark('code') }).then((s) => { scene = s; heroRun.classList.add('dive'); setupHero(); onLive.push(() => setTimeout(s.ready, 900)); }) : null;
     within(building, 4500).then(() => { at.add('code'); at.add('scene'); });
     within(document.readyState === 'complete' ? null : new Promise((r) => addEventListener('load', r, { once: true })), 4000).then(mark('page'));
     let quick = false; try { quick = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch { /* private mode */ }
-    const t0 = performance.now(), dur = quick ? 900 : 1900; // the full count on the first visit, a short one when coming back
+    const t0 = performance.now(), dur = quick ? 350 : 800; // never longer than the page itself needs
     let shown = 0, over = false;
     const tick = (t) => {
       if (over) return;
       const pace = Math.min(1, (t - t0) / dur), goal = Math.min(at.size * 20 + (at.size < 5 ? 14 : 0), 100 * (1 - Math.pow(1 - pace, 1.7)));
-      shown += (goal - shown) * 0.22; if (goal >= 99.9 && shown > 98.6) shown = 100;
+      shown += (goal - shown) * 0.34; if (goal >= 99.9 && shown > 98.6) shown = 100;
       const n = Math.floor(shown); showCount(n); keys.forEach((k, i) => k.classList.toggle('on', n >= (i + 1) * 19));
       if (n < 100) return requestAnimationFrame(tick);
-      over = true; setTimeout(() => showCount(100), 120);
-      setTimeout(() => keys.forEach((k) => k.classList.remove('on')), 330); // lights out...
-      setTimeout(finish, 560);                                             // ...and go
+      over = true; setTimeout(() => showCount(100), 60);
+      setTimeout(() => keys.forEach((k) => k.classList.remove('on')), 150); // lights out...
+      setTimeout(finish, 260);                                             // ...and go
     };
     requestAnimationFrame(tick);
     setTimeout(finish, 6500); // safety net if frames are throttled (background tab)
@@ -154,13 +158,14 @@
     const line = innerHeight * 0.4, tops = stops.map((s) => s.getBoundingClientRect().top);
     let i = -1; tops.forEach((t, k) => { if (t <= line) i = k; });
     const id = i < 0 ? '' : stops[i].id;
+    const dark = darks.some((d) => { if (d.matches('.fly-run:not(.full)')) return false; const r = d.getBoundingClientRect(); return r.top <= 76 && r.bottom > 76; }); // judged just below the bar, where a jump lands
     if (id !== here) {
       here = id;
       navLinks.forEach((a) => { const on = !!id && a.hash === `#${id}`; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'); });
       underline();
     }
-    if (i >= 0 && i < stops.length - 1) mark.style.setProperty('--read', Math.min(1, Math.max(0, (line - tops[i]) / (tops[i + 1] - tops[i]))).toFixed(4));
-    nav.classList.toggle('dark', darks.some((d) => { if (d.matches('.fly-run:not(.full)')) return false; const r = d.getBoundingClientRect(); return r.top <= 76 && r.bottom > 76; })); // judged just below the bar, where a jump lands
+    if (!compact.matches && i >= 0 && i < stops.length - 1) mark.style.setProperty('--read', Math.min(1, Math.max(0, (line - tops[i]) / (tops[i + 1] - tops[i]))).toFixed(4));
+    nav.classList.toggle('dark', dark);
   };
   const underline = () => {
     const a = $('a.active', bar5);
@@ -168,17 +173,18 @@
     if (a) { mark.style.setProperty('--x', `${a.offsetLeft}px`); mark.style.setProperty('--w', a.offsetWidth); }
   };
   addEventListener('resize', underline); document.fonts?.ready.then(underline);
+  let onAsk = null;
   const onScroll = () => {
     const y = scrollY;
-    const run = heroRun.offsetHeight, dive = run - innerHeight > 200 ? run - innerHeight : 0; // scroll length of the hero dive
+    const h = root.scrollHeight - innerHeight, run = heroRun.offsetHeight, dive = run - innerHeight > 200 ? run - innerHeight : 0; // scroll length of the hero dive
+    place();
     nav.classList.toggle('scrolled', y > (dive ? run - 76 : 30));
     nav.classList.toggle('inside', dive > 0 && y > dive * 0.57 / DIVE && y <= run - 76);
-    place();
     // Auto-hide only on desktop, never during a link jump, never while the menu is open.
     // A few stray pixels at the end of a jump are not a change of direction.
     if (navLock) lastY = y;
     else if (Math.abs(y - lastY) > 6) { nav.classList.toggle('hidden', !compact.matches && y > lastY && y > 600 && !body.classList.contains('menu-open')); lastY = y; }
-    const h = root.scrollHeight - innerHeight;
+    onAsk?.(y);
     bar.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
   };
   addEventListener('scroll', onScroll, { passive: true });
@@ -211,13 +217,13 @@
   if (fine && !reduce && art && matchMedia('(min-width: 961px)').matches) {
     let tx = 0, ty = 0, cx = 0, cy = 0;
     addEventListener('mousemove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+    let on = 0;
     const loop = () => {
       cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
-      art.style.setProperty('--mx', cx.toFixed(4));
-      art.style.setProperty('--my', cy.toFixed(4));
-      requestAnimationFrame(loop);
+      art.style.setProperty('--mx', cx.toFixed(4)); art.style.setProperty('--my', cy.toFixed(4));
+      on = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 && scrollY < innerHeight * 2 ? requestAnimationFrame(loop) : 0;
     };
-    loop();
+    addEventListener('mousemove', () => { if (!on && scrollY < innerHeight * 2) on = requestAnimationFrame(loop); }, { passive: true });
   }
 
   /* ---------- Hero scene: liquid trail and the scroll dive (drawing lives in hero.js) ---------- */
@@ -275,9 +281,11 @@
   }
 
   /* ---------- Line figures: they answer the pointer and rest otherwise ---------- */
-  if (window.hairline) $$('.fig').forEach((el) => {
-    try { window.hairline[el.dataset.fig](el, { intensity: 0.7 }); el.setAttribute('aria-hidden', 'true'); } catch (err) { el.textContent = ''; }
-  });
+  { const figs = $$('.fig'), draw = () => figs.forEach((el) => { try { window.hairline[el.dataset.fig](el, { intensity: 0.7 }); el.setAttribute('aria-hidden', 'true'); } catch (err) { el.textContent = ''; } });
+    root.classList.add('figs'); // their space is kept from the start, so nothing shifts when they arrive
+    const io = new IntersectionObserver((es) => { if (!es.some((e) => e.isIntersecting)) return; io.disconnect();
+      const s = document.createElement('script'); s.src = 'hairline.js?v=1.0.29'; s.onload = draw; s.onerror = () => { root.classList.remove('figs'); if (G) ScrollTrigger.refresh(); }; document.head.append(s); }, { rootMargin: '200% 0px' });
+    onLive.push(() => $$('.case').forEach((c) => io.observe(c))); if (live) onLive.splice(0).forEach((f) => f()); }
 
   /* ---------- About statement: held on screen while the scroll reads it out ----------
      Plain words light up in turn. Each key phrase (the <b>s in the page) arrives the way its words mean.
@@ -402,9 +410,9 @@
       const strip = document.createElement('bdi'); strip.className = 'strip'; strip.setAttribute('aria-hidden', 'true'); strip.textContent = '0123456789'.repeat(2); cell.append(strip);
       return cell;
     }));
-    const strips = $$('.strip', el);
+    el.style.whiteSpace = 'nowrap'; const strips = $$('.strip', el);
     gsap.fromTo(strips, { yPercent: 0 }, { yPercent: (i, s) => -5 * (10 + Number(s.parentElement.style.getPropertyValue('--d'))), duration: (i) => 1 + i * 0.22, ease: 'power3.inOut' });
-    gsap.delayedCall(1.1 + strips.length * 0.22, () => { el.textContent = raw; });
+    gsap.delayedCall(1.1 + strips.length * 0.22, () => { el.textContent = raw; el.style.whiteSpace = ''; });
   };
 
   /* ---------- Diagram draw ---------- */
@@ -420,25 +428,36 @@
   /* Text animation. Every heading moves the way its words mean; TEXT holds the styles, SAY says who gets which.
      Each one runs once, takes about a second, and ends on the plain text. */
   let say = () => {};
-  // Positions are always measured with moving parts in their final place; otherwise text inside them waits for a spot that is too far down
-  const atRest = (fn) => { root.classList.add('measuring'); const r = fn(); root.classList.remove('measuring'); return r; };
-  const WIDE = '112.5%', out = 'power4.out', rnd = (a, b) => gsap.utils.random(a, b);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  /* Moving parts are handed to the browser's own animation engine: it runs them on the graphics chip, so they stay smooth while the page is busy.
+     go(targets, start, options) plays each target from `start` to its normal state. The easings are GSAP's, sampled into CSS. */
+  const EASES = {}, CURVES = !!window.CSS?.supports?.('animation-timing-function', 'linear(0, 1)');
+  const easing = (name) => (EASES[name] ??= name === 'none' ? 'linear' : !CURVES ? 'cubic-bezier(.16, 1, .3, 1)' : `linear(${Array.from({ length: 41 }, (_, i) => +gsap.parseEase(name)(i / 40).toFixed(4)).join()})`);
+  const REST = { transform: 'none', opacity: 1, filter: 'blur(0)' };
+  const go = (targets, start, { d = 0.8, each = 0, amount, from = 'start', ease = 'power3.out', delay = 0, origin, to = {} } = {}) => {
+    const spread = gsap.utils.distribute(amount != null ? { amount, from } : { each, from });
+    return targets.map((t, i, all) => {
+      const a = typeof start === 'function' ? start(i, all.length) : start, b = Object.fromEntries(Object.keys(a).map((k) => [k, to[k] ?? REST[k]]));
+      if (origin) t.style.transformOrigin = origin;
+      return t.animate([a, b], { duration: d * 1000, delay: (delay + spread(i, t, all)) * 1000, easing: easing(ease), fill: 'backwards' });
+    });
+  };
   const TEXT = {
     // words come up from behind a line
-    rise: { type: 'words', mask: 'words', run: (tl, s) => tl.from(s.words, { yPercent: 135, duration: 0.95, stagger: 0.06, ease: out }) },
+    rise: { type: 'words', mask: 'words', play: (s, d) => go(s.words, { transform: 'translateY(135%)' }, { d: 0.95, each: 0.06, ease: 'power4.out', delay: d }) },
     // a tangle of letters is put in order
-    untangle: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { x: () => rnd(-60, 60), y: () => rnd(-46, 46), rotation: () => rnd(-80, 80), opacity: 0, duration: 1.1, stagger: { amount: 0.3, from: 'random' }, ease: 'expo.out' }) },
+    untangle: { type: 'words,chars', play: (s, d) => go(s.chars, () => ({ transform: `translate(${rnd(-60, 60)}px, ${rnd(-46, 46)}px) rotate(${rnd(-80, 80)}deg)`, opacity: 0 }), { d: 1.1, amount: 0.3, from: 'random', ease: 'expo.out', delay: d }) },
     // driven in from the left, leaning into it, braking upright
-    ship: { type: 'words', run: (tl, s) => tl.from(s.words, { x: -160, skewX: 24, opacity: 0, duration: 1, stagger: 0.09, ease: out }) },
+    ship: { type: 'words', play: (s, d) => go(s.words, { transform: 'translateX(-160px) skewX(24deg)', opacity: 0 }, { d: 1, each: 0.09, ease: 'power4.out', delay: d }) },
     // a press passes over each line and leaves the ink behind
     print: { type: 'lines', run: (tl, s) => s.lines.forEach((l, i) => { l.classList.add('press'); tl.fromTo(l, { '--ink': 0 }, { '--ink': 1, duration: 0.95, ease: 'power2.inOut' }, i * 0.22); }) },
     // stamped on, one word after the other
-    stamp: { type: 'words', run: (tl, s) => tl.from(s.words, { scale: 1.9, opacity: 0, rotation: () => rnd(-5, 5), duration: 0.42, stagger: 0.15, ease: 'power4.in' }).to(s.elements, { y: 3, duration: 0.05, repeat: 1, yoyo: true, ease: 'none' }) },
+    stamp: { type: 'words', play: (s, d, el) => [...go(s.words, () => ({ transform: `scale(1.9) rotate(${rnd(-5, 5)}deg)`, opacity: 0 }), { d: 0.42, each: 0.15, ease: 'power4.in', delay: d }), el.animate([{ transform: 'none' }, { transform: 'translateY(3px)' }, { transform: 'none' }], { duration: 100, delay: (d + 0.27 + s.words.length * 0.15) * 1000 })] },
     // blocks grow from the ground; the last word is switched on
-    build: { type: 'words,chars', run: (tl, s, el) => {
+    build: { type: 'words,chars', play: (s, d, el) => {
       const last = $$('em .tc', el), rest = s.chars.filter((c) => !last.includes(c));
-      tl.from(rest, { scaleY: 0, transformOrigin: '50% 82%', duration: 0.7, stagger: 0.028, ease: 'expo.out' });
-      if (last.length) tl.from(last, { opacity: 0.12, duration: 0.5, ease: 'steps(1)', keyframes: { opacity: [0.12, 1, 0.12, 0.12, 1, 0.3, 1] } }, '-=0.25');
+      return [...go(rest, { transform: 'scaleY(0)' }, { d: 0.7, each: 0.028, ease: 'expo.out', origin: '50% 82%', delay: d }),
+        ...last.map((c) => c.animate([0.12, 1, 0.12, 0.12, 1, 0.3, 1].map((opacity) => ({ opacity, easing: 'steps(1, end)' })), { duration: 500, delay: (d + 0.42 + rest.length * 0.028) * 1000, fill: 'backwards' }))];
     } },
     // each word is struck with a marker that flares and fades; the last one keeps its light
     flicker: { type: 'words', run: (tl, s, el) => {
@@ -454,47 +473,72 @@
     // a signal runs through the weight of the letters
     signal: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { fontWeight: 100, opacity: 0.15, duration: 0.8, stagger: { each: 0.06, from: 'center' }, ease: 'sine.inOut' }) },
     // arrives letter by letter from the right, like a response
-    request: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { x: 90, opacity: 0, duration: 0.7, stagger: 0.028, ease: 'expo.out' }) },
+    request: { type: 'words,chars', play: (s, d) => go(s.chars, { transform: 'translateX(90px)', opacity: 0 }, { d: 0.7, each: 0.028, ease: 'expo.out', delay: d }) },
     // dropped in from above, one row on the last
-    stack: { type: 'words,chars', mask: 'words', run: (tl, s) => tl.from(s.chars, { yPercent: -140, duration: 0.6, stagger: 0.05, ease: 'bounce.out' }) },
+    stack: { type: 'words,chars', mask: 'words', play: (s, d) => go(s.chars, { transform: 'translateY(-140%)' }, { d: 0.6, each: 0.05, ease: 'bounce.out', delay: d }) },
     // checks pass one by one: red until they do
     pass: { type: 'words,chars', run: (tl, s) => tl.fromTo(s.chars, { opacity: 0.16 }, { opacity: 1, duration: 0.05, stagger: 0.035, ease: 'none' }).fromTo(s.chars, { color: '#c21a1a' }, { color: 'inherit', duration: 0.5, stagger: 0.035, ease: 'none', clearProps: 'color' }, 0.12) },
     // pulled into focus
-    focus: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { filter: 'blur(14px)', opacity: 0, duration: 0.9, stagger: { amount: 0.35, from: 'edges' }, ease: 'power2.out', clearProps: 'filter' }) },
+    focus: { type: 'words,chars', play: (s, d) => go(s.chars, fine ? { filter: 'blur(14px)', opacity: 0 } : { transform: 'scale(1.3)', opacity: 0 }, { d: 0.9, amount: 0.35, from: 'edges', ease: 'power2.out', delay: d }) }, // blur is slow on phones
     // letters rise like bars on a chart
-    bars: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { scaleY: () => rnd(0.05, 0.5), opacity: 0, transformOrigin: '50% 80%', duration: 0.8, stagger: 0.03, ease: 'back.out(2.2)' }) },
+    bars: { type: 'words,chars', play: (s, d) => go(s.chars, () => ({ transform: `scaleY(${rnd(0.05, 0.5)})`, opacity: 0 }), { d: 0.8, each: 0.03, ease: 'back.out(2.2)', origin: '50% 80%', delay: d }) },
     // spread apart, then closed tight
     lock: { type: 'lines', run: (tl, s, el) => tl.from(s.lines, { letterSpacing: parseFloat(getComputedStyle(el).fontSize) * 0.34 + 'px', opacity: 0, duration: 1, ease: 'expo.inOut' }) },
     // turned over like a card
-    flip: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { rotationX: -95, transformPerspective: 500, transformOrigin: '50% 100%', opacity: 0, duration: 0.8, stagger: 0.045, ease: 'back.out(1.5)' }) },
+    flip: { type: 'words,chars', play: (s, d) => go(s.chars, { transform: 'perspective(500px) rotateX(-95deg)', opacity: 0 }, { d: 0.8, each: 0.045, ease: 'back.out(1.5)', origin: '50% 100%', delay: d }) },
     // read from left to right by a scanner
     scan: { type: 'lines', run: (tl, s) => s.lines.forEach((l, i) => { l.classList.add('scan'); tl.fromTo(l, { '--ink': 0 }, { '--ink': 1, duration: 1.05, ease: 'sine.inOut' }, i * 0.2); }) },
     // unsteady, then settled
-    doubt: { type: 'words', run: (tl, s) => tl.from(s.words, { opacity: 0, duration: 0.3, stagger: 0.07 }).from(s.words, { rotation: (i) => (i % 2 ? 7 : -6), y: (i) => (i % 2 ? 9 : -7), duration: 1.2, stagger: 0.07, ease: 'elastic.out(1, .45)' }, 0) },
+    doubt: { type: 'words', play: (s, d) => [...go(s.words, { opacity: 0 }, { d: 0.3, each: 0.07, ease: 'none', delay: d }), ...go(s.words, (i) => ({ transform: `translateY(${i % 2 ? 9 : -7}px) rotate(${i % 2 ? 7 : -6}deg)` }), { d: 1.2, each: 0.07, ease: 'elastic.out(1, .45)', delay: d })] },
     // one word leads to the next
-    reason: { type: 'words', run: (tl, s) => tl.from(s.words, { opacity: 0.12, x: -14, duration: 0.45, stagger: 0.13, ease: 'power2.out' }) },
+    reason: { type: 'words', play: (s, d) => go(s.words, { opacity: 0.12, transform: 'translateX(-14px)' }, { d: 0.45, each: 0.13, ease: 'power2.out', delay: d }) },
     // pushed apart from the middle
-    part: { type: 'words,chars', run: (tl, s) => tl.from(s.chars, { x: (i, t, all) => ((all.length - 1) / 2 - i) * 13, opacity: 0, duration: 0.85, ease: 'expo.out' }) },
+    part: { type: 'words,chars', play: (s, d) => go(s.chars, (i, n) => ({ transform: `translateX(${((n - 1) / 2 - i) * 13}px)`, opacity: 0 }), { d: 0.85, ease: 'expo.out', delay: d }) },
     // lines slide in from alternate sides
-    weave: { type: 'lines', mask: 'lines', run: (tl, s) => tl.from(s.lines, { xPercent: (i) => (i % 2 ? 104 : -104), duration: 1.05, stagger: 0.08, ease: out }) },
+    weave: { type: 'lines', mask: 'lines', play: (s, d) => go(s.lines, (i) => ({ transform: `translateX(${i % 2 ? 104 : -104}%)` }), { d: 1.05, each: 0.08, ease: 'power4.out', delay: d }) },
     // paragraphs: line by line, quietly
-    lines: { type: 'lines', mask: 'lines', run: (tl, s) => tl.from(s.lines, { yPercent: 105, duration: 0.8, stagger: 0.08, ease: 'power3.out' }) },
-    drift: { type: 'words', run: (tl, s) => tl.from(s.words, { opacity: 0, y: 8, duration: 0.5, stagger: 0.022, ease: 'power2.out' }) },
-    ink: { type: 'words', run: (tl, s) => tl.from(s.words, { opacity: 0, filter: 'blur(5px)', duration: 0.55, stagger: 0.02, ease: 'none', clearProps: 'filter' }) },
+    lines: { type: 'lines', mask: 'lines', play: (s, d) => go(s.lines, { transform: 'translateY(105%)' }, { d: 0.8, each: 0.08, delay: d }) },
+    drift: { type: 'words', play: (s, d) => go(s.words, { opacity: 0, transform: 'translateY(8px)' }, { d: 0.5, each: 0.022, ease: 'power2.out', delay: d }) },
+    ink: { type: 'words', play: (s, d) => go(s.words, fine ? { opacity: 0, filter: 'blur(5px)' } : { opacity: 0 }, { d: 0.55, each: 0.02, ease: 'none', delay: d }) },
   };
   if (G) {
-    say = (el, style, scrollTrigger, delay = 0) => {
-      if (!el || !window.SplitText) return;
-      const { type, mask, run } = TEXT[style], solo = /chars/.test(type);
-      SplitText.create(el, {
-        type, mask, wordsClass: 'tw', charsClass: 'tc', linesClass: 'tn', aria: solo && /^H\d$/.test(el.tagName) ? 'auto' : 'none', autoSplit: true,
-        onSplit: (self) => atRest(() => {
-          const tl = gsap.timeline({ scrollTrigger, delay, onComplete: () => { el.classList.remove('typing-on'); self.revert(); } });
-          run(tl, self, el); return tl;
-        }),
-      });
+    /* One quiet watcher instead of a scroll trigger per element: fn runs once, when el comes past the given line of the screen.
+       skip is true when the page is flying past on a menu jump: the finished state is enough then. */
+    const eyes = {}, jobs = new WeakMap();
+    const when = (el, fn, at = 88, right = 90) => {
+      const key = `${at},${right}`, io = eyes[key] ??= new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target); const all = jobs.get(e.target), mine = all.filter((x) => x.key === key); jobs.set(e.target, all.filter((x) => x.key !== key));
+        const skip = navLock && Math.abs(lenis?.velocity || 0) > 70; mine.forEach((x) => x.fn(skip));
+      }), { rootMargin: `0px -${100 - right}% -${100 - at}% 0px` });
+      jobs.set(el, [...(jobs.get(el) || []), { key, fn }]);
+      live ? io.observe(el) : onLive.push(() => io.observe(el));
     };
-    const on = (el, at = 88) => ({ trigger: el, start: `top ${at}%`, once: true });
+    const reveal = (el, tl, at) => { tl.pause(); when(el, (skip) => (skip ? tl.progress(1) : tl.play()), at); return tl; };
+    // The same for things that simply arrive: out of sight until their moment, then handed to the browser
+    const appear = (el, targets, start, opts, at) => { const all = [targets].flat(); all.forEach((t) => { t.style.opacity = 0; }); when(el, (skip) => { all.forEach((t) => { t.style.opacity = ''; }); if (!skip) go(all, start, opts); }, at); };
+
+    /* Text is cut into words and letters shortly before it is needed, a few milliseconds per frame, and put back together afterwards */
+    const queue = []; let pumping = false;
+    const pump = () => { const t = performance.now(); while (queue.length && performance.now() - t < 4) queue.shift()(); pumping = queue.length > 0; if (pumping) requestAnimationFrame(pump); };
+    const early = new Map(), nearIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting || (navLock && Math.abs(lenis?.velocity || 0) > 70)) return; nearIO.unobserve(e.target); queue.push(...early.get(e.target)); early.delete(e.target); if (!pumping) { pumping = true; requestAnimationFrame(pump); } }), { rootMargin: '55% 0px' });
+    const spoken = new WeakSet();
+    say = (el, style, { at = 88, scope = el } = {}, delay = 0) => {
+      if (!el || !window.SplitText || spoken.has(el)) return; spoken.add(el);
+      const { type, mask, run, play } = TEXT[style], solo = /chars/.test(type); let split = null, tl = null, going = false, over = false;
+      const done = () => { if (over) return; over = true; el.classList.remove('typing-on'); split.revert(); };
+      const start = (self) => { el.style.opacity = ''; const all = play(self, delay, el); Promise.all(all.map((a) => a.finished)).then(done, () => {}); };
+      const build = () => {
+        if (split || over) return;
+        el.style.opacity = 0; // unseen until its moment
+        split = SplitText.create(el, {
+          type, mask, wordsClass: 'tw', charsClass: 'tc', linesClass: 'tn', aria: solo && /^H\d$/.test(el.tagName) ? 'auto' : 'none', autoSplit: /lines/.test(type),
+          onSplit: (self) => { if (play) { if (going) start(self); return; } const inner = gsap.timeline(); tl = gsap.timeline({ paused: !going, onStart: () => { el.style.opacity = ''; }, onComplete: done }); run(inner, self, el); tl.add(inner, delay); return tl; },
+        });
+      };
+      early.set(scope, [...(early.get(scope) || []), build]); live ? nearIO.observe(scope) : onLive.push(() => nearIO.observe(scope));
+      when(el, (skip) => { if (skip) { if (split) { el.style.opacity = ''; done(); } over = true; return; } const had = !!split; going = true; if (!had) { build(); el.style.opacity = ''; } else if (play) start(split); else { el.style.opacity = ''; tl.play(); } }, at);
+    };
     const SAY = {
       '#exp-title': 'ship', '#research-title': 'print', '#cert-title': 'stamp', '#contact-title': 'flicker',
       '.tk-title': 'widen', '.tk-lang h4': 'type', '.tk-ai h4': 'signal', '.tk-back h4': 'request', '.tk-front h4': 'part', '.tk-db h4': 'stack', '.tk-ops h4': 'pass',
@@ -504,21 +548,20 @@
       '.paper:nth-child(1) h3': 'weave', '.paper:nth-child(2) h3': 'focus',
       '.big-sub': 'lines', '.tk-sub, .tk-desc': 'drift', '.pc-line': 'ink', '.tl-sum, .edu article > p': 'drift', '.paper-main > p:not(.paper-authors)': 'lines', '.paper-authors': 'ink', '.principles p': 'lines',
     };
-    Object.entries(SAY).forEach(([q, style]) => $$(q).forEach((el) => say(el, style, on(el, el.matches('.big-title, .contact-title') ? 85 : 88), el.matches('p, .pc-line') ? 0.18 : 0.08)));
+    Object.entries(SAY).forEach(([q, style]) => $$(q).forEach((el) => say(el, style, { at: el.matches('.big-title, .contact-title') ? 85 : 88 }, el.matches('p, .pc-line') ? 0.18 : 0.08)));
 
     /* Section labels come out from behind the start of their line, and the line draws away from them */
-    $$('.sec-head').forEach((h) => gsap.timeline({ scrollTrigger: on(h) })
-      .from($('.sec-title', h), { clipPath: 'inset(0 0 0 100%)', x: 26, duration: 0.7, ease: 'power3.out', clearProps: 'clipPath,transform' })
-      .from($('.sec-line', h), { scaleX: 0, transformOrigin: 'left', duration: 1.2, ease: 'expo.inOut' }, 0.1));
+    $$('.sec-head').forEach((h) => { const t = $('.sec-title', h), l = $('.sec-line', h);
+      appear(h, t, { transform: 'translateX(26px)', clipPath: 'inset(0 0 0 100%)' }, { d: 0.7, to: { clipPath: 'inset(0)' } }); appear(h, l, { transform: 'scaleX(0)' }, { d: 1.2, ease: 'expo.inOut', delay: 0.1, origin: '0 50%' }); });
     /* Dates tick across; big years and degree tags open like the headings */
-    $$('.tl-top time, .edu-top time').forEach((t) => gsap.from(t, { clipPath: 'inset(0 100% 0 0)', duration: 0.8, ease: 'steps(9)', clearProps: 'clipPath', scrollTrigger: on(t) }));
-    $$('.paper-year').forEach((t) => gsap.from(t, { fontStretch: '62%', opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'fontStretch,opacity', scrollTrigger: on(t) }));
+    $$('.tl-top time, .edu-top time').forEach((t) => appear(t, t, { clipPath: 'inset(0 100% 0 0)' }, { d: 0.8, ease: 'steps(9)', to: { clipPath: 'inset(0)' } }));
+    $$('.paper-year').forEach((t) => reveal(t, gsap.from(t, { fontStretch: '62%', opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'fontStretch,opacity' })));
     /* Degrees: the capitals of the full title travel up and become its short name */
     $$('.edu article').forEach((a) => {
       const tag = $('.edu-tag', a), h4 = $('h4', a), name = tag.textContent.trim(), node = h4.firstChild;
       tag.replaceChildren(...[...name].map((ch) => Object.assign(document.createElement('span'), { textContent: ch })));
       gsap.set(tag.children, { opacity: 0 });
-      ScrollTrigger.create({ ...on(a, 70), onEnter: () => {
+      when(a, () => {
         let from = 0; const range = document.createRange(), size = parseFloat(getComputedStyle(h4).fontSize) / parseFloat(getComputedStyle(tag).fontSize);
         const tl = gsap.timeline({ onComplete: () => { tag.textContent = name; } });
         [...tag.children].forEach((ch, i) => {
@@ -526,27 +569,27 @@
           const f = range.getBoundingClientRect(), t = ch.getBoundingClientRect();
           tl.fromTo(ch, { x: f.left + f.width / 2 - t.left - t.width / 2, y: f.top + f.height / 2 - t.top - t.height / 2, scale: size, opacity: 1, color: '#0e0e0e' }, { x: 0, y: 0, scale: 1, color: getComputedStyle(tag).color, duration: 1, ease: 'expo.inOut' }, 0.25 + i * 0.12);
         });
-      } });
+      }, 70);
     });
     /* Footer: the full name folds up into the initials that sign the page */
     { const mark = $('.foot-brand .logo'), full = document.createElement('span'); full.className = 'fold'; full.setAttribute('aria-hidden', 'true');
       full.append(...[...'Santhosh Kumar'].map((ch) => Object.assign(document.createElement('span'), { textContent: ch, className: ch === ' ' ? 'gap' : '' })));
       const L = [...full.children], K = L[9], rest = L.filter((x) => x !== L[0] && x !== K);
       mark.append(full); mark.classList.add('folding');
-      ScrollTrigger.create({ trigger: '.footer', start: 'top 70%', once: true, onEnter: () => gsap.timeline({ onComplete: () => { full.remove(); mark.classList.remove('folding'); } })
+      when($('.footer'), () => gsap.timeline({ onComplete: () => { full.remove(); mark.classList.remove('folding'); } })
         .from(L, { yPercent: 110, opacity: 0, duration: 0.6, stagger: 0.025, ease: 'power3.out' })
         .to(rest, { opacity: 0, duration: 0.35, stagger: { each: 0.03, from: 'end' }, ease: 'power2.in' }, '+=0.45')
         .to(K, { x: () => L[0].offsetLeft + L[0].offsetWidth - K.offsetLeft, duration: 0.9, ease: 'expo.inOut' }, '<0.15')
-        .fromTo(mark, { '--dot': 0 }, { '--dot': 1, duration: 0.4, ease: 'back.out(4)' }, '-=0.12') });
+        .fromTo(mark, { '--dot': 0 }, { '--dot': 1, duration: 0.4, ease: 'back.out(4)' }, '-=0.12'), 70);
     }
     /* Tags run in after one another */
-    $$('.tags, .chips').forEach((u) => gsap.from(u.children, { x: -18, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: on(u, 92) }));
-    $$('.pc-stats b, .research-stats dt').forEach((el) => ScrollTrigger.create({ ...on(el, 92), onEnter: () => countUp(el) }));
+    $$('.tags, .chips').forEach((u) => appear(u, [...u.children], { transform: 'translateX(-18px)', opacity: 0 }, { d: 0.5, each: 0.05 }, 92));
+    $$('.pc-stats b, .research-stats dt').forEach((el) => when(el, (skip) => skip || countUp(el), 92));
     /* Footer: columns fill from the top */
-    $$('.foot-col').forEach((c, i) => gsap.from(c.children, { y: 18, opacity: 0, duration: 0.55, delay: i * 0.08, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.footer', start: 'top 72%', once: true } }));
+    $$('.foot-col').forEach((c, i) => appear(c, [...c.children], { transform: 'translateY(18px)', opacity: 0 }, { d: 0.55, each: 0.05, delay: i * 0.08 }, 92));
 
     /* Company names wipe in like a signature */
-    $$('.company').forEach((el) => gsap.fromTo(el, { clipPath: 'inset(-10% 100% -20% 0%)' }, { clipPath: 'inset(-10% -5% -20% 0%)', duration: 0.9, delay: 0.35, ease: 'power2.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true } }));
+    $$('.company').forEach((el) => appear(el, el, { clipPath: 'inset(-10% 100% -20% 0%)' }, { d: 0.9, delay: 0.35, ease: 'power2.inOut', to: { clipPath: 'inset(-10% -5% -20% 0%)' } }));
 
     /* Contact intro lights up with the scroll, echoing the About statement */
     if (window.SplitText) $$('.contact-lead').forEach((el) => SplitText.create(el, {
@@ -558,7 +601,7 @@
 
     /* Generic reveals */
     gsap.utils.toArray('.tk-search, .col-k, .contact-info, .case-bar').forEach((el) => {
-      gsap.from(el, { y: 36, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+      appear(el, el, { transform: 'translateY(36px)', opacity: 0 }, { d: 1 });
     });
 
     /* Principles: the row settles in once; its icon replays each time it comes into view, and on hover */
@@ -584,21 +627,19 @@
         .from(q('.pr-key'), { drawSVG: '0%', duration: 0.3, ease: 'power3.out' }),
     };
     $$('.principles li').forEach((li) => {
-      gsap.timeline({ scrollTrigger: { trigger: li, start: 'top 88%', once: true } })
-        .fromTo(li, { '--rule': 0 }, { '--rule': 1, duration: 1.1, ease: 'power3.inOut' }, 0);
+      reveal(li, gsap.fromTo(li, { '--rule': 0 }, { '--rule': 1, duration: 1.1, ease: 'power3.inOut' }));
       const svg = $('.pr-ic', li);
       if (!window.DrawSVGPlugin) return;
       const tl = gsap.timeline({ paused: true });
       PR[svg.dataset.pr](tl, gsap.utils.selector(svg));
       const play = () => { if (!tl.isActive()) tl.restart(); };
-      ScrollTrigger.create({ trigger: li, start: 'top 78%', end: 'bottom 12%', onEnter: play, onEnterBack: play });
+      new IntersectionObserver((es) => { if (live && es.some((e) => e.isIntersecting)) play(); }, { rootMargin: '-12% 0px -22% 0px' }).observe(li);
       if (fine) li.addEventListener('mouseenter', play);
     });
 
     /* Toolkit chips pop in per tile */
     $$('.tk-tile').forEach((tile) => {
-      gsap.fromTo($$('.tk-list li', tile), { y: 16, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 0.5, stagger: 0.04, ease: 'back.out(1.8)',
-        clearProps: 'transform,opacity,translate,scale,rotate', scrollTrigger: { trigger: tile, start: 'top 80%', once: true } });
+      appear(tile, $$('.tk-list li', tile), { transform: 'translateY(16px) scale(.92)', opacity: 0 }, { d: 0.5, each: 0.04, ease: 'back.out(1.8)' }, 80);
     });
 
     /* About statement: see ACT above */
@@ -652,7 +693,7 @@
         const d = g.getImageData(0, 0, w, hh).data, D = new Uint16Array(w * hh); let best = 0, at = 0;
         for (let i = w + 1; i < w * hh; i++) if (d[i * 4 + 3] > 200) { D[i] = Math.min(D[i - 1], D[i - w], D[i - w - 1]) + 1; if (D[i] > best) { best = D[i]; at = i; } }
         eye = { x: (at % w - best / 2 - w / 2) / 160, y: (Math.floor(at / w) - best / 2 - 170) / 160, r: best / 2 / 160 }; };
-      const fit = () => { W = cv.clientWidth; Hh = cv.clientHeight; const dpr = Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); px = Math.min(W * 0.15, Hh * 0.34); aim(); draw(); };
+      const fit = (e) => { if (e?.type === 'resize' && W === cv.clientWidth && Hh === cv.clientHeight) return; W = cv.clientWidth; Hh = cv.clientHeight; const dpr = Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); px = Math.min(W * 0.15, Hh * 0.34); aim(); draw(); };
       const draw = () => { if (!W || !eye) return; const dpr = cv.width / W, p = s.p, full = Math.max(W, Hh) / 2 / (eye.r * px) * 1.15, k = Math.pow(full, Math.pow(p, 1.35)), m = Math.min(1, p * 1.5), e = m * m * (3 - 2 * m);
         x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = p >= 0.999 ? INK : PAPER; x.fillRect(0, 0, W, Hh); if (run.classList.contains('full') !== p > 0.9) { run.classList.toggle('full', p > 0.9); place(); } if (p >= 0.999) return;
         const ex = eye.x * px, ey = eye.y * px, cx = W / 2 + ex * (1 - e), cy = Hh / 2 + px * 0.35 + ey * (1 - e) - px * 0.35 * e; // where the eye point is on screen
@@ -660,19 +701,19 @@
       document.fonts?.load(`850 40px Archivo`, WORD).then(fit, fit); fit(); addEventListener('resize', fit);
       gsap.to(s, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: run, start: 'top top', end: 'bottom bottom', scrub: 0.3 } });
     }
-    $$('.paper-metrics [data-num]').forEach((el) => ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => countUp(el) }));
+    $$('.paper-metrics [data-num]').forEach((el) => when(el, (skip) => skip || countUp(el), 90));
 
     /* Case studies: pinned horizontal chapters on desktop, stacked on mobile */
     // Sideways chapters only on wide, landscape screens; tall tablets and phones get stacked cards.
     mm.add({ desk: '(min-width: 961px) and (min-aspect-ratio: 1/1)', mob: '(max-width: 960px), (max-aspect-ratio: 1/1)' }, (ctx) => {
       const { desk } = ctx.conditions;
-      if (desk) root.classList.add('pin');
+      if (desk) root.classList.add('pin'); const decks = [];
 
       const HOW = { civicfix: ['part', 'doubt', 'focus', 'rise'], 'medical-claim-ai': ['widen', 'untangle', 'reason', 'scan'] };
-      const told = (p, when, only) => $$('.case-name, .panel-big, .case-line', p).forEach((el) => {
+      const told = (p, scope, only) => $$('.case-name, .panel-big, .case-line', p).forEach((el) => {
         if (only && el !== only) return;
         const c = el.closest('.case'), k = $$('.case-name, .panel-big', c).indexOf(el);
-        say(el, k < 0 ? 'lines' : HOW[c.id][k], when, 0.05);
+        say(el, k < 0 ? 'lines' : HOW[c.id][k], { scope }, 0.05);
       });
       $$('.case').forEach((c) => {
         const pin = $('.case-pin', c), track = $('.track', c), panels = $$('.panel', c);
@@ -719,28 +760,32 @@
           panels.slice(1).forEach((p) => { if (p.getBoundingClientRect().left > innerWidth * 0.85) { p.classList.add('mv'); gsap.fromTo(p, { '--p': 0 }, { '--p': 1, ease: 'power1.out', scrollTrigger: { trigger: p, containerAnimation: tween, start: 'left 112%', end: 'left 70%', scrub: true } }); } });
           panels.forEach((p) => {
             const kids = $$('.panel-k, .fig, .panel-text, .build-list li, .panel-cap', p);
-            // Panels already in view when the case arrives start on the way in, so they are never blank.
-            const when = p.getBoundingClientRect().left < innerWidth * 0.85 ? { trigger: c, start: 'top 60%', once: true } : { trigger: p, containerAnimation: tween, start: 'left 85%', once: true };
-            told(p, when.containerAnimation ? { ...when, start: 'left 88%' } : when);
-            if (kids.length) gsap.from(kids, { y: 30, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out', scrollTrigger: when });
+            told(p, c); // the whole row is prepared as the case comes near
+            if (kids.length) appear(p, kids, { transform: 'translateY(30px)', opacity: 0 }, { d: 0.8, each: 0.06 });
           });
-          if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg.closest('.panel'), containerAnimation: tween, start: 'left 75%', once: true, onEnter: () => tl.play() }); }
-          results.forEach((b) => ScrollTrigger.create({ trigger: b.closest('.panel'), containerAnimation: tween, start: 'left 70%', once: true, onEnter: () => countUp(b) }));
+          if (svg) { const tl = drawDiagram(svg, { paused: true }); when(svg.closest('.panel'), () => tl.play(), 80, 75); }
+          results.forEach((b) => when(b, () => countUp(b), 90, 85));
         } else {
-          $$('.case-name, .panel-big, .case-line', c).forEach((el) => told(el.parentElement, { trigger: el, start: 'top 88%', once: true }, el));
-          panels.forEach((p) => gsap.from(p, { y: 40, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: p, start: 'top 88%', once: true } }));
-          if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg, start: 'top 80%', once: true, onEnter: () => tl.play() }); }
-          results.forEach((b) => ScrollTrigger.create({ trigger: b, start: 'top 90%', once: true, onEnter: () => countUp(b) }));
+          $$('.case-name, .panel-big, .case-line', c).forEach((el) => told(el.parentElement, el, el));
+          // Phones: the cards are a deck. Each one holds still while the next slides over it and it sinks back a little; the browser does the holding, so it stays smooth
+          const deck = panels.slice(1), tall = Math.max(...deck.map((p) => p.offsetHeight));
+          if (tall < innerHeight - 92) {
+            track.classList.add('deck'); decks.push(track);
+            deck.slice(0, -1).forEach((p, i) => gsap.to(p, { scale: 0.93, ease: 'none', scrollTrigger: { trigger: deck[i + 1], start: 'top 85%', end: () => `top ${76 + (i + 1) * 6}px`, scrub: true, invalidateOnRefresh: true } }));
+          } else deck.forEach((p) => appear(p, p, { transform: 'translateY(40px)', opacity: 0 }, { d: 0.9 }));
+          $$('.panel-k, .case-meta > div, .case-links', panels[0]).forEach((el) => appear(el, el, { transform: 'translateY(26px)', opacity: 0 }, { d: 0.8 }));
+          if (svg) { const tl = drawDiagram(svg, { paused: true }); when(svg, () => tl.play(), 80); }
+          results.forEach((b) => when(b, () => countUp(b), 90));
         }
       });
-      return () => root.classList.remove('pin');
+      return () => { root.classList.remove('pin'); decks.splice(0).forEach((t) => t.classList.remove('deck')); };
     });
 
     /* Experience rail draws with scroll; education bars fill on enter */
     $$('[data-rail]').forEach((tl) => {
       gsap.fromTo(tl, { '--rail': 0 }, { '--rail': 1, ease: 'none', scrollTrigger: { trigger: tl, start: 'top 75%', end: 'bottom 60%', scrub: 0.6 } });
     });
-    $$('.edu-bar').forEach((b) => gsap.fromTo(b, { '--fill': 0 }, { '--fill': 1, duration: 1.4, ease: 'power3.inOut', scrollTrigger: { trigger: b, start: 'top 90%', once: true } }));
+    $$('.edu-bar').forEach((b) => reveal(b, gsap.fromTo(b, { '--fill': 0 }, { '--fill': 1, duration: 1.4, ease: 'power3.inOut' }), 90));
 
     /* Section scrolling. Every section arrives in its own way, all of it tied to the scroll so it runs backwards too.
        Script only moves --p from 0 to 1; what that means for each element is written in the stylesheet, where the resting state is p = 1. */
@@ -785,15 +830,15 @@
 
     /* Contact form: topics pop in, then each field's label rises as its line draws across */
     const cf = $('#contact-form');
-    gsap.from($$('.topics legend, .topics label', cf), { y: 16, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: cf, start: 'top 88%', once: true } });
+    appear(cf, $$('.topics legend, .topics label', cf), { transform: 'translateY(16px)', opacity: 0 }, { d: 0.6, each: 0.06 });
     $$(':scope > label:not(.hp)', cf).forEach((l) => {
       const field = $('input, textarea', l);
-      gsap.timeline({ scrollTrigger: { trigger: l, start: 'top 90%', once: true } })
+      reveal(l, gsap.timeline()
         .from($('span', l), { y: 14, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.1)
         .fromTo(field, { '--line-in': 0 }, { '--line-in': 1, duration: 1, ease: 'power3.inOut' }, 0.1)
-        .from(field, { opacity: 0, duration: 0.5, clearProps: 'opacity' }, 0.45);
+        .from(field, { opacity: 0, duration: 0.5, clearProps: 'opacity' }, 0.45), 90);
     });
-    gsap.from('#contact-form .form-row', { y: 18, opacity: 0, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '#contact-form .form-row', start: 'top 95%', once: true } });
+    appear($('#contact-form .form-row'), $('#contact-form .form-row'), { transform: 'translateY(18px)', opacity: 0 }, { d: 0.7 }, 96);
 
     /* Magnetic buttons */
     if (fine) $$('.btn, .nav-cta, .to-top, .copy').forEach((el) => {
@@ -812,8 +857,8 @@
     // Measuring needs instant scroll jumps; the stylesheet's smooth scrolling made it measure mid-glide after a direct section link
     ScrollTrigger.addEventListener('refreshInit', () => { root.style.scrollBehavior = 'auto'; root.classList.add('measuring'); ScrollTrigger.sort(); });
     ScrollTrigger.addEventListener('refresh', () => { root.style.scrollBehavior = ''; root.classList.remove('measuring'); });
-    addEventListener('load', () => ScrollTrigger.refresh());
-    document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    // Behind the loader finish() measures; only something that arrives later needs another look
+    addEventListener('load', () => { if (measured) ScrollTrigger.refresh(); }); document.fonts?.ready.then(() => { if (measured) ScrollTrigger.refresh(); });
   } else {
     /* No-GSAP / reduced-motion fallback: everything visible, simple reveals */
     if (!reduce) {
@@ -962,15 +1007,15 @@
   log.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true }); // let the log scroll under Lenis
   ask.setAttribute('data-lenis-prevent', '');
   let askY = scrollY, askIdle;
-  const showAsk = () => {
-    askBtn.classList.toggle('show', scrollY > innerHeight * 0.5 || !ask.hidden);
+  const showAsk = (y = scrollY) => {
+    askBtn.classList.toggle('show', y > innerHeight * 0.5 || !ask.hidden);
     // tuck away while scrolling down so it never covers what's being read; return on scroll up or pause
-    if (ask.hidden && scrollY > askY + 4) askBtn.classList.add('tuck');
-    else if (scrollY < askY - 4) askBtn.classList.remove('tuck');
-    askY = scrollY;
+    if (ask.hidden && y > askY + 4) askBtn.classList.add('tuck');
+    else if (y < askY - 4) askBtn.classList.remove('tuck');
+    askY = y;
     clearTimeout(askIdle); askIdle = setTimeout(() => askBtn.classList.remove('tuck'), 1200);
   };
-  addEventListener('scroll', showAsk, { passive: true }); showAsk();
+  onAsk = showAsk; showAsk();
   window.__openAsk = openAsk;
 
   /* ---------- Demo access dialogs ---------- */

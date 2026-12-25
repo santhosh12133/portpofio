@@ -172,22 +172,27 @@
       float a = texture(word, q / res).r * solid * (1.0 - min(1.0, mouse.z * exp(-dot(d, d) / (r * r)) * 1.6)); if (a < 0.004) discard; o = vec4(vec3(0.898, 0.224, 0.184) * a, a); }`;
 
   window.heroScene = async (canvas, person, { codeSrc, mapSrc, meshSrc, words = [], onStep = () => {} }) => {
-    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true });
+    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'high-performance' }); // the head has its own surface; smoothing this one too would only cost time
     if (!gl) throw new Error('no webgl2');
+    const program = (v, f) => {
+      const p = gl.createProgram();
+      [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([k, src]) => { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); });
+      gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); return p;
+    };
+    // All six are handed over first and compile side by side; only then do we ask for results
+    const ready = (p) => {
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'shader');
+      const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+      return { p, u };
+    };
+    const jobs = [[VERT, SIM], [VERT, WALL], [HEADV, HEADF], [VERT, CODEF], [FLOCKV, FLOCKF], [VERT, INKF]].map(([v, f]) => program(v, f)), side = gl.getExtension('KHR_parallel_shader_compile');
     const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
     const photo = person.querySelector('img');
     const [code, map, relief] = await Promise.all([image(codeSrc).then((i) => (onStep('code'), i)), image(mapSrc), image(meshSrc), photo.decode()]);
     await Promise.race([document.fonts.load('500 40px "JetBrains Mono"'), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
 
-    const program = (v, f) => {
-      const p = gl.createProgram();
-      [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(([k, src]) => { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); });
-      gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'shader');
-      const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
-      return { p, u };
-    };
-    const sim = program(VERT, SIM), wall = program(VERT, WALL), head = program(HEADV, HEADF), look = program(VERT, CODEF), flock = program(FLOCKV, FLOCKF), inkw = program(VERT, INKF);
+    if (side) for (const t0 = performance.now(); jobs.some((p) => !gl.getProgramParameter(p, side.COMPLETION_STATUS_KHR)) && performance.now() - t0 < 2500;) await new Promise((ok) => setTimeout(ok, 16));
+    const [sim, wall, head, look, flock, inkw] = jobs.map(ready);
 
     const texture = (src, { filter = gl.LINEAR, mip = false } = {}) => {
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -248,10 +253,11 @@
     };
     const mapPixels = () => { const c = document.createElement('canvas'); c.width = map.naturalWidth; c.height = map.naturalHeight; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(map, 0, 0); return x.getImageData(0, 0, c.width, c.height).data; };
 
+    const phone = matchMedia('(max-width: 960px)').matches; let ease = 1; // drops when a device cannot keep up
     let W = 0, H = 0, sw = 0, sh = 0, ratio = 1, wet = null, back = null, live = null;
     const target = () => { const t = texture(null); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, sw, sh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; };
     const fit = () => {
-      ratio = Math.min(devicePixelRatio || 1, 1.75);
+      ratio = Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75) * ease;
       const w = Math.round(canvas.clientWidth * ratio), h = Math.round(canvas.clientHeight * ratio);
       if (!w || !h || (w === W && h === H)) return;
       canvas.width = W = w; canvas.height = H = h;
@@ -274,6 +280,7 @@
     const units = (u, list) => list.forEach(([n, t], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); if (u[n]) gl.uniform1i(u[n], i); });
     const brush = { x: 0, y: 0, tx: 0, ty: 0, on: false, until: 0 };
     const poke = { x: 0, y: 0, tx: 0, ty: 0, k: 0, on: 0 };
+    let spent = 0, frames = 0; // how the opening ran on this device
     let raf = 0, last = 0, bank = 0, wetUntil = 0, busyUntil = 0;
 
     const step = (t) => {
@@ -293,7 +300,7 @@
     };
     const frame = (now) => {
       raf = 0; fit(); if (!wet) return;
-      const dt = Math.min(60, now - (last || now - 16)); last = now;
+      const dt = Math.min(60, now - (last || now - 16)); if (last && S.real < 1) { spent += dt; frames++; } last = now;
       gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
       gl.bindBuffer(gl.ARRAY_BUFFER, bQuad); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       const soaking = brush.on || now < wetUntil;
@@ -301,7 +308,7 @@
 
       const c = canvas.getBoundingClientRect(), p = person.getBoundingClientRect();
       const box = [(p.left - c.left) * ratio, (p.top - c.top) * ratio, p.width * ratio, p.height * ratio];
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       if (soaking && S.dive === 0) {
         gl.useProgram(wall.p); units(wall.u, [['wet', wet.t], ['code', tCode]]); gl.uniform2f(wall.u.res, W, H); gl.uniform4f(wall.u.box, ...box); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -345,7 +352,9 @@
     new ResizeObserver(() => wake()).observe(canvas);
     canvas.addEventListener('webglcontextlost', () => { canvas.style.display = 'none'; person.classList.remove('is-code'); });
     // Draw everything once behind the loader, so the graphics driver has compiled it before it has to move
-    S.hole = 0; S.real = 0; S.pitch = 0.7; S.tun = 0.01; S.words = words.length === 3 ? 0.001 : 0; frame(performance.now()); gl.finish(); S.hole = -1; S.real = 1; S.pitch = 0; S.tun = 0; S.words = 0; wake();
-    return { S, wake, stroke, part, lift: () => { brush.on = false; } };
+    S.hole = 0; S.real = 0; S.pitch = 0.7; S.tun = 0.01; frame(performance.now()); gl.flush(); S.hole = -1; S.real = 1; S.pitch = 0; S.tun = 0; wake(); spent = frames = 0;
+    // Once the page is open and quiet: pick a sharpness this device can hold, and cut the three words the dive will need
+    const settle = () => { if (S.dive > 0 || S.burst > 0) return; if (frames > 12 && spent / frames > 26) ease = 0.72; if (words.length === 3) { S.words = 0.001; frame(performance.now()); S.words = 0; } wake(); };
+    return { S, wake, stroke, part, ready: settle, lift: () => { brush.on = false; } };
   };
 })();
