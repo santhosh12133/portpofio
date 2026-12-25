@@ -38,7 +38,11 @@
     if (body.classList.contains('menu-open')) setMenu(false);
     clearTimeout(lockTimer); navLock = true; nav.classList.remove('hidden');
     const unlock = () => { clearTimeout(lockTimer); navLock = false; lastY = scrollY; };
-    if (lenis) { lenis.start(); lenis.scrollTo(target, { duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), onComplete: unlock }); lockTimer = setTimeout(unlock, 6000); }
+    if (lenis) { lenis.start(); lenis.scrollTo(target, { duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), onComplete: () => {
+      // Text on the way can change height during the glide; close any gap that leaves
+      const off = target.nodeType ? target.getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollPaddingTop) - parseFloat(getComputedStyle(target).scrollMarginTop) : 0;
+      if (Math.abs(off) > 4 && scrollY + innerHeight < root.scrollHeight - 4) lenis.scrollTo(target, { duration: 0.35, onComplete: unlock }); else unlock();
+    } }); lockTimer = setTimeout(unlock, 6000); }
     else {
       if (typeof target === 'number') scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
       else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
@@ -326,6 +330,65 @@
   const holdSay = () => { root.classList.add('say-held'); root.classList.toggle('say-held', say1.scrollHeight <= say1.clientHeight + 1); };
   if (G) { holdSay(); document.fonts?.ready.then(() => { const was = root.classList.contains('say-held'); holdSay(); if (was !== root.classList.contains('say-held')) ScrollTrigger.refresh(); }); }
 
+  /* ---------- Certifications: four panels, one open ----------
+     Each panel holds a share of the space (w, together always 1). Everything else, the turn and size of the name
+     and how far the details are out, follows from that share, so scroll, click and resize all go through one paint. */
+  const certRun = $('.cert-run'), certStage = $('.cert-stage');
+  const doors = (() => {
+    const box = $('.doors'), els = $$('.door', box), N = els.length, names = els.map((d) => $('.door-name', d)), infos = els.map((d) => $('.door-info', d));
+    const s = { w: els.map((_, i) => (i ? 0 : 1)), peek: els.map(() => 0) }, clamp = (v) => Math.min(1, Math.max(0, v)), ease = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
+    let now = -1, g = null;
+    root.classList.add('doors-on');
+    const paint = () => {
+      if (!g) return; const { L, strip, tail, flat, H, pad } = g, open = L - strip * N - tail; let at = 0;
+      const hint = s.peek.reduce((a, v, i) => a + (i === now ? 0 : v), 0) * 16, ends = els.map((_, i) => { at += strip + (i === N - 1 ? tail : 0) + s.w[i] * (open - hint) + (i === now ? 0 : s.peek[i] * 16); return i === N - 1 ? L : Math.round(at); });
+      box.style[flat ? 'gridTemplateRows' : 'gridTemplateColumns'] = ends.map((e, i) => `${e - (i ? ends[i - 1] : 0)}px`).join(' ');
+      els.forEach((d, i) => {
+        const t = ease(clamp((s.w[i] - 0.26) / 0.7)), into = ease(clamp((s.w[i] - 0.72) / 0.28)), f = g.f[i], k0 = g.shut / f, k = k0 * Math.pow(1 / k0, t * t), turn = ease(clamp(t / 0.8)); // turns first, grows last, so it stays inside its panel; sizes grow evenly when multiplied, not added
+        const x = (flat ? pad : mix((strip - g.shut * 0.7) / 2, g.x[i], t)) - (flat ? 1 : t) * f * k * 0.04, y = flat ? mix((strip - g.shut * 0.7) / 2, g.top, t) : mix(H - g.foot, g.top, t);
+        names[i].style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) rotate(${flat ? 0 : (-90 * (1 - turn)).toFixed(2)}deg) scale(${k.toFixed(4)})`;
+        names[i].style.willChange = t > 0 && t < 1 ? 'transform' : 'auto'; // sharp again as soon as it rests
+        infos[i].style.setProperty('--in', into.toFixed(3)); infos[i].style.visibility = into > 0.01 ? '' : 'hidden';
+      });
+      const top = s.w.indexOf(Math.max(...s.w));
+      if (top !== now) { now = top; els.forEach((d, i) => { d.classList.toggle('now', i === now); $('button', d).setAttribute('aria-expanded', String(i === now)); }); }
+    };
+    const size = () => {
+      const W = box.clientWidth, flat = W < 700 || innerWidth < innerHeight; if (!W) return;
+      const held = root.classList.contains('doors-held'), STRIP = (H) => Math.round(Math.min(76, Math.max(56, H * 0.1)));
+      box.style.height = '';
+      const pad = parseFloat(getComputedStyle($('.cert-stage > .sec-head')).marginLeft), long = Math.max(...names.map((n) => { n.style.fontSize = '100px'; return n.offsetWidth / 100; }));
+      root.classList.toggle('doors-flat', flat);
+      infos.forEach((n) => { n.style.width = `${W - pad * 2}px`; });
+      // on its own, a phone's list is as tall as what it holds
+      if (flat && !held) box.style.height = `${Math.round(56 * (N - 1) + 72 + 26 + Math.min(150, (W - pad * 2) / 3.4) + 46 + Math.max(...infos.map((n) => n.offsetHeight)))}px`;
+      const H = box.clientHeight, L = flat ? H : W; if (!H) return;
+      const strip = flat ? (held ? STRIP(H) : 56) : Math.round(Math.min(178, Math.max(96, W * 0.108))), tail = flat ? 72 : 0; // the last one on a phone leaves room for the assistant button
+      const open = L - strip * (N - 1) - tail, x = els.map((_, i) => (i ? Math.max(40, pad * 0.75) : pad)), end = flat ? pad : Math.max(36, pad * 0.75);
+      g = { L, strip, tail, flat, H, pad, x, open, shut: flat ? strip * 0.56 : Math.min(strip * 0.45, (H - 72 - 26) / long), foot: 72, top: flat ? 26 : Math.max(30, H * 0.085) };
+      infos.forEach((n, i) => { n.style.left = `${flat ? pad : x[i]}px`; n.style.width = `${(flat ? W - pad : open - x[i]) - end}px`; n.style.bottom = `${flat ? 24 + (i === N - 1 ? tail - 24 : 0) : Math.max(26, H * 0.075)}px`; });
+      // each name is as large as its panel allows, in width or in height
+      g.f = names.map((n, i) => { n.style.fontSize = '100px'; const one = n.offsetWidth / 100, wide = (flat ? W - pad * 2 : open - x[i] - end) / one, tall = ((flat ? open : H) - infos[i].offsetHeight - (flat ? 24 : H * 0.075) - g.top - 22) / 0.76; const f = Math.max(g.shut, Math.min(wide, tall, flat ? open * 0.5 : H * 0.62)); n.style.fontSize = `${f.toFixed(1)}px`; return f; });
+      paint();
+    };
+    els.forEach((d, i) => { const btn = document.createElement('button'), info = infos[i]; info.id = `cert-${names[i].textContent.trim().toLowerCase()}`; btn.type = 'button'; btn.textContent = names[i].textContent; btn.setAttribute('aria-controls', info.id); names[i].replaceChildren(btn); });
+    // Click or press Enter on a closed panel: the page scrolls to it where the section is held, otherwise it simply opens
+    const show = (i) => {
+      if (root.classList.contains('doors-held')) { scrollToTarget(certRun.getBoundingClientRect().top + scrollY + (certRun.offsetHeight - innerHeight) * REST[i]); return; }
+      const w = els.map((_, k) => (k === i ? 1 : 0)); if (G) gsap.to(s.w, { ...w, duration: 0.9, ease: 'power3.inOut', overwrite: true, onUpdate: paint }); else { s.w = w; paint(); }
+    };
+    els.forEach((d, i) => d.addEventListener('click', () => { if (i !== now) show(i); }));
+    if (fine && G) els.forEach((d, i) => ['pointerenter', 'pointerleave'].forEach((t, on) => d.addEventListener(t, () => gsap.to(s.peek, { [i]: on ? 0 : 1, duration: 0.45, ease: 'power3.out', onUpdate: paint }))));
+    // Scroll: each panel rests open for a while, then hands over to the next
+    const HOLD = [0.55, 0.8, 0.8, 0.95], ALL = HOLD.reduce((a, b) => a + b) + N - 1, FROM = HOLD.map((_, i) => HOLD.slice(0, i).reduce((a, b) => a + b, 0) + i), REST = FROM.map((f, i) => (f + HOLD[i] * (i === N - 1 ? 0.6 : 0.5)) / ALL);
+    const read = (p, landed) => { const u = p * ALL; let f = N - 1; for (let i = 0; i < N - 1; i++) { if (u < FROM[i] + HOLD[i]) { f = i; break; } if (u < FROM[i + 1]) { f = i + ease(u - FROM[i] - HOLD[i]); break; } }
+      els.forEach((_, i) => { s.w[i] = mix(1 / N, Math.max(0, 1 - Math.abs(f - i)), landed); }); paint(); };
+    size(); let seen = 0; new ResizeObserver(() => { if (seen !== box.clientWidth * 1e4 + innerHeight) { seen = box.clientWidth * 1e4 + innerHeight; size(); } }).observe(box); document.fonts?.ready.then(size); document.fonts?.addEventListener?.('loadingdone', size);
+    return { read, roomy: () => (size(), !!g && Math.min(...g.f) >= (g.flat ? 40 : 90) && g.open - (g.flat ? 0 : 420) > (g.flat ? 230 : 0) && certStage.scrollHeight <= certStage.clientHeight + 1) };
+  })();
+  const holdDoors = () => { root.classList.add('doors-held'); root.classList.toggle('doors-held', doors.roomy()); doors.roomy(); };
+  if (G) { holdDoors(); document.fonts?.ready.then(() => { const was = root.classList.contains('doors-held'); holdDoors(); if (was !== root.classList.contains('doors-held')) ScrollTrigger.refresh(); }); }
+
   /* ---------- Numbers: each digit is a reel that spins to its place, last digit longest ---------- */
   const countUp = (el) => {
     const raw = el.dataset.final ?? el.textContent;
@@ -573,6 +636,12 @@
       gsap.to(s, { p: 1, ease: 'none', onUpdate: () => draw(s.p), scrollTrigger: { trigger: run, start: 'top top', end: () => `bottom ${innerHeight * 1.2}px`, scrub: 0.4, onRefresh: () => draw(s.p) } });
       draw(0);
     }
+    /* Certifications: four equal panels as the section arrives; the first opens as it lands, then the scroll opens the rest */
+    { const at = { in: 0, p: 0 }, go = () => { if (root.classList.contains('doors-held')) doors.read(at.p, at.in); };
+      ScrollTrigger.addEventListener('refreshInit', holdDoors); ScrollTrigger.addEventListener('refresh', go);
+      gsap.to(at, { in: 1, ease: 'sine.inOut', onUpdate: go, scrollTrigger: { trigger: certRun, start: 'top 55%', end: 'top 4%', scrub: 0.4 } });
+      gsap.to(at, { p: 1, ease: 'none', onUpdate: go, scrollTrigger: { trigger: certRun, start: 'top top', end: 'bottom bottom', scrub: 0.4 } });
+    }
     /* Into Research: the word comes at you until you pass through its ink, and the ink is the next section */
     { const run = $('.fly-run'), cv = $('.fly'), x = cv.getContext('2d'), WORD = 'Research', s = { p: 0 };
       const css = getComputedStyle(root), PAPER = css.getPropertyValue('--paper').trim(), INK = getComputedStyle($('.research')).backgroundColor, face = css.getPropertyValue('--display').trim();
@@ -697,20 +766,13 @@
       // Experience and education: drawn out of the line between them
       $$('.tl-item').forEach((t) => arrive(t, t, 'top 90%', 'top 58%'));
       $$('.edu article').forEach((t) => arrive(t, t, 'top 90%', 'top 58%'));
-      // Certificates: dealt from one pile into the grid; on a phone they stack up as you go
-      const certs = $('.certs'), cards = $$('.cert', certs);
-      if (wide) {
-        const deal = () => { const W = certs.offsetWidth / 2, H = certs.offsetHeight / 2; cards.forEach((c, i) => { c.style.setProperty('--dx', `${W - c.offsetLeft - c.offsetWidth / 2}px`); c.style.setProperty('--dy', `${H - c.offsetTop - c.offsetHeight / 2}px`); c.style.setProperty('--dr', `${[-7, 4, -3, 8][i % 4]}deg`); c.style.zIndex = cards.length - i; }); };
-        deal(); ScrollTrigger.addEventListener('refreshInit', deal); undo.push(() => ScrollTrigger.removeEventListener('refreshInit', deal));
-        // all in place by the time a menu jump comes to rest, whatever the screen height
-        const rest = () => Math.min(80, Math.max(48, (certs.getBoundingClientRect().top - $('#certifications').getBoundingClientRect().top + 62) / innerHeight * 100 + 2));
-        cards.forEach((c, i) => arrive(c, certs, `top ${100 - i * 2}%`, () => `top ${rest() + (cards.length - 1 - i) * 3}%`));
-      } else if (cards.every((c) => c.offsetHeight < innerHeight - 170)) { certs.classList.add('pile'); cards.forEach((c, i) => c.style.setProperty('--i', i)); undo.push(() => certs.classList.remove('pile')); }
       // Papers: the first holds still while the second covers it
       const papers = $$('.paper');
       if (wide && papers.every((p) => p.offsetHeight < innerHeight - 90)) {
         $('.papers').classList.add('hold'); undo.push(() => { $('.papers').classList.remove('hold'); papers.forEach((p) => { p.style.clipPath = ''; }); });
-        papers.slice(0, -1).forEach((p, i) => { const next = papers[i + 1]; ScrollTrigger.create({ trigger: '.papers', start: 'top bottom', end: 'bottom top', onUpdate: () => { const over = p.getBoundingClientRect().bottom - next.getBoundingClientRect().top; p.style.clipPath = over > 1 ? `inset(0 0 ${over}px 0)` : ''; $('.paper-main', p).style.opacity = over > 1 ? Math.max(0.25, 1 - over / p.offsetHeight) : ''; } }); });
+        papers.slice(0, -1).forEach((p, i) => { const next = papers[i + 1], cover = () => { const over = p.getBoundingClientRect().bottom - next.getBoundingClientRect().top; p.style.clipPath = over > 1 ? `inset(0 0 ${over}px 0)` : ''; $('.paper-main', p).style.opacity = over > 1 ? Math.max(0.25, 1 - over / p.offsetHeight) : ''; };
+          ScrollTrigger.create({ trigger: '.papers', start: 'top bottom', end: 'bottom top', onUpdate: cover, onLeave: cover, onRefresh: cover });
+          ScrollTrigger.addEventListener('scrollEnd', cover); undo.push(() => ScrollTrigger.removeEventListener('scrollEnd', cover)); }); // a jump can land before its last update
       }
       // Contact: the red disc grows out of a dot. Footer: uncovered from behind the page
       gsap.fromTo('.contact-disc', { scale: 0.08 }, { scale: 1, ease: 'power1.out', scrollTrigger: { trigger: '.contact', start: 'top 92%', end: 'top 12%', scrub: 0.5 } });
@@ -755,7 +817,7 @@
   } else {
     /* No-GSAP / reduced-motion fallback: everything visible, simple reveals */
     if (!reduce) {
-      const els = $$('.sec-head, .big-title, .panel, .job, .edu article, .paper, .cert, .contact-grid > *');
+      const els = $$('.sec-head, .big-title, .panel, .job, .edu article, .paper, .contact-grid > *');
       els.forEach((el) => el.classList.add('reveal'));
       const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.1 });
       els.forEach((el) => io.observe(el));
@@ -830,7 +892,7 @@
     { src: 'Research', go: '#research', tags: 'digital twin mixed reality ambulance emergency corridor falcon navigation',
       a: '<b>DT-MR-FALCON</b> (IEEE ICECCC 2026, co-authored with P. Sathish) uses a digital twin of the road network with mixed reality to plan and clear emergency corridors so ambulances reach patients faster. DOI: 10.1109/ICECCC70334.2026.11633037.' },
     { src: 'Certifications', go: '#certifications', tags: 'certification certifications certified certificate oracle sap qualcomm agentic verify credential credly badge valid cisco networking network',
-      a: 'Four certifications: <b>Oracle Agentic AI Certified Foundations Associate</b> (issued Jul 2026, valid until Jul 2028), <b>SAP Certified Generative AI Developer</b> (issued Jun 2026, valid until Jun 2027), <b>Qualcomm — Artificial Intelligence</b>, and <b>Cisco — Networking Basics</b> (issued Oct 2026). The Oracle, SAP and Cisco credentials can be verified with the links on their cards.' },
+      a: 'Four certifications: <b>Oracle Agentic AI Certified Foundations Associate</b> (issued Jul 2026, valid until Jul 2028), <b>SAP Certified Generative AI Developer</b> (issued Jun 2026, valid until Jun 2027), <b>Qualcomm — Artificial Intelligence</b>, and <b>Cisco — Networking Basics</b> (issued Oct 2026). The Oracle, SAP and Cisco credentials can be verified with the links in that section.' },
     { src: 'Toolkit', go: '.toolkit', tags: 'ai ml machine learning skills llm genai nlp vision models artificial intelligence',
       a: 'AI & ML: <b>Generative AI, Agentic AI, RAG, LLMs, embeddings, vector search, NLP, OCR, computer vision, YOLOv8</b> and Scikit-learn.' },
     { src: 'Toolkit', go: '.toolkit', tags: 'skills tech stack languages backend tools technologies java python node express fastapi',
@@ -965,17 +1027,6 @@
     b.classList.add('done');
     setTimeout(() => { b.textContent = label; b.classList.remove('done'); }, 1800);
   }));
-
-  /* ---------- Certifications: 3D tilt ---------- */
-  if (fine && !reduce && G) $$('[data-tilt]').forEach((card) => {
-    const rx = gsap.quickTo(card, 'rotationX', { duration: 0.6, ease: 'power3' });
-    const ry = gsap.quickTo(card, 'rotationY', { duration: 0.6, ease: 'power3' });
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      ry((px - 0.5) * 12); rx((0.5 - py) * 10);
-    });
-    card.addEventListener('pointerleave', () => { rx(0); ry(0); });
-  });
 
   /* ---------- Contact: message counter + vCard download ---------- */
   const msg = $('textarea[name="message"]'), counter = $('.counter');
