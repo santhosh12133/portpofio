@@ -144,7 +144,7 @@
   // Where the reader is: which section, how far through it, and whether the bar is lying over a dark one
   const navLinks = $$('.nav-links a, .menu nav a, .nav-cta'), bar5 = $('.nav-links'), mark = $('.nav-mark');
   const stops = ['about', 'work', 'experience', 'research', 'certifications', 'contact'].map((id) => document.getElementById(id));
-  const darks = $$('.case--dark, .research, .footer');
+  const darks = $$('.case--dark, .fly-run, .research, .footer');
   let here = null;
   const place = () => {
     const line = innerHeight * 0.4, tops = stops.map((s) => s.getBoundingClientRect().top);
@@ -156,7 +156,7 @@
       underline();
     }
     if (i >= 0 && i < stops.length - 1) mark.style.setProperty('--read', Math.min(1, Math.max(0, (line - tops[i]) / (tops[i + 1] - tops[i]))).toFixed(4));
-    nav.classList.toggle('dark', darks.some((d) => { const r = d.getBoundingClientRect(); return r.top <= 76 && r.bottom > 76; })); // judged just below the bar, where a jump lands
+    nav.classList.toggle('dark', darks.some((d) => { if (d.matches('.fly-run:not(.full)')) return false; const r = d.getBoundingClientRect(); return r.top <= 76 && r.bottom > 76; })); // judged just below the bar, where a jump lands
   };
   const underline = () => {
     const a = $('a.active', bar5);
@@ -275,11 +275,56 @@
     try { window.hairline[el.dataset.fig](el, { intensity: 0.7 }); el.setAttribute('aria-hidden', 'true'); } catch (err) { el.textContent = ''; }
   });
 
-  /* ---------- Statement words ---------- */
-  const st = $('#statement');
-  const hl = new Set(['robust', 'backend', 'systems,', 'clean', 'APIs', 'AI-powered', 'applications.']);
-  st.innerHTML = st.textContent.trim().split(/\s+/).map((w) => `<span class="w${hl.has(w) ? ' hl' : ''}">${w}</span>`).join(' ');
-  const words = $$('.w', st);
+  /* ---------- About statement: held on screen while the scroll reads it out ----------
+     Plain words light up in turn. Each key phrase (the <b>s in the page) arrives the way its words mean.
+     It is all one timeline tied to the scroll, so it also runs backwards, and the page without script is the finished text. */
+  const st = $('#statement'), sayRun = $('.say-run'), say1 = $('.say');
+  const readOut = () => {
+    const el = (cls, text) => { const s = document.createElement('span'); s.className = cls; if (text != null) s.textContent = text; return s; };
+    const plain = st.textContent.replace(/\s+/g, ' ').trim(), beats = [], box = el('st-live'); box.setAttribute('aria-hidden', 'true');
+    let last = null;
+    [...st.childNodes].forEach((node) => {
+      const kind = node.nodeType === 1 ? node.className : '', group = kind ? { kind, words: [], chars: [] } : null;
+      if (group) beats.push(group);
+      node.textContent.split(/(\s+)/).forEach((tok) => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)) { box.append(' '); last = null; return; }
+        if (!group && last) { last.append(el('after', tok)); return; } // a comma stays with the word before it
+        const w = el(`w ${kind}`, group ? null : tok);
+        if (group) { const k = el('k'); [...tok].forEach((ch) => { const s = el('c', ch); k.append(s); group.chars.push(s); }); w.append(k); group.words.push(w); } else beats.push({ words: [w] });
+        box.append(w); last = w;
+      });
+    });
+    st.replaceChildren(el('sr-only', plain), box);
+    return beats;
+  };
+  const GLYPHS = '{}<>=/;()[]01+*#&', decode = (chars, v) => chars.forEach((ch, i) => {
+    const at = (i / chars.length) * 0.68, k = (v - at) / 0.32;
+    ch.classList.toggle('code', k < 1); ch.style.setProperty('--on', k <= 0 ? 0 : 1);
+    if (k < 1) ch.dataset.g = GLYPHS[(i * 7 + Math.floor(Math.max(0, k) * 7) * 5) % GLYPHS.length];
+  });
+  const ACT = {
+    // comes up from behind the line, as on the first screen
+    'k-name': (tl, g, t) => { tl.fromTo(g.chars, { yPercent: 115 }, { yPercent: 0, duration: 0.8, stagger: 0.04, ease: 'power3.out' }, t); return 1.1; },
+    // blocks with weight: each letter drops, lands flat and springs back to height
+    'k-solid': (tl, g, t) => { g.chars.forEach((ch, i) => { const s = t + i * 0.07; tl.fromTo(ch, { y: '-1.5em', opacity: 0 }, { y: 0, opacity: 1, duration: 0.42, ease: 'power3.in' }, s).fromTo(ch, { scaleY: 1 }, { scaleY: 0.62, duration: 0.09, ease: 'none', immediateRender: false }, s + 0.42).to(ch, { scaleY: 1, duration: 0.3, ease: 'back.out(3)' }, s + 0.51); }); return g.chars.length * 0.07 + 0.75; },
+    // smudged, then wiped clean by a blade passing over
+    'k-clean': (tl, g, t) => { tl.fromTo(g.words, { '--wipe': 0 }, { '--wipe': 1, duration: 0.75, stagger: 0.55, ease: 'sine.inOut' }, t).fromTo(g.chars, { filter: 'blur(0.16em)', opacity: 0.3 }, { filter: 'blur(0em)', opacity: 1, duration: 0.22, stagger: 1.1 / g.chars.length, ease: 'none' }, t + 0.08); return 1.4; },
+    // code first, words after
+    'k-ai': (tl, g, t) => { const s = { v: 0 }; decode(g.chars, 0); tl.to(s, { v: 1, duration: 1.8, ease: 'none', onUpdate: () => decode(g.chars, s.v) }, t); return 1.9; },
+    // everything else goes quiet while it is said
+    'k-quiet': (tl, g, t, before) => { tl.to(before, { opacity: 0.2, duration: 0.5, ease: 'sine.out' }, t).fromTo(g.chars, { opacity: 0, x: (i) => `${(i - g.chars.length / 2) * 0.05}em` }, { opacity: 1, x: 0, duration: 1, stagger: 0.03, ease: 'sine.out' }, t + 0.15).to(before, { opacity: 1, duration: 0.5, ease: 'sine.in' }, t + 1.5); return 1.95; },
+    // leaning like dominoes, set upright one by one
+    'k-stand': (tl, g, t) => { tl.fromTo(g.chars, { rotation: 72, opacity: 0, transformOrigin: '0% 82%' }, { rotation: 0, opacity: 1, duration: 0.6, stagger: 0.07, ease: 'back.out(1.6)' }, t); return 1.4; },
+    // two uncertain copies agree on one
+    'k-true': (tl, g, t) => { tl.fromTo(g.chars[0].parentElement, { '--split': 1, opacity: 0.25 }, { '--split': 0, opacity: 1, duration: 1.1, ease: 'power2.inOut' }, t); return 1.2; },
+    // a small jump along the word
+    'k-joy': (tl, g, t) => { tl.fromTo(g.chars, { y: '0.9em', rotation: (i) => (i % 2 ? 14 : -14), opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: 0.7, stagger: 0.06, ease: 'back.out(3.4)' }, t); return 1.4; },
+  };
+  const beats = G ? readOut() : null;
+  // Held only where the whole statement fits under the menu bar
+  const holdSay = () => { root.classList.add('say-held'); root.classList.toggle('say-held', say1.scrollHeight <= say1.clientHeight + 1); };
+  if (G) { holdSay(); document.fonts?.ready.then(() => { const was = root.classList.contains('say-held'); holdSay(); if (was !== root.classList.contains('say-held')) ScrollTrigger.refresh(); }); }
 
   /* ---------- Numbers: each digit is a reel that spins to its place, last digit longest ---------- */
   const countUp = (el) => {
@@ -332,6 +377,13 @@
       tl.from(rest, { scaleY: 0, transformOrigin: '50% 82%', duration: 0.7, stagger: 0.028, ease: 'expo.out' });
       if (last.length) tl.from(last, { opacity: 0.12, duration: 0.5, ease: 'steps(1)', keyframes: { opacity: [0.12, 1, 0.12, 0.12, 1, 0.3, 1] } }, '-=0.25');
     } },
+    // each word is struck with a marker that flares and fades; the last one keeps its light
+    flicker: { type: 'words', run: (tl, s, el) => {
+      const lit = $$('em .tw', el);
+      s.words.forEach((w, i) => { const t = i * 0.13, end = lit.includes(w);
+        tl.fromTo(w, { '--mark': 0, opacity: 0.1 }, { opacity: 1, duration: 0.04, ease: 'none' }, t).add(() => {}, t)
+          .fromTo(w, { '--mark': 0 }, { keyframes: { '--mark': [0, 1, 0.25, 1, 1, end ? 1 : 0.5, 0] }, duration: end ? 1.5 : 0.95, ease: 'none' }, t); });
+    } },
     // the letters themselves open from narrow to wide
     widen: { type: 'lines', run: (tl, s) => tl.from(s.lines, { fontStretch: '62%', opacity: 0, duration: 1.15, stagger: 0.1, ease: 'expo.out' }) },
     // typed, with a caret
@@ -381,11 +433,11 @@
     };
     const on = (el, at = 88) => ({ trigger: el, start: `top ${at}%`, once: true });
     const SAY = {
-      '#work-title': 'untangle', '#exp-title': 'ship', '#research-title': 'print', '#cert-title': 'stamp', '#contact-title': 'build',
+      '#exp-title': 'ship', '#research-title': 'print', '#cert-title': 'stamp', '#contact-title': 'flicker',
       '.tk-title': 'widen', '.tk-lang h4': 'type', '.tk-ai h4': 'signal', '.tk-back h4': 'request', '.tk-front h4': 'part', '.tk-db h4': 'stack', '.tk-ops h4': 'pass',
       '.principles li:nth-child(1) h3': 'focus', '.principles li:nth-child(2) h3': 'bars', '.principles li:nth-child(3) h3': 'lock',
       '.proj-card:nth-child(1) .pc-name': 'flip', '.proj-card:nth-child(2) .pc-name': 'scan',
-      '.tl-item:nth-child(1) h4': 'request', '.tl-item:nth-child(2) h4': 'type', '.edu article:nth-child(1) h4': 'widen', '.edu article:nth-child(2) h4': 'part',
+      '.tl-item:nth-child(1) h4': 'request', '.tl-item:nth-child(2) h4': 'type', 
       '.paper:nth-child(1) h3': 'weave', '.paper:nth-child(2) h3': 'focus',
       '.big-sub': 'lines', '.tk-sub, .tk-desc': 'drift', '.pc-line': 'ink', '.tl-sum, .edu article > p': 'drift', '.paper-main > p:not(.paper-authors)': 'lines', '.paper-authors': 'ink', '.principles p': 'lines',
     };
@@ -397,7 +449,33 @@
       .from($('.sec-line', h), { scaleX: 0, transformOrigin: 'left', duration: 1.2, ease: 'expo.inOut' }, 0.1));
     /* Dates tick across; big years and degree tags open like the headings */
     $$('.tl-top time, .edu-top time').forEach((t) => gsap.from(t, { clipPath: 'inset(0 100% 0 0)', duration: 0.8, ease: 'steps(9)', clearProps: 'clipPath', scrollTrigger: on(t) }));
-    $$('.edu-tag, .paper-year').forEach((t) => gsap.from(t, { fontStretch: '62%', opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'fontStretch,opacity', scrollTrigger: on(t) }));
+    $$('.paper-year').forEach((t) => gsap.from(t, { fontStretch: '62%', opacity: 0, duration: 1.1, ease: 'expo.out', clearProps: 'fontStretch,opacity', scrollTrigger: on(t) }));
+    /* Degrees: the capitals of the full title travel up and become its short name */
+    $$('.edu article').forEach((a) => {
+      const tag = $('.edu-tag', a), h4 = $('h4', a), name = tag.textContent.trim(), node = h4.firstChild;
+      tag.replaceChildren(...[...name].map((ch) => Object.assign(document.createElement('span'), { textContent: ch })));
+      gsap.set(tag.children, { opacity: 0 });
+      ScrollTrigger.create({ ...on(a, 70), onEnter: () => {
+        let from = 0; const range = document.createRange(), size = parseFloat(getComputedStyle(h4).fontSize) / parseFloat(getComputedStyle(tag).fontSize);
+        const tl = gsap.timeline({ onComplete: () => { tag.textContent = name; } });
+        [...tag.children].forEach((ch, i) => {
+          const at = node.data.indexOf(name[i], from); from = at + 1; range.setStart(node, at); range.setEnd(node, at + 1);
+          const f = range.getBoundingClientRect(), t = ch.getBoundingClientRect();
+          tl.fromTo(ch, { x: f.left + f.width / 2 - t.left - t.width / 2, y: f.top + f.height / 2 - t.top - t.height / 2, scale: size, opacity: 1, color: '#0e0e0e' }, { x: 0, y: 0, scale: 1, color: getComputedStyle(tag).color, duration: 1, ease: 'expo.inOut' }, 0.25 + i * 0.12);
+        });
+      } });
+    });
+    /* Footer: the full name folds up into the initials that sign the page */
+    { const mark = $('.foot-brand .logo'), full = document.createElement('span'); full.className = 'fold'; full.setAttribute('aria-hidden', 'true');
+      full.append(...[...'Santhosh Kumar'].map((ch) => Object.assign(document.createElement('span'), { textContent: ch, className: ch === ' ' ? 'gap' : '' })));
+      const L = [...full.children], K = L[9], rest = L.filter((x) => x !== L[0] && x !== K);
+      mark.append(full); mark.classList.add('folding');
+      ScrollTrigger.create({ trigger: '.footer', start: 'top 70%', once: true, onEnter: () => gsap.timeline({ onComplete: () => { full.remove(); mark.classList.remove('folding'); } })
+        .from(L, { yPercent: 110, opacity: 0, duration: 0.6, stagger: 0.025, ease: 'power3.out' })
+        .to(rest, { opacity: 0, duration: 0.35, stagger: { each: 0.03, from: 'end' }, ease: 'power2.in' }, '+=0.45')
+        .to(K, { x: () => L[0].offsetLeft + L[0].offsetWidth - K.offsetLeft, duration: 0.9, ease: 'expo.inOut' }, '<0.15')
+        .fromTo(mark, { '--dot': 0 }, { '--dot': 1, duration: 0.4, ease: 'back.out(4)' }, '-=0.12') });
+    }
     /* Tags run in after one another */
     $$('.tags, .chips').forEach((u) => gsap.from(u.children, { x: -18, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: on(u, 92) }));
     $$('.pc-stats b, .research-stats dt').forEach((el) => ScrollTrigger.create({ ...on(el, 92), onEnter: () => countUp(el) }));
@@ -460,11 +538,59 @@
         clearProps: 'transform,opacity,translate,scale,rotate', scrollTrigger: { trigger: tile, start: 'top 80%', once: true } });
     });
 
-    /* About statement lights up word by word */
-    ScrollTrigger.create({
-      trigger: st, start: 'top 80%', end: 'bottom 45%', scrub: true,
-      onUpdate: (self) => { const n = Math.round(self.progress * words.length); words.forEach((w, i) => w.classList.toggle('on', i < n)); },
+    /* About statement: see ACT above */
+    ScrollTrigger.addEventListener('refreshInit', holdSay);
+    const said = gsap.timeline({ scrollTrigger: { trigger: sayRun, start: 'top 58%', end: () => (root.classList.contains('say-held') ? 'bottom bottom' : 'bottom 45%'), scrub: 0.5, invalidateOnRefresh: false } });
+    let t = 0; const before = [];
+    beats.forEach((g) => {
+      if (g.kind) { // a blank to fill in, then the phrase, then its comma
+        const len = ACT[g.kind](said, g, t, [...before]), tail = $$('.after', g.words[g.words.length - 1]);
+        said.fromTo($$('.k', g.words[0].parentElement).filter((k) => g.words.includes(k.parentElement)), { visibility: 'hidden' }, { visibility: 'visible', duration: 0.01, ease: 'none' }, t)
+          .fromTo(g.words, { '--blank': 1 }, { '--blank': 0, duration: Math.min(0.9, len * 0.7), ease: 'none' }, t);
+        if (tail.length) said.fromTo(tail, { opacity: 0 }, { opacity: 1, duration: 0.15 }, t + len - 0.2);
+        t += len;
+      }
+      else { said.fromTo(g.words, { opacity: 0.16 }, { opacity: 1, duration: 0.3, ease: 'none' }, t); t += 0.17; }
+      before.push(...g.words);
     });
+    said.fromTo('.st-more', { opacity: 0.16 }, { opacity: 1, duration: 0.4 }, t).to({}, { duration: 1.1 });
+    /* Projects: the title passes through sideways. Its letters fly in from above and below and find their line; the problem is scattered, the production is not */
+    { const run = $('.pass-run'), title = $('#work-title'), text = title.textContent.trim().replace(/\s+/g, ' ');
+      const line = document.createElement('span'); line.className = 'pass-line'; line.setAttribute('aria-hidden', 'true');
+      [...title.childNodes].forEach((n) => { const host = n.nodeType === 1 ? line.appendChild(document.createElement('em')) : line;
+        n.textContent.split(/(\s+)/).forEach((tok) => { if (!tok) return; if (/^\s/.test(tok)) { host.append('\u00a0'); return; } [...tok].forEach((ch) => { const s = document.createElement('span'); s.className = 'pl'; s.textContent = ch; host.append(s); }); }); });
+      const sr = Object.assign(document.createElement('span'), { className: 'sr-only', textContent: text });
+      title.replaceChildren(sr, line); root.classList.add('pass-on');
+      const L = $$('.pl', line).map((n, i) => ({ n, calm: !!n.closest('em'), dir: i % 2 ? 1 : -1, amp: 0.55 + ((i * 37) % 23) / 40, spin: ((i * 53) % 90) - 45 }));
+      let far = 0;
+      const size = () => { L.forEach((l) => { l.x = l.n.offsetLeft + l.n.offsetWidth / 2; }); far = Math.max(0, line.offsetWidth - innerWidth * (innerWidth > 960 ? 0.62 : 0.8)); };
+      const draw = (p) => { const W = innerWidth, x = -far * p, pad = run.getBoundingClientRect().left;
+        line.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+        L.forEach((l) => { const k = Math.min(1, Math.max(0, (W * 1.02 - (pad + l.x + x)) / (W * 0.42))), q = Math.pow(1 - k, 2.2), a = l.calm ? 0.4 : 1;
+          l.n.style.transform = q < 0.0005 ? '' : `translate3d(0,${(l.dir * l.amp * a * q * innerHeight * 0.8).toFixed(1)}px,0) rotate(${(l.spin * a * q).toFixed(1)}deg)`; }); };
+      size(); const s = { p: 0 };
+      ScrollTrigger.addEventListener('refreshInit', size);
+      gsap.to(s, { p: 1, ease: 'none', onUpdate: () => draw(s.p), scrollTrigger: { trigger: run, start: 'top top', end: () => `bottom ${innerHeight * 1.2}px`, scrub: 0.4, onRefresh: () => draw(s.p) } });
+      draw(0);
+    }
+    /* Into Research: the word comes at you until you pass through its ink, and the ink is the next section */
+    { const run = $('.fly-run'), cv = $('.fly'), x = cv.getContext('2d'), WORD = 'Research', s = { p: 0 };
+      const css = getComputedStyle(root), PAPER = css.getPropertyValue('--paper').trim(), INK = getComputedStyle($('.research')).backgroundColor, face = css.getPropertyValue('--display').trim();
+      const font = (g, px) => { g.font = `850 ${px}px ${face}`; try { g.fontStretch = 'semi-expanded'; } catch { /* older browsers */ } g.textAlign = 'center'; g.textBaseline = 'alphabetic'; };
+      let W = 0, Hh = 0, px = 0, eye = null; root.classList.add('fly-on');
+      // the roomiest spot inside the letters: the point furthest from any edge
+      const aim = () => { const w = 900, hh = 220, b = document.createElement('canvas'); b.width = w; b.height = hh; const g = b.getContext('2d', { willReadFrequently: true }); font(g, 160); g.fillText(WORD, w / 2, 170);
+        const d = g.getImageData(0, 0, w, hh).data, D = new Uint16Array(w * hh); let best = 0, at = 0;
+        for (let i = w + 1; i < w * hh; i++) if (d[i * 4 + 3] > 200) { D[i] = Math.min(D[i - 1], D[i - w], D[i - w - 1]) + 1; if (D[i] > best) { best = D[i]; at = i; } }
+        eye = { x: (at % w - best / 2 - w / 2) / 160, y: (Math.floor(at / w) - best / 2 - 170) / 160, r: best / 2 / 160 }; };
+      const fit = () => { W = cv.clientWidth; Hh = cv.clientHeight; const dpr = Math.min(devicePixelRatio || 1, 1.5); cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); px = Math.min(W * 0.15, Hh * 0.34); aim(); draw(); };
+      const draw = () => { if (!W || !eye) return; const dpr = cv.width / W, p = s.p, full = Math.max(W, Hh) / 2 / (eye.r * px) * 1.15, k = Math.pow(full, Math.pow(p, 1.35)), m = Math.min(1, p * 1.5), e = m * m * (3 - 2 * m);
+        x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = p >= 0.999 ? INK : PAPER; x.fillRect(0, 0, W, Hh); if (run.classList.contains('full') !== p > 0.9) { run.classList.toggle('full', p > 0.9); place(); } if (p >= 0.999) return;
+        const ex = eye.x * px, ey = eye.y * px, cx = W / 2 + ex * (1 - e), cy = Hh / 2 + px * 0.35 + ey * (1 - e) - px * 0.35 * e; // where the eye point is on screen
+        x.translate(cx, cy); x.scale(k, k); x.translate(-ex, -ey); x.fillStyle = INK; font(x, px); x.fillText(WORD, 0, 0); };
+      document.fonts?.load(`850 40px Archivo`, WORD).then(fit, fit); fit(); addEventListener('resize', fit);
+      gsap.to(s, { p: 1, ease: 'none', onUpdate: draw, scrollTrigger: { trigger: run, start: 'top top', end: 'bottom bottom', scrub: 0.3 } });
+    }
     $$('.paper-metrics [data-num]').forEach((el) => ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => countUp(el) }));
 
     /* Case studies: pinned horizontal chapters on desktop, stacked on mobile */
@@ -526,7 +652,7 @@
             const kids = $$('.panel-k, .fig, .panel-text, .build-list li, .panel-cap', p);
             // Panels already in view when the case arrives start on the way in, so they are never blank.
             const when = p.getBoundingClientRect().left < innerWidth * 0.85 ? { trigger: c, start: 'top 60%', once: true } : { trigger: p, containerAnimation: tween, start: 'left 85%', once: true };
-            told(p, when.containerAnimation ? { ...when, start: 'left 72%' } : when);
+            told(p, when.containerAnimation ? { ...when, start: 'left 88%' } : when);
             if (kids.length) gsap.from(kids, { y: 30, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out', scrollTrigger: when });
           });
           if (svg) { const tl = drawDiagram(svg, { paused: true }); ScrollTrigger.create({ trigger: svg.closest('.panel'), containerAnimation: tween, start: 'left 75%', once: true, onEnter: () => tl.play() }); }
@@ -554,7 +680,7 @@
       gsap.fromTo(el, { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger, start, end, scrub: 0.45, invalidateOnRefresh: true }, ...vars });
     };
     // The opening's diagonal again: each change of background slides over the last on a slant that levels out as it lands
-    $$('.about, .case--dark, .experience, .research, .certifications, .contact, .footer').forEach((sec) => {
+    $$('.about, .case--dark, .experience, .certifications, .contact, .footer').forEach((sec) => {
       const cut = document.createElement('div'), edge = document.createElement('i'), bg = getComputedStyle(sec).backgroundColor;
       cut.className = 'cut'; cut.setAttribute('aria-hidden', 'true'); edge.style.background = /, 0\)|transparent/.test(bg) ? 'var(--paper)' : bg;
       cut.append(edge); sec.before(cut);
@@ -628,7 +754,6 @@
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
   } else {
     /* No-GSAP / reduced-motion fallback: everything visible, simple reveals */
-    words.forEach((w) => w.classList.add('on'));
     if (!reduce) {
       const els = $$('.sec-head, .big-title, .panel, .job, .edu article, .paper, .cert, .contact-grid > *');
       els.forEach((el) => el.classList.add('reveal'));
