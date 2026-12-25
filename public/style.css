@@ -145,11 +145,10 @@ a[data-live][href=""] { display: none; }
 .hero { position: relative; overflow: hidden; height: max(100svh, 540px); padding: 0 var(--pad); }
 .dive .hero { position: sticky; top: 0; }
 .name { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); top: 5.2rem; font-family: var(--display); font-stretch: 112.5%; font-weight: 850; letter-spacing: -.042em; }
-.name .line { display: block; overflow: hidden; }
+.name .line { display: block; }
 .name .line > span { display: inline-block; }
 .name .ch { display: inline-block; opacity: 0; }
 body.entered .name .ch { opacity: 1; }
-.dropping .line { overflow: visible; }
 body.entered .dropping .name-big .ch { opacity: 0; } /* the canvas has them until they land */
 .columns { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 /* --fit is the font size at which "Santhosh" spans the column; capped so it leaves room on short screens */
@@ -664,13 +663,6 @@ body.settled .hero-copy .rise { transition: none; }
 }
 
 /* ---------- LIVE GITHUB STATS ---------- */
-.pc-gh { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; font-size: .8rem; color: var(--muted); }
-.pc-gh[hidden] { display: none; }
-.proj-card--dark .pc-gh { color: #a39e95; }
-.gh-k { color: var(--ink); }
-.proj-card--dark .gh-k { color: var(--paper); }
-.gh-v b { color: var(--red); font-weight: 500; }
-.proj-card--dark .gh-v b { color: var(--red-glow); }
 
 /* ---------- ASK ASSISTANT ---------- */
 .ask-btn { position: fixed; left: clamp(1rem, 2.5vw, 2rem); bottom: clamp(1rem, 2.5vw, 2rem); z-index: 94; display: inline-flex; align-items: center; gap: .6rem; padding: .85rem 1.2rem .85rem 1rem; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: .86rem; font-weight: 700; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .55); opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .4s, transform .4s var(--ease), background .3s; }
@@ -885,7 +877,7 @@ body.settled .hero-copy .rise { transition: none; }
 .statement, .big-sub, .principles p, .tk-desc, .pc-line, .panel-text, .build-list li, .case-line, .paper-main > p, .tl-sum, .contact-lead, .sent-note, .results span { text-wrap: pretty; }
 
 /* Tabular numbers: every digit has the same width, so counting numbers hold still */
-.results b, .paper-metrics b, .pc-stats b, .gh-v, .cc-now, .counter, .clock, #count { font-variant-numeric: tabular-nums; }
+.results b, .paper-metrics b, .pc-stats b, .cc-now, .counter, .clock, #count { font-variant-numeric: tabular-nums; }
 .results .lead-1 { margin-left: -.1em; } /* optical: a tabular 1 carries space on its left */
 
 /* Touch targets: bigger tap areas around small controls, without changing how they look */
@@ -1075,3 +1067,12 @@ a, button, label, input, textarea { -webkit-tap-highlight-color: transparent; to
 @media (pointer: coarse) { input, textarea, select, .tk-search input, .ask-form input { font-size: max(16px, 1rem); } .form input, .form textarea { font-size: 1.05rem; } }
 /* When a phone's address bar slides away the screen grows by its height; the strip below a held scene carries on in its colour */
 @media (max-width: 960px) { .hero-run.dive { background: var(--ink); } .hero-run.dive .hero { background: var(--paper); } }
+
+/* On their way in, parts ride on their own layer: moving them costs no repainting */
+.mv.flying, .tl-item.flying .tl-card { will-change: translate, clip-path; }
+@media (max-width: 960px) {
+  /* phones: these cards slide and fade instead of being cut open, which a phone would have to redraw every frame */
+  .tl-item.mv .tl-card { clip-path: none; opacity: calc(var(--p, 1) * 1.6); translate: calc(var(--q) * -44px) calc(var(--q) * 18px); }
+  .edu article.mv { clip-path: none; opacity: calc(var(--p, 1) * 1.6); translate: calc(var(--q) * 44px) calc(var(--q) * 18px); }
+  .tl-item.flying .tl-card, .edu article.flying { will-change: translate, opacity; }
+}
