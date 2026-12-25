@@ -66,7 +66,7 @@
     if (el) { e.preventDefault(); scrollToTarget(el); }
   }));
 
-  /* ---------- Opening: loader, then the hero arrives ---------- */
+  /* ---------- Opening: the samurai scene (samurai.js) while things load, then the hero arrives ---------- */
   const compact = matchMedia('(max-width: 960px)');
   const heroRun = $('.hero-run'), person = $('.person'), sceneEl = $('.scene');
   const DIVE = 1.56; // length of the scroll timeline; the first 0.6 of it is the way in through the eye
@@ -149,17 +149,6 @@
     setTimeout(() => { if (!body.classList.contains('entered')) { intro.kill(); done(); } }, 6000); // safety net for throttled tabs
   };
 
-  const keys = $$('.keys kbd'), dials = $$('.odo b');
-  const showCount = (n) => {
-    const s = String(n).padStart(3, '0');
-    dials.forEach((d, i) => {
-      const off = (i === 0 && n < 100) || (i === 1 && n < 10);
-      d.classList.toggle('off', off);
-      if (d.dataset.v === s[i]) { d.classList.remove('roll'); return; }
-      if (d.dataset.v !== undefined) d.classList.add('roll');
-      d.dataset.v = s[i]; d.firstElementChild.style.transform = `translateY(-${s[i]}em)`;
-    });
-  };
   if (reduce) finish();
   else {
     const at = new Set(), mark = (k) => () => at.add(k);
@@ -177,20 +166,19 @@
     within(building, 2000).then(() => { at.add('code'); at.add('scene'); });
     within(document.readyState === 'complete' ? null : new Promise((r) => addEventListener('load', r, { once: true })), 2000).then(mark('page'));
     let quick = false; try { quick = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1'); } catch { /* private mode */ }
-    const t0 = performance.now(), dur = quick ? 350 : 800; // never longer than the page itself needs
-    let shown = 0, over = false;
+    const scene0 = window.opening, t0 = scene0?.started ?? performance.now(); // counted from the first picture, so a slow phone never waits twice
+    let dur = quick ? 700 : 1900, rate = quick ? 1.5 : 1, shown = 0, over = false;
+    const hurry = () => { dur = 0; rate = 1.8; }; // a tap, key or scroll skips ahead
+    ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((t) => addEventListener(t, hurry, { passive: true, once: true }));
     const tick = (t) => {
       if (over) return;
-      const pace = Math.min(1, (t - t0) / dur), goal = Math.min(at.size * 20 + (at.size < 5 ? 14 : 0), 100 * (1 - Math.pow(1 - pace, 1.7)));
+      const goal = Math.min(at.size * 20 + (at.size < 5 ? 14 : 0), dur ? 100 * Math.min(1, (t - t0) / dur) : 100);
       shown += (goal - shown) * 0.34; if (goal >= 99.9 && shown > 98.6) shown = 100;
-      const n = Math.floor(shown); showCount(n); keys.forEach((k, i) => k.classList.toggle('on', n >= (i + 1) * 19));
-      if (n < 100) return requestAnimationFrame(tick);
-      over = true; setTimeout(() => showCount(100), 60);
-      setTimeout(() => keys.forEach((k) => k.classList.remove('on')), 150); // lights out...
-      setTimeout(finish, 260);                                             // ...and go
+      scene0?.reach(shown / 100); if (shown < 100) return requestAnimationFrame(tick);
+      over = true; if (scene0) setTimeout(() => scene0.strike(finish, rate), dur ? 120 : 0); else { $('.loader')?.remove(); finish(); }
     };
     requestAnimationFrame(tick);
-    setTimeout(finish, 6500); // safety net if frames are throttled (background tab)
+    setTimeout(() => { if (finished) return; over = true; $('.loader')?.remove(); finish(); }, 7500); // safety net if frames are throttled (background tab)
   }
 
   /* ---------- Nav + progress ---------- */
